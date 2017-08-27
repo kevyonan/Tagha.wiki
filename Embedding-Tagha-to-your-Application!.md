@@ -110,5 +110,4 @@ int main(int argc, char **argv)
 }
 ```
 
-As you can see in the example, to properly register your host application's natives, you bind them to a string literal as its script-side name and wrap it to an array; the end of the array must always be `NULL` so the registration function can tell when to stop registering. Registered natives will be GLOBALLY visible to all scripts but scripts will only be able to use natives that are compiled to their header data.
-
+As you can see in the example, to properly register your host application's natives, you bind them to a string literal as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name scripts must to call "`native_give_hundred`" on the script side. the end of the registration array must always be `NULL` so the registrar function can know when to stop iterating through the array. Registered natives will be GLOBALLY visible to all scripts but scripts will only be able to use natives that are compiled to their header data, thus natives are utilized on an as-needed basis for scripts.
