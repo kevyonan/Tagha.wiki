@@ -22,7 +22,7 @@ int main(int argc, char **argv)
 	// start script execution!
 	Tagha_exec(&vm);
 
-	// we're done here, clean up everything!
+	// script finished running here, clean up everything!
 	Tagha_free(&vm);
 }
 ```
