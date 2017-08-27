@@ -1,4 +1,4 @@
-Welcome to the Tagha-Virtual-Machine wiki!
+Welcome to the Tagha Virtual Machine wiki! _Wiki is **WIP**_
 
 [Tagha Opcodes Article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)
 
