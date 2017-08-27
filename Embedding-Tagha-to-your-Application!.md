@@ -16,13 +16,13 @@ int main(int argc, char **argv)
 	// initialize our script engine to default data.
 	Tagha_init(&vm);
 
-	// load a single script
+	// load a single script by app's arguments
 	Tagha_load_script(&vm, argv[1]);
 
 	// start script execution!
 	Tagha_exec(&vm);
 
-	// script finished running here, clean up everything!
+	// script finished running, clean up everything!
 	Tagha_free(&vm);
 }
 ```
