@@ -7,6 +7,7 @@ P.S.: *(**TOS**) is '_top of stack_'*
 
 ## Halt
 Info: Takes no arguments; marks the end of the instruction stream, and stops all execution of a script.
+* halt - see Info.
 ### Notes:
 Realistically, every script should have `halt`.
 
@@ -305,84 +306,93 @@ Info: the antithesis to a call opcode, ret returns back to the original instruct
 ## Reset
 Info: zeroes out the global memory, stack, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
 
-## MMX/SIMD Codes
-Info: to aid in processing math and data in a faster way than pushing and popping constantly, I thought idea of SIMD opcodes would help in speeding up certain operations and reducing the amount of code.
+## MMX/SIMD OpCodes
+Info: to aid in processing math and data in a faster way than pushing and popping constantly, I thought idea of SIMD opcodes would help in speeding up certain operations and reducing the amount of code. The SIMD opcodes uses 8-byte sizes for the operations, this ensures that the data needs to be a larger size. If you're confused on how these opcodes work, you can check out the mmx opcode code or google about SIMD operations.
+
 ### mmx add opcodes
-* mmxaddl - 
-* mmxuaddl - 
-* mmxaddf - 
-* mmxadds - 
-* mmxuadds - 
-* mmxaddb - 
-* mmxuaddb - 
+* mmxaddl - pops two 8-byte values and adds them as four signed 4-byte ints.
+* mmxuaddl - pops two 8-byte values and adds them as four unsigned 4-byte ints.
+* mmxaddf - pops two 8-byte values and adds them as four 4-byte floating points.
+* mmxadds - pops two 8-byte values and adds them as eight signed 2-byte ints.
+* mmxuadds - pops two 8-byte values and adds them as eight unsigned 2-byte ints.
+* mmxaddb - pops two 8-byte values and adds them as sixteen signed bytes.
+* mmxuaddb - pops two 8-byte values and adds them as sixteen unsigned bytes.
 
 ### mmx sub opcodes
-* mmxsubl - 
-* mmxusubl - 
-* mmxsubf - 
-* mmxsubs - 
-* mmxusubs - 
-* mmxsubb - 
-* mmxusubb - 
+* mmxsubl - pops two 8-byte values and subtracts them as four signed 4-byte ints.
+* mmxusubl - pops two 8-byte values and subtracts them as four unsigned 4-byte ints.
+* mmxsubf - pops two 8-byte values and subtracts them as four 4-byte floating points.
+* mmxsubs - pops two 8-byte values and subtracts them as eight signed 2-byte ints.
+* mmxusubs - pops two 8-byte values and subtracts them as eight unsigned 2-byte ints.
+* mmxsubb - pops two 8-byte values and subtracts them as sixteen signed bytes.
+* mmxusubb - pops two 8-byte values and subtracts them as sixteen unsigned bytes.
 
 ### mmx mul opcodes
-* mmxmull - 
-* mmxumull - 
-* mmxmulf - 
-* mmxmuls - 
-* mmxumuls - 
-* mmxmulb - 
-* mmxumulb - 
+* mmxmull - pops two 8-byte values and multiplies them as four signed 4-byte ints.
+* mmxumull - pops two 8-byte values and multiplies them as four unsigned 4-byte ints.
+* mmxmulf - pops two 8-byte values and multiplies them as four 4-byte floating points.
+* mmxmuls - pops two 8-byte values and multiplies them as eight signed 2-byte ints.
+* mmxumuls - pops two 8-byte values and multiplies them as eight unsigned 2-byte ints.
+* mmxmulb - pops two 8-byte values and multiplies them as sixteen signed bytes.
+* mmxumulb - pops two 8-byte values and multiplies them as sixteen unsigned bytes.
 
 ### mmx div opcodes
-* mmxdivl - 
-* mmxudivl - 
-* mmxdivf - 
-* mmxdivs - 
-* mmxudivs - 
-* mmxdivb - 
-* mmxudivb - 
+* mmxdivl - pops two 8-byte values and divides them as four signed 4-byte ints.
+* mmxudivl - pops two 8-byte values and divides them as four unsigned 4-byte ints.
+* mmxdivf - pops two 8-byte values and divides them as four 4-byte floating points.
+* mmxdivs - pops two 8-byte values and divides them as eight signed 2-byte ints.
+* mmxudivs - pops two 8-byte values and divides them as eight unsigned 2-byte ints.
+* mmxdivb - pops two 8-byte values and divides them as sixteen signed bytes.
+* mmxudivb - pops two 8-byte values and divides them as sixteen unsigned bytes.
+### Notes:
+If even ONE value is divided as 0, the whole operation will be handled and halts execution of the script, see the "div opcodes" or "mod opcodes".
 
 ### mmx mod opcodes
-* mmxmodl - 
-* mmxumodl - 
-* mmxmods - 
-* mmxumods - 
-* mmxmodb - 
-* mmxumodb - 
+* mmxmodl - pops two 8-byte values and modulos them as four signed 4-byte ints.
+* mmxumodl - pops two 8-byte values and modulos them as four unsigned 4-byte ints.
+* mmxmods - pops two 8-byte values and modulos them as eight signed 2-byte ints.
+* mmxumods - pops two 8-byte values and modulos them as eight unsigned 2-byte ints.
+* mmxmodb - pops two 8-byte values and modulos them as sixteen signed bytes.
+* mmxumodb - pops two 8-byte values and modulos them as sixteen unsigned bytes.
+### Notes:
+If even ONE value is divided as 0, the whole operation will be handled and halts execution of the script, see the "div opcodes" or "mod opcodes".
 
 ### mmx and, or, and xor opcodes
-* mmxandl - 
-* mmxands - 
-* mmxandb - 
-* mmxorl - 
-* mmxors - 
-* mmxorb - 
-* mmxxorl - 
-* mmxxors - 
-* mmxxorb - 
+* mmxandl - pops two 8-byte values and performs bitwise-AND on them as four unsigned 4-byte ints.
+* mmxands - pops two 8-byte values and performs bitwise-AND on them as eight unsigned 2-byte ints.
+* mmxandb - pops two 8-byte values and performs bitwise-AND on them as sixteen unsigned bytes.
+* mmxorl - pops two 8-byte values and performs bitwise-OR on them as four unsigned 4-byte ints.
+* mmxors - pops two 8-byte values and performs bitwise-OR on them as eight unsigned 2-byte ints.
+* mmxorb - pops two 8-byte values and performs bitwise-OR on them as sixteen unsigned bytes.
+* mmxxorl - pops two 8-byte values and performs bitwise-XOR on them as four unsigned 4-byte ints.
+* mmxxors - pops two 8-byte values and performs bitwise-XOR on them as eight unsigned 2-byte ints.
+* mmxxorb - pops two 8-byte values and performs bitwise-XOR on them as sixteen unsigned bytes.
 
 ### mmx shr and shl opcodes
-* mmxshll - 
-* mmxshls - 
-* mmxshlb - 
-* mmxshrl - 
-* mmxshrs - 
-* mmxshrb - 
+* mmxshll - pops two 8-byte values and performs Left Bit Shift on them as four unsigned 4-byte ints.
+* mmxshls - pops two 8-byte values and performs Left Bit Shift on them as eight unsigned 2-byte ints.
+* mmxshlb - pops two 8-byte values and performs Left Bit Shift on them as sixteen unsigned bytes.
+* mmxshrl - pops two 8-byte values and performs Right Bit Shift on them as four unsigned 4-byte ints.
+* mmxshrs - pops two 8-byte values and performs Right Bit Shift on them as eight unsigned 2-byte ints.
+* mmxshrb - pops two 8-byte values and performs Right Bit ShiftR on them as sixteen unsigned bytes.
 
 ### mmx unary opcodes
-* mmxnotl - 
-* mmxnots - 
-* mmxnotb - 
-* mmxincl - 
-* mmxincf - 
-* mmxincs - 
-* mmxincb - 
-* mmxdecl - 
-* mmxdecf - 
-* mmxdecs - 
-* mmxdecb - 
-* mmxnegl - 
-* mmxnegf - 
-* mmxnegs - 
-* mmxnegb - 
+* mmxnotl - pops an 8-byte value and performs bitwise-NOT on it as two unsigned 4-byte ints.
+* mmxnots - pops an 8-byte value and performs bitwise-NOT on it as four unsigned 2-byte ints.
+* mmxnotb - pops an 8-byte value and performs bitwise-NOT on it as eight unsigned bytes.
+* mmxincl - pops an 8-byte value and individually increments it as two unsigned 4-byte ints.
+* mmxincf - pops an 8-byte value and individually increments it as two 4-byte floating points.
+* mmxincs - pops an 8-byte value and individually increments it as four unsigned 2-byte ints.
+* mmxincb - pops an 8-byte value and individually increments it as eight unsigned bytes.
+* mmxdecl - pops an 8-byte value and individually decrements it as two unsigned 4-byte ints.
+* mmxdecf - pops an 8-byte value and individually decrements it as two 4-byte floating points.
+* mmxdecs - pops an 8-byte value and individually decrements it as four unsigned 2-byte ints.
+* mmxdecb - pops an 8-byte value and individually decrements it as eight unsigned bytes.
+* mmxnegl - pops an 8-byte value and negates it as two unsigned 4-byte ints.
+* mmxnegf - pops an 8-byte value and negates it as two 4-byte floating points.
+* mmxnegs - pops an 8-byte value and negates it as four unsigned 2-byte ints.
+* mmxnegb - pops an 8-byte value and negates it as eight unsigned bytes.
+
+## Nop
+Info: self explanatory, does absolutely nothing and just increments the instruction pointer
+* nop - see Info.
