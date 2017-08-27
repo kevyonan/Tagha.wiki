@@ -293,7 +293,7 @@ Info: to support subroutines, saves the instruction pointer and the value of the
 * calla - same as `calls` but pops 4-bytes from TOS as a memory address and retrieves the jump address from global memory.
 * callnat - calls a C function from the host application. gets an immediate 4-byte value to search the native map for the specific function pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
 * callnats - same as `callnat` but pops (see [pushnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push-opcodes)) a native's function pointer address as an 8-byte value from the stack instead of using a 4-byte immediate.
-* callnata - same as `callnats` but gets an immediate 4-byte value as a memory address to retrieve the native function pointer address.
+* callnata - same as `callnats` but gets an immediate 4-byte value as a memory address to retrieve the native function pointer address. To use this, you first need to write a native's func pointer to memory (see [wrtnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#wrt-opcodes))
 ### Notes:
 These opcodes are **REQUIRED** to implement, not just functions, but function pointers as well!
 
