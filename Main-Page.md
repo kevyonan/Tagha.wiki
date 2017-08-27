@@ -1,3 +1,3 @@
 Welcome to the Tagha Virtual Machine documentation wiki!
 
-pages coming soon!
+[Tagha Opcodes Article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)
