@@ -268,3 +268,23 @@ Info: comparison op that pops two values and pushes the result of a Not Equal op
 * neqf - pops two values as 4-byte floating point, compares not equal, then pushes results to TOS.
 * neqf64 - pops two values as 8-byte floating point, compares not equal, then pushes results to TOS.
 
+## Jumps
+Info: conditional and unconditional jump ops that help control program flow.
+### j opcodes
+* jmp - gets an immediate 4-byte value as a jump address and sets the instruction pointer to that jump address.
+* jzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, jumps to the jump address if the peeked 8-byte data is 0.
+* jnzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, jumps to the jump address if the peeked 8-byte data is not 0.
+* jzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, jumps to the jump address if the peeked 4-byte data is 0.
+* jnzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, jumps to the jump address if the peeked 4-byte data is not 0.
+### Notes:
+obviously, these jump opcodes are a requirement for control flow constructs like if-statements, switches, and loops.
+
+## Call
+Info: to support subroutines, saves the instruction pointer and the value of the base pointer, then jumps to a code address. To stay in line with C, call opcodes assume all function arguments are on the stack (called cdecl convention).
+### call opcodes
+* call - gets an immediate 4-byte value as a jump address, pushes the value of the instruction pointer+1 AND the value of the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then does a jump to the code address.
+* calls - same as `call` but instead of getting an immediate 4-byte value, we pop 4-bytes from the stack as a jump address, otherwise the same.
+* calla - same as `calls` but pops 4-bytes as a memory address and retrieves the jump address from global memory.
+### Notes:
+These opcodes are **REQUIRED** to implement not just functions but function pointers as well!
+
