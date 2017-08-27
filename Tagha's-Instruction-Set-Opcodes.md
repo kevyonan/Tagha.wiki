@@ -1,6 +1,8 @@
 # Introduction
 ###### This page explains how each opcode functions, what arguments they take, and how many arguments. Some opcodes take 1 arguments, 2, more, or none at all. In this page, I'll be explaining each and every single opcode by specific category. Within each category, I will give further detail into the opcodes under that category.
 
+**Note that this article is specifically written for compiler developers OR compiler backend developers.**
+
 P.S.: *(**TOS**) is '_top of stack_'*
 
 ## Halt
@@ -302,3 +304,85 @@ Info: the antithesis to a call opcode, ret returns back to the original instruct
 
 ## Reset
 Info: zeroes out the global memory, stack, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
+
+## MMX/SIMD Codes
+Info: to aid in processing math and data in a faster way than pushing and popping constantly, I thought idea of SIMD opcodes would help in speeding up certain operations and reducing the amount of code.
+### mmx add opcodes
+* mmxaddl - 
+* mmxuaddl - 
+* mmxaddf - 
+* mmxadds - 
+* mmxuadds - 
+* mmxaddb - 
+* mmxuaddb - 
+
+### mmx sub opcodes
+* mmxsubl - 
+* mmxusubl - 
+* mmxsubf - 
+* mmxsubs - 
+* mmxusubs - 
+* mmxsubb - 
+* mmxusubb - 
+
+### mmx mul opcodes
+* mmxmull - 
+* mmxumull - 
+* mmxmulf - 
+* mmxmuls - 
+* mmxumuls - 
+* mmxmulb - 
+* mmxumulb - 
+
+### mmx div opcodes
+* mmxdivl - 
+* mmxudivl - 
+* mmxdivf - 
+* mmxdivs - 
+* mmxudivs - 
+* mmxdivb - 
+* mmxudivb - 
+
+### mmx mod opcodes
+* mmxmodl - 
+* mmxumodl - 
+* mmxmods - 
+* mmxumods - 
+* mmxmodb - 
+* mmxumodb - 
+
+### mmx and, or, and xor opcodes
+* mmxandl - 
+* mmxands - 
+* mmxandb - 
+* mmxorl - 
+* mmxors - 
+* mmxorb - 
+* mmxxorl - 
+* mmxxors - 
+* mmxxorb - 
+
+### mmx shr and shl opcodes
+* mmxshll - 
+* mmxshls - 
+* mmxshlb - 
+* mmxshrl - 
+* mmxshrs - 
+* mmxshrb - 
+
+### mmx unary opcodes
+* mmxnotl - 
+* mmxnots - 
+* mmxnotb - 
+* mmxincl - 
+* mmxincf - 
+* mmxincs - 
+* mmxincb - 
+* mmxdecl - 
+* mmxdecf - 
+* mmxdecs - 
+* mmxdecb - 
+* mmxnegl - 
+* mmxnegf - 
+* mmxnegs - 
+* mmxnegb - 
