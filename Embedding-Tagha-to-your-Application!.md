@@ -1,8 +1,8 @@
 # Intro
-Thank you for choosing Tagha as your C scripting engine! Tagha has a wide range of API functions to tell you get as much control as possible to data to and from C scripts. Let's get started!
+Thank you for choosing Tagha as your C scripting engine! Tagha has a wide range of API functions to help you get as much control as possible to data to and from C scripts. Let's get started!
 
 # Baby Steps
-Let's learn how to embed Tagha with this small, minimal example of a host application:
+Let's first learn how to embed Tagha with this small, minimal example of a host application:
 ```c
 #include <stdio.h>
 #include <stdlib.h>
