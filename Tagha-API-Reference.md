@@ -1,4 +1,5 @@
 # Defines
+* TAGHA_VERSION_STR
 * WORD_SIZE - 4
 * NULL_ADDR - 0xFFFFFFFF
 
