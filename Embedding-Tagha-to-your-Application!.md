@@ -26,3 +26,4 @@ int main(int argc, char **argv)
 	Tagha_free(&vm);
 }
 ```
+As you can see, all you do is instantiate, initialize, load, execute, then free! If you need to know what API is wholly available to use, check out the [API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference)
