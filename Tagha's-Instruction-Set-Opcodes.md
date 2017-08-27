@@ -185,3 +185,39 @@ Info: arithmetic op that pops a single value and pushes the negated result back 
 * negl - pops a value as a signed 4-byte int, is negated, then pushes result to TOS.
 * negf - pops a value as a 4-byte floating point, is negated, then pushes result to TOS.
 * negf64 - pops a value as an 8-byte floating point, is negated, then pushes result to TOS.
+
+## And
+Info: arithmetic op that pops two values and pushes the bitwise AND result back to the stack.
+### and opcodes
+* andq - pops two values as unsigned 8-byte ints, performs bitwise-AND on them, then pushes results to TOS.
+* andl - pops two values as unsigned 4-byte ints, performs bitwise-AND on them, then pushes results to TOS.
+
+## Or
+Info: arithmetic op that pops two values and pushes the bitwise OR result back to the stack.
+### or opcodes
+* orq - pops two values as unsigned 8-byte ints, performs bitwise-OR on them, then pushes results to TOS.
+* orl - pops two values as unsigned 4-byte ints, performs bitwise-OR on them, then pushes results to TOS.
+
+## Xor
+Info: arithmetic op that pops two values and pushes the bitwise XOR result back to the stack.
+### xor opcodes
+* xorq - pops two values as unsigned 8-byte ints, performs bitwise-XOR on them, then pushes results to TOS.
+* xorl - pops two values as unsigned 4-byte ints, performs bitwise-XOR on them, then pushes results to TOS.
+
+## Shl
+Info: arithmetic op that pops two values and pushes the Leftward Bit Shift result back to the stack.
+### shl opcodes
+* shlq - pops two values as unsigned 8-byte ints, Bit Shifts them to the left, then pushes results to TOS.
+* shll - pops two values as unsigned 4-byte ints, Bit Shifts them to the left, then pushes results to TOS.
+
+## Shr
+Info: arithmetic op that pops two values and pushes the Rightward Bit Shift result back to the stack.
+### shr opcodes
+* shrq - pops two values as unsigned 8-byte ints, Bit Shifts them to the right, then pushes results to TOS.
+* shrl - pops two values as unsigned 4-byte ints, Bit Shifts them to the right, then pushes results to TOS.
+
+## Not
+Info: arithmetic op that pops a value and pushes the bitwise-NOT result back to the stack.
+### shr opcodes
+* shrq - pops a value as an unsigned 8-byte int, performs bitwise-NOT, then pushes results to TOS.
+* shrl - pops a value as an unsigned 4-byte int, performs bitwise-NOT, then pushes results to TOS.
