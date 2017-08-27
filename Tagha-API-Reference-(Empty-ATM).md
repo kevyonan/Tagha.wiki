@@ -1,3 +1,4 @@
-# Structs / Enums
-
+# Structs
+# Enums
+# Typedefs
 # Functions
