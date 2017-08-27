@@ -1,5 +1,7 @@
 # Introduction
-###### This page explains how each opcode functions, what arguments they take, and how many arguments. Some opcodes take 1 arguments, 2, more, or none at all. In this page, I'll be giving the name and the hexadecimal opcode. *(**TOS**) is '_top of stack_'*
+###### This page explains how each opcode functions, what arguments they take, and how many arguments. Some opcodes take 1 arguments, 2, more, or none at all. In this page, I'll be explaining each and every single opcode by specific category. Within each category, I will give further detail into the opcodes under that category.
+
+P.S.: *(**TOS**) is '_top of stack_'*
 
 ## Halt
 Info: Takes no arguments; marks the end of the instruction stream, and stops all execution of a script.
@@ -218,6 +220,51 @@ Info: arithmetic op that pops two values and pushes the Rightward Bit Shift resu
 
 ## Not
 Info: arithmetic op that pops a value and pushes the bitwise-NOT result back to the stack.
-### shr opcodes
-* shrq - pops a value as an unsigned 8-byte int, performs bitwise-NOT, then pushes results to TOS.
-* shrl - pops a value as an unsigned 4-byte int, performs bitwise-NOT, then pushes results to TOS.
+### not opcodes
+* notq - pops a value as an unsigned 8-byte int, performs bitwise-NOT, then pushes results to TOS.
+* notl - pops a value as an unsigned 4-byte int, performs bitwise-NOT, then pushes results to TOS.
+
+## Gt + Geq
+Info: comparison op that pops two values and pushes the result of a greater (equal) than as a 4-byte int to TOS.
+### gt opcodes
+* gtq - pops two values as signed 8-byte ints, compares greater than, then pushes results to TOS.
+* ugtq - pops two values as unsigned 8-byte ints, compares greater than, then pushes results to TOS.
+* gtl - pops two values as signed 4-byte ints, compares greater than, then pushes results to TOS.
+* ugtl - pops two values as unsigned 4-byte ints, compares greater than, then pushes results to TOS.
+* gtf - pops two values as 4-byte floating point, compares greater than, then pushes results to TOS.
+* gtf64 - pops two values as 8-byte floating point, compares greater than, then pushes results to TOS.
+### geq opcodes
+* geqq - pops two values as signed 8-byte ints, compares greater equal than, then pushes results to TOS.
+* ugeqq - pops two values as unsigned 8-byte ints, compares greater equal than, then pushes results to TOS.
+* geql - pops two values as signed 4-byte ints, compares greater equal than, then pushes results to TOS.
+* ugeql - pops two values as unsigned 4-byte ints, compares greater equal than, then pushes results to TOS.
+* geqf - pops two values as 4-byte floating point, compares greater equal than, then pushes results to TOS.
+* geqf64 - pops two values as 8-byte floating point, compares greater equal than, then pushes results to TOS.
+
+## Lt + Leq
+Info: comparison op that pops two values and pushes the result of a Less (equal) than as a 4-byte int to TOS.
+### lt opcodes
+* ltq - pops two values as signed 8-byte ints, compares less than, then pushes results to TOS.
+* ultq - pops two values as unsigned 8-byte ints, compares less than, then pushes results to TOS.
+* ltl - pops two values as signed 4-byte ints, compares less than, then pushes results to TOS.
+* ultl - pops two values as unsigned 4-byte ints, compares less than, then pushes results to TOS.
+* ltf - pops two values as 4-byte floating point, compares less than, then pushes results to TOS.
+* ltf64 - pops two values as 8-byte floating point, compares less than, then pushes results to TOS.
+### leq opcodes
+* leqq - pops two values as signed 8-byte ints, compares less equal than, then pushes results to TOS.
+* uleqq - pops two values as unsigned 8-byte ints, compares less equal than, then pushes results to TOS.
+* leql - pops two values as signed 4-byte ints, compares less equal than, then pushes results to TOS.
+* uleql - pops two values as unsigned 4-byte ints, compares less equal than, then pushes results to TOS.
+* leqf - pops two values as 4-byte floating point, compares less equal than, then pushes results to TOS.
+* leqf64 - pops two values as 8-byte floating point, compares less equal than, then pushes results to TOS.
+
+## Neq
+Info: comparison op that pops two values and pushes the result of a Not Equal op as a 4-byte int to TOS.
+### neq opcodes
+* neqq - pops two values as signed 8-byte ints, compares not equal, then pushes results to TOS.
+* uneqq - pops two values as unsigned 8-byte ints, compares not equal, then pushes results to TOS.
+* neql - pops two values as signed 4-byte ints, compares not equal, then pushes results to TOS.
+* uneql - pops two values as unsigned 4-byte ints, compares not equal, then pushes results to TOS.
+* neqf - pops two values as 4-byte floating point, compares not equal, then pushes results to TOS.
+* neqf64 - pops two values as 8-byte floating point, compares not equal, then pushes results to TOS.
+
