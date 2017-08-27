@@ -1,14 +1,10 @@
 Welcome to the Tagha Virtual Machine wiki! _Wiki is **WIP**_
 
-"tagha" is Aramaic for "crown, headgear".
-Tagha is a **WIP** minimal yet complex stack-based virtual machine and scripting engine, written in C, designed to run C compiled as tagha scripts. Why is it named "crown"? Because C is king in the programming world :P
-
-[See the Wiki for API references, Opcodes reference, Tutorials, and more](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki)
-
 ## Purpose:
-To be an embeddable scripting engine for C/C++ programs by using unmodified C as a compiled scripting language. Though C is fairly low level to be used for scripting, Tagha is to be a good alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs. The plan is to use a C compiler's backend to generate and run bytecode on this VM.
+Tagha's purpose is to be an embeddable scripting engine for C/C++ programs by using unmodified C as a compiled scripting language. Though C is fairly low level to be used for scripting, Tagha is to be a good alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs. The plan is to use a C compiler's backend to generate and run bytecode on this VM.
 
 ## Why?:
+Three reasons why Tagha exists!
 Reason 1: so far, the only C interpreters (that I currently know of) are **CINT**, **PicoC**, **TCC [1]** and **Ch**:
 - The problems with CINT is that it's old, clunky to use, outdated, and deprecated.
 - PicoC is good but its problem is that it uses old-school interpreting (just runs literal code) instead of compiling to bytecode which would allow it to execute faster.
