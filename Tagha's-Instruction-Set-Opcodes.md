@@ -1,8 +1,12 @@
 # Introduction
 ###### This page explains how each opcode functions, what arguments they take, and how many arguments. Some opcodes take 1 arguments, 2, more, or none at all. In this page, I'll be explaining each and every single opcode by specific category. Within each category, I will give further detail into the opcodes under that category.
 
-Article 'Jump' Table ;)
+**Note that this article is specifically written for compiler developers OR compiler backend developers.**
 
+P.S.: *(**TOS**) is '_top of stack_'*
+
+
+Article 'Jump' Table ;)
 * [push](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push)
 * [pop](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#pop)
 * [wrt](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#wrt)
@@ -36,10 +40,6 @@ Article 'Jump' Table ;)
 * [reset](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#reset)
 * [mmx](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#mmxsimd-opcodes)
 * [nop](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#nop)
-
-**Note that this article is specifically written for compiler developers OR compiler backend developers.**
-
-P.S.: *(**TOS**) is '_top of stack_'*
 
 ## Halt
 Info: Takes no arguments; marks the end of the instruction stream, and stops all execution of a script.
