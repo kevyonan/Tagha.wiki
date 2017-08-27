@@ -22,6 +22,7 @@ Info: Pushes an immediate or certain value to the TOS.
 * pushspsub - pops a 4-byte int, subtracts it with the value of the stack pointer, and pushes result to TOS.
 * pushbpadd - pops a 4-byte int, adds it with the value of the base pointer, and pushes result to TOS.
 * pushbpsub - pops a 4-byte int, subtracts it with the value of the base pointer, and pushes result to TOS.
+* pushnataddr - gets a 4-byte immediate value as a native index then pushes the function pointer of the native to the stack as an 8-byte int.
 
 ### Notes:
 Immediate push values are a staple in any stack-based virtual machine instruction set. pushsp* and pushbp* are both useful for retrieving deep stack values. pushbpadd and pushbpsub are invaluable for retrieving function argument values.
@@ -44,6 +45,7 @@ Info: Writes an immediate value to a specific memory address
 * wrtl - gets a 4-byte immediate value as a memory address and writes another 4-byte immediate value into the address.
 * wrts - gets a 4-byte immediate value as a memory address and writes another 2-byte immediate value into the address.
 * wrtb - gets a 4-byte immediate value as a memory address and writes another immediate byte value into the address.
+* wrtnataddr - gets a 4-byte immediate value as a native index, gets another 4-byte immediate value as a memory address and writes the native function pointer as an 8-byte integer to that memory address.
 ### Notes:
 Remember to put the values as little endian.
 Example usage: `wrtl,   0,0,0,4,    0,0,0,5,` - directly rights the value of '5' as a 4-byte integer in address 0x4.
@@ -284,7 +286,19 @@ Info: to support subroutines, saves the instruction pointer and the value of the
 ### call opcodes
 * call - gets an immediate 4-byte value as a jump address, pushes the value of the instruction pointer+1 AND the value of the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then does a jump to the code address.
 * calls - same as `call` but instead of getting an immediate 4-byte value, we pop 4-bytes from the stack as a jump address, otherwise the same.
-* calla - same as `calls` but pops 4-bytes as a memory address and retrieves the jump address from global memory.
+* calla - same as `calls` but pops 4-bytes from TOS as a memory address and retrieves the jump address from global memory.
+* callnat - calls a C function from the host application. gets an immediate 4-byte value to search the native map for the specific function pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
+* callnats - same as `callnat` but pops (see `pushnataddr`) a native's function pointer address from the stack instead of using a 4-byte immediate.
+* callnata - same as `callnats` but gets an immediate 4-byte value as a memory address to retrieve the native function pointer address.
 ### Notes:
-These opcodes are **REQUIRED** to implement not just functions but function pointers as well!
+These opcodes are **REQUIRED** to implement, not just functions, but function pointers as well!
 
+## Ret
+Info: the antithesis to a call opcode, ret returns back to the original instruction address and cleans up the stack frame, restoring the stack and base pointer.
+* ret - sets the stack pointer to the value of the base pointer (`mov esp, ebp`), pops a 4-byte value to the base pointer (`pop ebp`), then pops the return instruction address to the instruction pointer.
+* retx - same as `ret` but gets an immediate 4-byte value as the number of bytes to pop from the stack before cleaning stack frame; once the stack frame has been cleaned up, the popped data is then pushed back.
+### Notes:
+`retx` is necessary to support returning data for functions. Since the immediate value retx takes is 4-bytes, you can theoretically make a function return 4-GB of data lol.
+
+## Reset
+Info: zeroes out the global memory, stack, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
