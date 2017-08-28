@@ -1,5 +1,5 @@
 # Intro
-This article explains, in detail, a Tagha script's file format. Tagha's bytecode scripts are compiled as ".tbc" or "**t**agha **b**yte**c**ode" for short. As of this writing, a .tbc's file format only contains two parts, the file header and the body.
+This article explains, in detail, a Tagha script's structure. Tagha's bytecode scripts are compiled as ".tbc" or "**t**agha **b**yte**c**ode" for short. As of this writing, a .tbc's file format only contains two parts, the file header and the body. Every tagha script holds its own global memory, stack, and instruction stream.
 
 # .tbc header format
 .tbc's header format contains all the necessary information about a script for Tagha to execute properly. Here's what data a .tbc header has in order from top to bottom, and how many bytes it takes up.
@@ -39,3 +39,8 @@ speaking of the natives, "`'t','e','s','t',0,`" these 5 bytes is the string lite
 Once the native table is fully copied from the header, calling a native will require an index to access the script's native string table. (see "callnat*" opcodes in the [opcodes reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#call-opcodes)) The "test" native is the only existing native, so calling it would require the "callnat" opcode to have a 1st argument of "`0`" since we'll be accessing the script's native string array. The acquired native string is then searched for in the VM's registered natives map. If there's a match, the native will be called, if not, then an exception will be raised that the native isn't registered. If the native call opcode's 1st argument is larger than the size of the natives table, an out of native bound error will be raised.
 
 Finally, after the natives table has been fully accounted for, the last 4 bytes "`0,0,0,0,`" is the entry point instruction address which will tell the script where the `main()` function starts out and begin execution from there. the 4 bytes are set as the script's instruction pointer value.
+
+# Memory structure
+As stated in the Intro, each script holds its own specially sized global memory, stack, and instruction stream. The entire purpose of global memory is to allocate space for global and local static variables. With that in mind, it's obvious the purpose of the stack is to hold local, temporary data but it's also used for the vast majority of the VMs operations since the VM is a stack-based machine. The instruction stream of course is the instruction stream.
+
+A functional compiler should be able to determine how much memory and stack space to allocate for an individual script while the instruction stream size is calculated when you load a script. The instruction stream size is calculated by taking the number of bytes tallied from all the header data and subtracted with the total size of the script file.
