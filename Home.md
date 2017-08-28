@@ -24,7 +24,7 @@ The goal for TaghaVM is to...
 
 ### Features
 * floats and doubles supported by converting integers to floating point data by its bits. For example, "5.0f" is '0x40a00000' or '1084227584' in terms of its bits if it were a 4-byte int. I usually use hexadecimals but decimal numbers work just as good. The giant numbers are then transformed into floating point via type-punning by a single union singleton.
-* uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch [citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables).
+* uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
 * Tagha is "32-bit" as the numerical memory and stack addresses are 32-bit.
 * Memory manipulation where loading data pops the top of stack into any memory address and storing pops off the top of the stack into any memory address.
 * has integer and float supported arithmetic, (un)conditional jumps, comparison operations, SIMD operations, and stack and memory manipulations. By default, the arithmetic is always 4 bytes because in C, integers are always promoted to the largest width.
