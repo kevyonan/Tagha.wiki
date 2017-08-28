@@ -38,4 +38,4 @@ The goal for TaghaVM is to...
 
 [Tagha API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference)
 
-[Tagha Bytecode file format/structure](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-Script-Bytecode-Structure)
+[Tagha Script Structure](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-Script-Structure)
