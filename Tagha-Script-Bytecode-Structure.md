@@ -24,7 +24,7 @@ This article explains, in detail, a Tagha script's file format. Tagha's bytecode
 1,0,0,0, // set amount of natives!
 5,0,0,0, // string size of 1st native
 't','e','s','t',0, // string of 1st native with null terminator
-27,0,0,0, // entry point instruction address, remember to account for natives.
+0,0,0,0, // entry point instruction address, remember to account for natives.
 ```
 
 As you can see in this example header, all the values are input as little endian. The Tagha VM verifies a script only if it has the magic verifier "**0xC0DE**" as a short integer.
@@ -38,4 +38,4 @@ speaking of the natives, "`'t','e','s','t',0,`" these 5 bytes is the string lite
 
 Once the native table is fully copied from the header, calling a native will require an index to access the script's native string table. (see "callnat*" opcodes in the [opcodes reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#call-opcodes)) The "test" native is the only existing native, so calling it would require the "callnat" opcode to have a 1st argument of "`0`" since we'll be accessing the script's native string array. The acquired native string is then searched for in the VM's registered natives map. If there's a match, the native will be called, if not, then an exception will be raised that the native isn't registered. If the native call opcode's 1st argument is larger than the size of the natives table, an out of native bound error will be raised.
 
-Finally, after the natives table has been fully accounted for, the last 4 bytes "`27,0,0,0,`" is the entry point instruction address which will tell the script where the `main()` function starts out and begin execution from there. the 4 bytes are set as the script's instruction pointer value.
+Finally, after the natives table has been fully accounted for, the last 4 bytes "`0,0,0,0,`" is the entry point instruction address which will tell the script where the `main()` function starts out and begin execution from there. the 4 bytes are set as the script's instruction pointer value.
