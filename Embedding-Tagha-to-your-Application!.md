@@ -52,14 +52,13 @@ void my_native(Script_t *restrict script, const uint argc, const uint bytes, uch
 ```
 A little hard to work with at first but here's some explanation: `argc` is the amount of arguments given to the function when it's called, `bytes` is the total amount of bytes tallied up from all the arguments, `arrParams` is the actual data given to the native function as arguments.
 
-You're probably wondering how would the function return data? Returning data back to the script is as simple as pushing (or writing for memory) the data back to the script. Here's an example:
+You're probably wondering how would the function return data? Returning data back to the script is as simple as pushing the data back to the script. Here's an example:
 ```c
 /* float give_hundred(void); */
 static void native_give_hundred(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
 {
 	if( !script )
 		return;
-
 	printf("native_give_hundred: returning %f\n", 100.f);
 	TaghaScript_push_float32(script, 100.f);
 }
