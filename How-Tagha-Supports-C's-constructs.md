@@ -62,4 +62,42 @@ int main()
     *p = 8; // (pushl 5, pushl 0x4, pushbpadd, storela) - myglobal's value is now 8 as a 4-byte int
 }
 ```
-As you can see, there's many different ways to access pointers 
+As you can see, there's many different ways to access pointers. (in retrospect, there would be less memory addressing opcodes if the stack and global memory are all under one big amount of memory which is still a possible option in a future rewrite of Tagha!).
+
+By extension, function pointers work the same way BUT to invoke them requires using a different opcode!
+```c
+void myglobal(); // jump (instruction) address of 55
+int main()
+{
+    void (*p)() = &myglobal; // (pushl 55) stack address of 0x4
+    (*p)(); // (calls "call from stack") called the code at the instruction address of 55
+}
+```
+As you can see, calling a function pointer is ALOT simpler than invoking other pointer types, all that's necessary is pushing the instruction address of the pointer, then use the opcode `calls`.
+
+### Strings (and Arrays by extension)
+String literals are always written to global memory as stated in the beginning of this section.
+```c
+int main()
+{
+    char *c = "hello"; // each individual char is written as a byte to memory thus.
+    /*
+    wrtb 0x1, 'h'
+    wrtb 0x2, 'e'
+    wrtb 0x3, 'l'
+    wrtb 0x4, 'l'
+    wrtb 0x5, 'o'
+    wrtb 0x6, 0
+    */
+    char l = c[1];   // *(c+1) => pushl 0x1, pushl 1, add, loadba
+}
+```
+It's very worth noting that memory addresses in Tagha are 4-byte integers.
+
+Arrays work very similarly but it depends whether the array is allocated in global memory OR in the stack.
+
+#### Structs and Unions
+Structs and Unions are usually handled by compilers as structs and unions work very similar to arrays. As usual C rules of structs, structs must be memory aligned by their largest member while unions take on the size of their largest member. Per these rules, structs are usually padded and thus treated similarly to arrays with the difference of having differently sized data members.
+
+### Control Flow
+Ifs, Whiles, and Switches are all backed by the `jz*`, `jnz*` opcodes and the `jmp` opcode. For loops are just syntactic sugar for While loops. Goto statements are obviously backed by the `jmp` opcode alone.
