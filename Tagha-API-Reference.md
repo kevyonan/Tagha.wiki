@@ -24,11 +24,10 @@ fnNative_t	pFunc;
 ```
 * struct TaghaScript
 ```c
-uchar	*pbMemory, *pbStack, *pInstrStream;
+uchar	*pbMemory, *pInstrStream;
 char	**ppstrNatives;	// natives table as stored strings.
 Word_t	ip, sp, bp;
 uint	uiMemsize;
-uint	uiStksize;
 uint	uiMaxInstrs;
 uint	uiNatives;		// count how many natives script uses.
 bool	bSafeMode;
@@ -70,8 +69,7 @@ char	mmx_c[8];
 
 # Tagha Script oriented Functions
 * `TaghaScript_debug_print_ptrs(const Script_t *script)` - prints the scripts the values of the instruction, stack, and base pointers.
-* `TaghaScript_debug_print_stack(const Script_t *script)` -  prints every byte of a script's stack until the top of stack is reached.
-* `TaghaScript_debug_print_memory(const Script_t *script)` -  prints every byte of a script's memory that is not 0.
+* `TaghaScript_debug_print_memory(const Script_t *script)` -  prints every byte of a script's memory for debugging.
 * `TaghaScript_reset(Script_t *script)` -  zeroes out the script's stack and memory, then resets the scripts stack and base pointer to 0.
 
 ### script stack functions
@@ -91,41 +89,5 @@ char	mmx_c[8];
 * `TaghaScript_pop_byte(Script_t *script)` - pops 1 byte from a script's stack and returns it.
 * `TaghaScript_push_nbytes(Script_t *restrict script, void *restrict pItem, const Word_t bytesize)` - pushes a buffer of size n-bytes to the stack. Careful using with pointers as `pItem` **is dereferenced** and used as an array of bytes to copy to the stack.
 * `TaghaScript_pop_nbytes(Script_t *restrict script, void *restrict pBuffer, const Word_t bytesize)` - pops n amount of bytes from the stack and writes them to `pBuffer`. Same warning with `TaghaScript_push_nbytes`, careful using this with pointers as `pBuffer` is also dereferenced and used as an array of bytes.
-
-### script memory functions
-* `TaghaScript_read_longfloat(Script_t *restrict script, const Word_t address)` - returns a 12-byte or 16-byte long double value from a script's global memory using `address`.
-* `TaghaScript_write_longfloat(Script_t *restrict script, const long double val, const Word_t address)` - writes a long double value to a script's area in global memory using `address`.
-* `TaghaScript_read_int64(Script_t *restrict script, const Word_t address)` - returns an 8-byte int value from a script's global memory using `address`.
-* `TaghaScript_write_int64(Script_t *restrict script, const u64 val, const Word_t address)` - writes an 8-byte int value to a script's area in global memory using `address`.
-* `TaghaScript_read_float64(Script_t *restrict script, const Word_t address)` - returns an 8-byte floating point value from a script's global memory using `address`.
-* `TaghaScript_write_float64(Script_t *restrict script, const double val, const Word_t address)` - writes an 8-byte floating point value to a script's area in global memory using `address`.
-* `TaghaScript_read_int32(Script_t *restrict script, const Word_t address)` - returns a 4-byte int value from a script's global memory using `address`.
-* `TaghaScript_write_int32(Script_t *restrict script, const uint val, const Word_t address)` - writes a 4-byte int value to a script's area in global memory using `address`.
-* `TaghaScript_read_float32(Script_t *restrict script, const Word_t address)` - returns a 4-byte floating point value from a script's global memory using `address`.
-* `TaghaScript_write_float32(Script_t *restrict script, const float val, const Word_t address)` - writes a 4-byte floating point value to a script's area in global memory using `address`.
-* `TaghaScript_read_short(Script_t *restrict script, const Word_t address)` - returns a 2-byte int value from a script's global memory using `address`.
-* `TaghaScript_write_short(Script_t *restrict script, const ushort val, const Word_t address)` - writes a 2-byte int value to a script's area in global memory using `address`.
-* `TaghaScript_read_byte(Script_t *restrict script, const Word_t address)` - returns a byte value from a script's global memory using `address`.
-* `TaghaScript_write_byte(Script_t *restrict script, const uchar val, const Word_t address)` - writes a byte value to a script's area in global memory using `address`.
-* `TaghaScript_read_nbytes(Script_t *restrict script, void *restrict pBuffer, const Word_t bytesize, const Word_t address)` - reads an n amount of bytes to a buffer from a script's global memory using `address`. Careful using pointers on this because `pBuffer` will be dereferenced as a char array.
-* `TaghaScript_write_nbytes(Script_t *restrict script, void *restrict pItem, const Word_t bytesize, const Word_t address)` - writes an n amount of bytes from `pItem` to a script's area in global memory using `address`. Careful using this as `pItem` will be dereferenced as a byte array like the other `nbytes` functions.
-
-### unused but working script stack and memory functions
-```c
-long double	*TaghaScript_addr2ptr_longfloat(Script_t *restrict script, const Word_t address);
-u64		*TaghaScript_addr2ptr_int64(Script_t *restrict script, const Word_t address);
-double	*TaghaScript_addr2ptr_float64(Script_t *restrict script, const Word_t address);
-uint	*TaghaScript_addr2ptr_int32(Script_t *restrict script, const Word_t address);
-float	*TaghaScript_addr2ptr_float32(Script_t *restrict script, const Word_t address);
-ushort	*TaghaScript_addr2ptr_short(Script_t *restrict script, const Word_t address);
-uchar	*TaghaScript_addr2ptr_byte(Script_t *restrict script, const Word_t address);
-
-
-long double *TaghaScript_stkaddr2ptr_longfloat(Script_t *restrict script, const Word_t address);
-u64		*TaghaScript_stkaddr2ptr_int64(Script_t *restrict script, const Word_t address);
-double	*TaghaScript_stkaddr2ptr_float64(Script_t *restrict script, const Word_t address);
-uint	*TaghaScript_stkaddr2ptr_int32(Script_t *restrict script, const Word_t address);
-float	*TaghaScript_stkaddr2ptr_float32(Script_t *restrict script, const Word_t address);
-ushort	*TaghaScript_stkaddr2ptr_short(Script_t *restrict script, const Word_t address);
-uchar	*TaghaScript_stkaddr2ptr_byte(Script_t *restrict script, const Word_t address);
+* `TaghaScript_addr2ptr(Script_t *restrict script, const Word_t stk_address)` - returns the unsigned char pointer of a specific address (index really) of the script's memory. Required if your natives have pointer arguments. Works a little different from `loadsp` and `storesp` in that this uses any part of the stack memory while the opcodes use the top of the stack as a starting point.
 ```
