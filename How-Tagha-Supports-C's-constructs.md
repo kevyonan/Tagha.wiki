@@ -98,3 +98,52 @@ Structs and Unions are usually handled by compilers as structs and unions work v
 
 ### Control Flow
 Ifs, Whiles, and Switches are all backed by the `jz*`, `jnz*` opcodes and the `jmp` opcode. For loops are just syntactic sugar for While loops. Goto statements are obviously backed by the `jmp` opcode alone.
+
+# Advanced (Visual Opcodes Examples)
+**Note:** These examples are from the bytecode but simplified!
+
+### functions / subroutines.
+```asm
+	pushl 500	; push b
+	pushl 2		; push a
+	call func_add	; func(500, 2);
+	popl
+	popl	; clean up args a and b from stack
+	halt
+func_add:
+	pushl 0x1 ; memory address of b, pushing to stack starts the data at 0x1, not 0x0 which is NULL.
+	loadspl ; load b to TOS
+	pushl 0x5 ; memory address of a
+	loadspl	; load a to TOS
+	addl ; a+b;
+	ret
+```
+
+### recursion using factorials
+Technically, is a "global" since there's no `main()`.
+```asm
+	pushl 7	; push i
+	call fact	; factorial(7);
+	halt
+fact:
+	pushl 11 ; memory address of i
+	pushbpsub ; subtract bp (12) with 11 to get i's stack address.
+	loadspl ; load i to TOS
+	pushl 1
+	uleql
+	jzl over ; if i<=1 return 1
+	pushl 1
+	retx 4 ; return 1 as 4-bytes
+over:
+	pushl 11
+	pushbpsub
+	loadspl
+	pushl 1
+	usubl ; i-1
+	call fact ; factorial(i-1);
+	pushl 11
+	pushbpsub
+	loadspl
+	umull ; i * factorial(i-1);
+	retx 4 ; return i * factorial(i-1);
+```
