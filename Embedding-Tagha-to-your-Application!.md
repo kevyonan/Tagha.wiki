@@ -110,3 +110,86 @@ int main(int argc, char **argv)
 ```
 
 As you can see in the example, to properly register your host application's natives, you bind them to a string literal as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name scripts must to call "`native_give_hundred`" on the script side. the end of the registration array must always be `NULL` so the registrar function can know when to stop iterating through the array. Registered natives will be GLOBALLY visible to all scripts but scripts will only be able to use natives that are compiled to their header data, thus natives are utilized on an as-needed basis for scripts.
+
+## Script-Natives Communication
+As you noticed in the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return larger values or return pointers, some will even take arguments whether copy by value or by reference.
+
+### Passing Structs by Reference
+Let's create a native that returns nothing but takes a specific struct pointer. Assume the function prototype `void f(struct player *);` Recall that Tagha's memory addresses are 4-byte integers. Obviously, the pointer to be passed from the virtual machine is a (virtual) stack address. Luckily, the API provides you a function that returns a physical pointer from using a bytes offset and the virtual address. Let's look at an example.
+```c
+struct Player {
+	uint	ammo;
+	uint	health;
+	float	speed;
+};
+/* void f(struct player *p); */
+static void native_test_ptr(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+{
+	if( !script )
+		return;
+	
+	struct Player *player=NULL;
+	Word_t addr = *(Word_t *)arrParams;
+	
+	player = (struct Player *)TaghaScript_addr2ptr(script, sizeof(struct Player), addr);
+	
+	printf("native_test_ptr :: ammo: %u\n", player->ammo);
+	printf("native_test_ptr :: health: %u\n", player->health);
+	printf("native_test_ptr :: speed: %f\n", player->speed);
+}
+```
+Using a kind of video game-like data as example. Notice the struct `struct Player` is 12-byte aligned. A compiler or assembler would push the struct data by each individual 4 bytes. Since the stack address is viewed from the highest most address, we need to use the byte size of the struct from the virtual address to locate the physical pointer. The return pointer is of type `unsigned char*` and you can freely cast it as needed; as you see the returned pointer is casted to `struct Player` as soon as it's returned. As is the case that we're using a pointer, all data changes reflect back to the virtual machine!
+
+### Returning Pointers.
+Returning pointers is a bit tricky but possible. Returning pointers would more or less be simply returning a 4-byte integer. Realistically, the only use for returning pointers would be to return dynamically allocated objects OR retrieving struct object member pointers; assuming we're doing the latter, let's reuse our example from above but we'll modify the prototype to not only take in a struct Player pointer but to return a pointer to the float `speed` struct member. Why are we returning the pointer of a host-side struct? Because though the struct is defined in the host, it has to be equally defined in the script side as well. As stated a billion times, the structure has an aligned size of 12. A valid compiler or assembler would push the float value LAST, thus the valid stack address for the struct field `speed` is the stack address we started with!
+```c
+struct Player {
+	uint	ammo;
+	uint	health;
+	float	speed;
+};
+/* float *fp(struct player *p); */
+static void native_fp(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+{
+	if( !script )
+		return;
+	
+	struct Player *player=NULL;
+	Word_t addr = *(Word_t *)arrParams;
+	
+	player = (struct Player *)TaghaScript_addr2ptr(script, sizeof(struct Player), addr);
+	
+	printf("native_test_ptr :: ammo: %u\n", player->ammo);
+	printf("native_test_ptr :: health: %u\n", player->health);
+	printf("native_test_ptr :: speed: %f\n", player->speed);
+	// return the stack address of the float member value.
+	TaghaScript_push_int32(script, addr);
+}
+```
+This example may seem like a cop out so let's change it up, how about we return the `health` field's pointer instead? It may be useful to include `stddef.h` and use the `offsetof` function for this. Here's the updated example:
+
+```c
+struct Player {
+	uint	ammo;
+	uint	health;
+	float	speed;
+};
+/* int *ip(struct player *p); */
+static void native_ip(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+{
+	if( !script )
+		return;
+	
+	struct Player *player=NULL;
+	Word_t addr = *(Word_t *)arrParams;
+	
+	player = (struct Player *)TaghaScript_addr2ptr(script, sizeof(struct Player), addr);
+	
+	printf("native_test_ptr :: ammo: %u\n", player->ammo);
+	printf("native_test_ptr :: health: %u\n", player->health);
+	printf("native_test_ptr :: speed: %f\n", player->speed);
+	// return the stack address of the 4-byte int member "health" value.
+	TaghaScript_push_int32(script, addr - offsetof(struct Player, health));
+}
+```
+This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently!
