@@ -5,7 +5,6 @@ This article explains, in detail, a Tagha script's structure. Tagha's bytecode s
 .tbc's header format contains all the necessary information about a script for Tagha to execute properly. Here's what data a .tbc header has in order from top to bottom, and how many bytes it takes up.
 
 * | magic verifier - 2 byte int |
-* | calculated memory size - 4 byte int |
 * | calculated stack size - 4 byte int |
 * | amount of natives compiled to script - 4 byte int |
 * | native table (if amount of natives is more than 0) |
@@ -19,7 +18,6 @@ This article explains, in detail, a Tagha script's structure. Tagha's bytecode s
 ### Example of .tbc header coded by hand
 ```
 0xDE, 0xC0, // magic verifier
-1,0,0,0, // set memory size.
 24,0,0,0, // set stack size.
 1,0,0,0, // set amount of natives!
 5,0,0,0, // string size of 1st native
@@ -27,10 +25,7 @@ This article explains, in detail, a Tagha script's structure. Tagha's bytecode s
 0,0,0,0, // entry point instruction address, remember to account for natives.
 ```
 
-As you can see in this example header, all the values are input as little endian. The Tagha VM verifies a script only if it has the magic verifier "**0xC0DE**" as a short integer.
-the next 4 bytes "`1,0,0,0`" sets the size of a script's global memory; global memory is used to handle global or local static variables in C.
-
-The next 4 bytes "`24,0,0,0,`" sets the maximum stack size of a script; the stack will be used to handle local data and the majority of operations for the Tagha VM. A functional compiler should be able to determine how much to set the stack size. A bad stack size calculation can possibly allow for a stack overflow which will be immediately handled by halting the script's execution.
+As you can see in this example header, all the values are input as little endian. The Tagha VM verifies a script only if it has the magic verifier "**0xC0DE**" as a short integer. The next 4 bytes "`24,0,0,0,`" sets the maximum stack size of a script; the stack will be used to handle local data and the majority of operations for the Tagha VM. A functional compiler should be able to determine how much to set the stack size. A bad stack size calculation can possibly allow for a stack overflow which will be immediately handled by halting the script's execution.
 
 the next 4 bytes "`1,0,0,0,`" of course sets the amount of natives that the script uses. How would a compiler determine what function is a native? The way I thought of it, C compilers accept and call function prototypes in individual C modules all the time and this is because they assume the linker will resolve the function references. For a C compiler targeting the Tagha VM, **any function that has a prototype and is used in any way whether the address of it is taken OR the function is called BUT the function itself is not implemented, that compiler is to assume the function is a native and should use native-oriented function opcodes**.
 
@@ -41,6 +36,6 @@ Once the native table is fully copied from the header, calling a native will req
 Finally, after the natives table has been fully accounted for, the last 4 bytes "`0,0,0,0,`" is the entry point instruction address which will tell the script where the `main()` function starts out and begin execution from there. the 4 bytes are set as the script's instruction pointer value.
 
 # Memory structure
-As stated in the Intro, each script holds its own specially sized global memory, stack, and instruction stream. The entire purpose of global memory is to allocate space for global and local static variables. With that in mind, it's obvious the purpose of the stack is to hold local, temporary data but it's also used for the vast majority of the VMs operations since the VM is a stack-based machine. The instruction stream of course is the instruction stream.
+As stated in the Intro, each script holds its own specially sized memory, and instruction stream. The memory is primarily used as the stack, used for the vast majority of the VMs operations since the VM is a stack-based machine. The instruction stream of course is the instruction stream.
 
-A functional compiler should be able to determine how much memory and stack space to allocate for an individual script while the instruction stream size is calculated when you load a script. The instruction stream size is calculated by taking the number of bytes tallied from all the header data and subtracted with the total size of the script file.
+A functional compiler should be able to determine how much memory space to allocate for an individual script while the instruction stream size is calculated when you load a script. The instruction stream size is calculated by taking the number of bytes tallied from all the header data and subtracted with the total size of the script file.
