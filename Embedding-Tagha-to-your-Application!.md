@@ -192,4 +192,4 @@ static void native_ip(Script_t *restrict script, const uint argc, const uint byt
 	TaghaScript_push_int32(script, addr - offsetof(struct Player, health));
 }
 ```
-This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently!
+This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently! Like in C, the address of a struct should be the (lower) address of its first member which is demonstrated here.
