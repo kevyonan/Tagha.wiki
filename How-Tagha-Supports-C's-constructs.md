@@ -120,7 +120,7 @@ func_add:
 ```
 
 ### recursion using factorials
-Technically, is a "global" since there's no `main()`.
+Technically, `i` is a "global" since there's no `main()`.
 ```asm
 	pushl 7	; push i
 	call fact	; factorial(7);
