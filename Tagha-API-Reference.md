@@ -1,7 +1,7 @@
 # Defines
 * TAGHA_VERSION_STR
 * WORD_SIZE - 4
-* NULL_ADDR - 0xFFFFFFFF
+* NULL_ADDR - 0
 
 # Typedefs
 * `uchar` - unsigned char
@@ -24,19 +24,20 @@ fnNative_t	pFunc;
 ```
 * struct TaghaScript
 ```c
-uchar	*pbMemory, *pInstrStream;
-char	**ppstrNatives;	// natives table as stored strings.
-Word_t	ip, sp, bp;
-uint	uiMemsize;
-uint	uiMaxInstrs;
-uint	uiNatives;		// count how many natives script uses.
-bool	bSafeMode;
+	uchar	*pbMemory, *pInstrStream;
+	char	**ppstrNatives;	// natives table as stored strings.
+	Word_t	ip, sp, bp;
+	uint	uiMemsize;
+	uint	uiInstrSize;
+	uint	uiMaxInstrs;
+	uint	uiNatives;		// count how many natives script uses.
+	bool	bSafeMode;
+	bool	bDebugMode;
 ```
 * struct TaghaVM
 ```c
-// vector *Scripts;
-Script_t *pScript;
-dict	*pmapNatives;
+	vector	*pvecScripts;
+	dict	*pmapNatives;
 ```
 
 # Unions
@@ -89,5 +90,5 @@ char	mmx_c[8];
 * `TaghaScript_pop_byte(Script_t *script)` - pops 1 byte from a script's stack and returns it.
 * `TaghaScript_push_nbytes(Script_t *restrict script, void *restrict pItem, const Word_t bytesize)` - pushes a buffer of size n-bytes to the stack. Careful using with pointers as `pItem` **is dereferenced** and used as an array of bytes to copy to the stack.
 * `TaghaScript_pop_nbytes(Script_t *restrict script, void *restrict pBuffer, const Word_t bytesize)` - pops n amount of bytes from the stack and writes them to `pBuffer`. Same warning with `TaghaScript_push_nbytes`, careful using this with pointers as `pBuffer` is also dereferenced and used as an array of bytes.
-* `TaghaScript_addr2ptr(Script_t *restrict script, const Word_t byteoffset, const Word_t stk_address)` - returns the unsigned char pointer of a specific address (index really) of the script's memory. Required if your natives have pointer arguments. Works a little similar to `loadsp` and `storesp` in that this function uses the byteoffset argument to locate the exact starting address of the stack pointer. `load/store sp` work the same way but for specific byte sizes, `TaghaScript_addr2ptr` can be used for almost any size of bytes necessary.
+* `TaghaScript_addr2ptr(Script_t *restrict script, const Word_t stk_address)` - returns the unsigned char pointer of a specific address (index really) of the script's memory. Required if your natives have pointer arguments. Works a little similar to `loadsp` and `storesp`. `TaghaScript_addr2ptr` can be used for almost any size of bytes necessary.
 ```
