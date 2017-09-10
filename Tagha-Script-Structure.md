@@ -36,6 +36,8 @@ Once the native table is fully copied from the header, calling a native will req
 Finally, after the natives table has been fully accounted for, the last 4 bytes "`0,0,0,0,`" is the entry point instruction address which will tell the script where the `main()` function starts out and begin execution from there. the 4 bytes are set as the script's instruction pointer value.
 
 # Memory structure
-As stated in the Intro, each script holds its own specially sized memory, and instruction stream. The memory is primarily used as the stack, used for the vast majority of the VMs operations since the VM is a stack-based machine. The instruction stream of course is the instruction stream.
+As stated in the Intro, each script holds its own specially sized memory, and instruction stream. The memory is primarily used as array memory and as the stack, which is used for the vast majority of the VMs operations since the VM is a stack-based machine. The instruction stream of course is the instruction stream.
 
 A functional compiler should be able to determine how much memory space to allocate for an individual script while the instruction stream size is calculated when you load a script. The instruction stream size is calculated by taking the number of bytes tallied from all the header data and subtracted with the total size of the script file.
+
+In terms of a stack, like most little-endian machines, Tagha's scripts have a stack that grows downward.
