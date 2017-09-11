@@ -284,7 +284,7 @@ Info: the antithesis to a call opcode, ret returns back to the original instruct
 `retx` is necessary to support returning data for functions. Since the immediate value that `retx` uses is 4 bytes, you can theoretically make a function return 4GB of data lol.
 
 ## Reset
-Info: zeroes out the global memory, stack, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
+Info: zeroes out the stack memory, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
 
 ## Nop
 Info: self explanatory, does absolutely nothing and just increments the instruction pointer
