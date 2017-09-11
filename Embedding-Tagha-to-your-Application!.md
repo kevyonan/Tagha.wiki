@@ -198,3 +198,57 @@ static void native_ip(Script_t *restrict script, const uint argc, const uint byt
 }
 ```
 This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently! Like in C, the address of a struct should be the address of its first member which is demonstrated here.
+
+Now for some **advanced** pointer action! You're probably thinking, what if the pointer I need comes from the host side and I need to store it to the script side? Tricky and easy to mess up but still simple nonetheless! I'll demonstrate this by making a native version of `free` and `malloc` for the scripts to use!
+
+By using `malloc` and making a native around it, I can demonstrate to you how to return a pointer from a Host C application to script code.
+```c
+/* void *malloc(size_t size); */
+static void native_malloc(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+{
+	if( !script )
+		return;
+	
+	const Word_t ptrsize = *(Word_t *)arrParams;
+	const unsigned size = sizeof(void *);
+	
+	void *p = malloc(ptrsize);
+	if( p ) {
+		if( size==4 )
+			TaghaScript_push_int32(script, (uintptr_t)p);
+		else TaghaScript_push_int64(script, (uintptr_t)p);
+	}
+	else {
+		if( size==4 )
+			TaghaScript_push_int32(script, 0);
+		else TaghaScript_push_int64(script, 0L);
+	}
+}
+```
+Unfortunately, we have to push the pointer as an integer rather than anything else. Luckily we can convert the pointer's address value directly to an integer. We first check if the size of the void* pointers are 4 (for 32-bit OS) or 8 (for 64-bit OS) and then push accordingly.
+
+This allows the virtual machine to still run as a 32-bit system while taking 64-bit data into account.
+Now we have our allocated pointer on the top of the stack. What if we wanted to use it?
+
+Unfortunately, script's cannot use it directly because the pointer was allocated from C's runtime, not the VMs; not to mention that all we are doing is storing the allocated pointer's address to our stack. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves.
+
+A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
+```c
+/* void free(void *ptr); */
+static void native_free(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+{
+	if( !script )
+		return;
+	
+	// arrParams holds the virtual address as usual.
+	// get physical ptr then cast to an int that's big enough to hold a pointer
+	// then cast to void pointer.
+	Word_t addr = *(Word_t *)arrParams;
+	void *ptr = (void *) *(uintptr_t *)TaghaScript_addr2ptr(script, addr);
+	if( ptr )
+		free(ptr), ptr=NULL;
+}
+```
+As you can see, We get the virtual address and then the physical pointer. We cast and dereference the physical pointer as `uintptr_t` then finally cast it to a `void*` and free it. This saves the VM extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
+
+The upside of this is that we can have the tagha compiler just pass the virtual address of the actual pointer address rather than having to calculate where the real pointer address is in the stack.
