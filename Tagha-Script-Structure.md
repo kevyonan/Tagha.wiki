@@ -41,3 +41,6 @@ As stated in the Intro, each script holds its own specially sized memory, and in
 A functional compiler should be able to determine how much memory space to allocate for an individual script while the instruction stream size is calculated when you load a script. The instruction stream size is calculated by taking the number of bytes tallied from all the header data and subtracted with the total size of the script file.
 
 In terms of a stack, like most little-endian machines, Tagha's scripts have a stack that grows downward.
+
+If you require a more... Visual provider of all this info. Here's an image I made that pertains to all of Tagha's structure.
+![Tagha's Internal Structure](https://orig13.deviantart.net/47ad/f/2017/254/4/9/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
