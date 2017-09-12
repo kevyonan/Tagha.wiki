@@ -39,3 +39,5 @@ The goal for TaghaVM is to...
 [Tagha API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference)
 
 [Tagha Script Structure](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-Script-Structure)
+
+![Tagha's Internal Structure](https://orig13.deviantart.net/47ad/f/2017/254/4/9/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
