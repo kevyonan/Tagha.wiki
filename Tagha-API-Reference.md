@@ -13,24 +13,34 @@
 * `TaghaVM_t` - struct TaghaVM
 * `fnNative_t` - void (*fnNative_t)(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams);
 * `NativeInfo_t` - struct nativeinfo
+* `FuncTable_t` - struct func_tbl
 
 # Structs
+* struct func_tbl
+```c
+	char	*pFuncName;
+	uint	uiParams;
+	uint	uiEntry;
+```
 * struct nativeinfo
 ```c
-const char	*strName;
-fnNative_t	pFunc;
+	const char	*strName;
+	fnNative_t	pFunc;
 ```
 * struct TaghaScript
 ```c
 	uchar	*pbMemory, *pInstrStream;
 	char	**ppstrNatives;	// natives table as stored strings.
+	FuncTable_t	*pFuncTable;
 	Word_t	ip, sp, bp;
-	uint	uiMemsize;
-	uint	uiInstrSize;
-	uint	uiMaxInstrs;
-	uint	uiNatives;		// count how many natives script uses.
-	bool	bSafeMode;
-	bool	bDebugMode;
+	uint
+		uiMemsize,
+		uiInstrSize,
+		uiMaxInstrs,
+		uiNatives,
+		uiFuncs
+	;
+	bool	bSafeMode, bDebugMode;
 ```
 * struct TaghaVM
 ```c
