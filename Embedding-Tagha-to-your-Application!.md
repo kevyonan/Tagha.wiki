@@ -48,14 +48,14 @@ will have your application run with an example script named "myscript". Scripts 
 # Exporting Functionality to Scripts
 What good is embedding if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking" a function from the host to the script. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void my_native(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams);
+void my_native(Script_t *restrict script, const uint argc, const uint bytes);
 ```
 A little hard to work with at first but here's some explanation: `argc` is the amount of arguments given to the function when it's called, `bytes` is the total amount of bytes tallied up from all the arguments, `arrParams` is the actual data given to the native function as arguments.
 
 You're probably wondering how would the function return data? Returning data back to the script is as simple as pushing the data back to the script. Here's an example:
 ```c
 /* float give_hundred(void); */
-static void native_give_hundred(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+static void native_give_hundred(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
@@ -74,7 +74,7 @@ Of course, how could a script use your natives if the tagha system doesn't even 
 #include "tagha.h"
 
 /* float give_hundred(void); */
-static void native_give_hundred(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+static void native_give_hundred(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
@@ -123,15 +123,20 @@ struct Player {
 	uint	ammo;
 };
 /* void f(struct player *p); */
-static void native_test_ptr(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+static void native_test_ptr(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
 	
 	struct Player *player=NULL;
-	Word_t addr = *(Word_t *)arrParams;
+
+	// get first arg which is the virtual address to our data.
+	Word_t addr = TaghaScript_pop_int32(script);
 	
-	player = (struct Player *)TaghaScript_addr2ptr(script, addr);
+	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
+	if( !stkptr )
+		return;
+	player = (struct Player *)stkptr;
 	
 	printf("native_test_ptr :: ammo: %u\n", player->ammo);
 	printf("native_test_ptr :: health: %u\n", player->health);
@@ -154,15 +159,19 @@ struct Player {
 	uint	ammo;
 };
 /* float *fp(struct player *p); */
-static void native_fp(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+static void native_fp(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
 	
 	struct Player *player=NULL;
-	Word_t addr = *(Word_t *)arrParams;
+	// get first arg which is the virtual address to our data.
+	Word_t addr = TaghaScript_pop_int32(script);
 	
-	player = (struct Player *)TaghaScript_addr2ptr(script, sizeof(struct Player), addr);
+	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
+	if( !stkptr )
+		return;
+	player = (struct Player *)stkptr;
 	
 	printf("native_test_ptr :: ammo: %u\n", player->ammo);
 	printf("native_test_ptr :: health: %u\n", player->health);
@@ -171,7 +180,7 @@ static void native_fp(Script_t *restrict script, const uint argc, const uint byt
 	TaghaScript_push_int32(script, addr);
 }
 ```
-This example may seem like a cop out so let's change it up, how about we return the `health` field's pointer instead? It may be useful to include `stddef.h` and use the `offsetof` function for this. Here's the updated example:
+This example may seem like a cop out because we're pushing the address of the float member which is pretty much the same as pushing the struct itself, so let's change it up! How about we return the `health` field's pointer instead? It may be useful to include `stddef.h` and use the `offsetof` function for this. Here's the updated example:
 
 ```c
 struct Player {
@@ -180,36 +189,41 @@ struct Player {
 	uint	ammo;
 };
 /* int *ip(struct player *p); */
-static void native_ip(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+static void native_ip(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
 	
 	struct Player *player=NULL;
-	Word_t addr = *(Word_t *)arrParams;
+	// get first arg which is the virtual address to our data.
+	Word_t addr = TaghaScript_pop_int32(script);
 	
-	player = (struct Player *)TaghaScript_addr2ptr(script, addr);
+	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
+	if( !stkptr )
+		return;
+	player = (struct Player *)stkptr;
 	
 	printf("native_test_ptr :: ammo: %u\n", player->ammo);
 	printf("native_test_ptr :: health: %u\n", player->health);
 	printf("native_test_ptr :: speed: %f\n", player->speed);
+
 	// return the stack address of the 4-byte int member "health" value.
 	TaghaScript_push_int32(script, addr + offsetof(struct Player, health));
 }
 ```
 This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently! Like in C, the address of a struct should be the address of its first member which is demonstrated here.
 
-Now for some **advanced** pointer action! You're probably thinking, what if the pointer I need comes from the host side and I need to store it to the script side? Tricky and easy to mess up but still simple nonetheless! I'll demonstrate this by making a native version of `free` and `malloc` for the scripts to use!
+Now for some **advanced** pointer action! You're probably thinking, what if the pointer I need comes from the host side and I need to store it to the script side? Tricky and easy to mess up but still simple nonetheless! I'll demonstrate this by making `free` and `malloc` into native versions for the script to use!
 
 By using `malloc` and making a native around it, I can demonstrate to you how to return a pointer from a Host C application to script code.
 ```c
 /* void *malloc(size_t size); */
-static void native_malloc(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+static void native_malloc(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
 	
-	const Word_t ptrsize = *(Word_t *)arrParams;
+	const Word_t ptrsize = TaghaScript_pop_int32(script);
 	const unsigned size = sizeof(uintptr_t);
 	
 	printf("native_malloc:: allocating size: %u\n", ptrsize);
@@ -241,15 +255,14 @@ In the event the returned malloc pointer is null, we just push 0 to denote that 
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c
 /* void free(void *ptr); */
-static void native_free(Script_t *restrict script, const uint argc, const uint bytes, uchar *arrParams)
+static void native_free(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
 	
-	// arrParams holds the virtual address as usual.
 	// get physical ptr then cast to an int that's big enough to hold a pointer
 	// then cast to void pointer.
-	Word_t addr = *(Word_t *)arrParams;
+	Word_t addr = TaghaScript_pop_int32(script);
 	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
 	if( !stkptr )
 		return;
