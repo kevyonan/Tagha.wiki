@@ -30,7 +30,7 @@ int main(int argc, char **argv)
 As you can see, all you do is instantiate, initialize, load, execute, then free! If you need to know what API is wholly available to use, check out the [API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference).
 
 ## Compiling
-For now, you will be required to compile and link Tagha with your host application. Tagha has no dependencies other than `hashmap.c` and requires building under C11 standards, thus you need a C compiler that is C11 compliant. I advise either Clang or GCC.
+For now, you will be required to compile and link Tagha with your host application. Tagha has no dependencies other than `hashmap.c` + `vector.c` and requires building under C11 standards, thus you need a C compiler that is C11 compliant. I advise either Clang or GCC.
 
 This is compile script I use, it in the file `compile.sh`. You could simply edit the build script if you need to for your application although you're likely using MAKE.
 ```sh
