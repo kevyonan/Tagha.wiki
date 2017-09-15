@@ -72,7 +72,7 @@ Info: Reduces the stack pointer by a certain number of bytes or pops a value to 
 * popbp - pops 4-byte value from the stack and sets the base pointer to that value.
 
 ## Storesp
-Info: Also similar to Store, instead of popping values into a global memory address, Storesp opcodes pop specific values into a part of the stack, acting like memory!
+Info: Storesp opcodes pop specific values into a part of the stack, acting like memory!
 ### storesp opcodes
 * storespq - pops a 4-byte integer from TOS as a stack address and pops another 8-bytes from TOS into the stack address.
 * storespl - pops a 4-byte integer from TOS as a stack address and pops another 4-bytes from TOS into the stack address.
@@ -82,7 +82,7 @@ Info: Also similar to Store, instead of popping values into a global memory addr
 These opcodes are **required** to create C's pointer construct
 
 ## Loadsp
-Info: Also similar to load but retrieves a value from the stack and pushes that to TOS.
+Info: Retrieves a value from any arbitrary area of the stack and pushes that value to TOS.
 ### loadsp opcodes
 * loadspq - pops a 4-byte value from TOS as a memory address and copies 8-bytes of data from that stack address to the TOS.
 * loadspl - pops a 4-byte value from TOS as a memory address and copies 4-bytes of data from that stack address to the TOS.
@@ -258,34 +258,34 @@ Info: comparison op that pops two values and pushes the result of a Not Equal op
 ## Jumps
 Info: conditional and unconditional jump ops that help control program flow.
 ### j opcodes
-* jmp - gets an immediate 4-byte value as a jump address and sets the instruction pointer to that jump address.
-* jzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, jumps to the jump address if the peeked 8-byte data is 0.
-* jnzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, jumps to the jump address if the peeked 8-byte data is not 0.
-* jzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, jumps to the jump address if the peeked 4-byte data is 0.
-* jnzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, jumps to the jump address if the peeked 4-byte data is not 0.
+* jmp - gets an immediate 4-byte value as a jump address and sets the instruction pointer or **ip** to that jump address.
+* jzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is 0.
+* jnzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is not 0.
+* jzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, sets **ip** to the jump address if the peeked 4-byte data is 0.
+* jnzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, sets **ip** to the jump address if the peeked 4-byte data is not 0.
 ### Notes:
 obviously, these jump opcodes are a requirement for control flow constructs like if-statements, switches, and loops.
 
 ## Call
-Info: to support subroutines, saves the instruction pointer and the value of the base pointer, then jumps to a code address. To stay in line with C, call opcodes assume all function arguments are on the stack (called cdecl convention).
+Info: to support subroutines, saves the instruction pointer (IP) and the value of the base pointer, then jumps to an instruction address. To stay in line with C standards, call opcodes assume all function arguments are on the stack (cdecl convention).
 ### call opcodes
-* call - gets an immediate 4-byte value as a jump address, pushes the value of the instruction pointer+1 AND the value of the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then does a jump to the code address.
-* calls - same as `call` but instead of getting an immediate 4-byte value, we pop 4-bytes from the stack as a jump address, otherwise the same.
-* callnat - calls a C function from the host application. gets an immediate 4-byte value to search the native map for the specific function pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
-* callnats - same as `callnat` but pops (see [pushnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push-opcodes)) a native's function pointer address as an 8-byte value from the stack instead of using a 4-byte immediate.
+* call - gets an immediate 4-byte value as a jump address, pushes the value of the instruction pointer+1 AND the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then sets IP to the instruction address.
+* calls - same as `call` but instead of getting an immediate 4-byte value, we pop 4-bytes from the stack as the jump address, otherwise functions the same.
+* callnat - calls a C or C++ function from the host application. gets an immediate 4-byte value to search the native map for the specific func pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
+* callnats - same as `callnat` but pops (see [pushnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push-opcodes)) a native's function pointer address as an 8-byte value from the stack instead of using a 4-byte immediate value.
 ### Notes:
-These opcodes are **REQUIRED** to implement, not just functions, but function pointers as well!
+These opcodes are needed to implement functions obviously, `calls` and `callnats` are needed for function pointers.
 
 ## Ret
 Info: the antithesis to a call opcode, ret returns back to the original instruction address and cleans up the stack frame, restoring the stack and base pointer.
-* ret - sets the stack pointer to the value of the base pointer (`mov esp, ebp`), pops a 4-byte value to the base pointer (`pop ebp`), then pops the return instruction address to the instruction pointer.
-* retx - same as `ret` but gets an immediate 4-byte value as the number of bytes to pop from the stack before cleaning stack frame; once the stack frame has been cleaned up, the popped data is then pushed back.
+* ret - sets the stack pointer to the value of the base pointer (`mov esp, ebp`), pops a 4-byte value to the base pointer (`pop ebp`), then pops the return address to the instruction pointer.
+* retx - same as `ret` but gets an immediate 4-byte value as the number of bytes to pop from the stack before cleaning the stack frame; once the stack frame has been cleaned, the popped data is then pushed back.
 ### Notes:
-`retx` is necessary to support returning data for functions. Since the immediate value that `retx` uses is 4 bytes, you can theoretically make a function return 4GB of data lol.
+`retx` is necessary to support returning data for functions. Since the immediate value that `retx` uses is 4 bytes, you can, in theory, make a function return 4GB worth of data.
 
 ## Reset
 Info: zeroes out the stack memory, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
 
 ## Nop
-Info: self explanatory, does absolutely nothing and just increments the instruction pointer
+Info: self explanatory, does absolutely nothing and just increments the instruction pointer.
 * nop - see Info.
