@@ -70,16 +70,17 @@ char	mmx_c[8];
 ```
 
 # TaghaVM oriented Functions
-* `Tagha_init(TaghaVM_t *vm)` - intializes `pScript` member to NULL but allocates `pmapNatives`. Prints a console message is `pmapNatives` could not be allocated.
-* `Tagha_load_script(TaghaVM_t *restrict vm, char *restrict filename)` - opens a file as a .tbc script and allocates the `pScript` member. if any of the loading process fails except for natives table, `pScript` is promptly freed and set to NULL.
-* `Tagha_free(TaghaVM_t *vm)` -  frees `pScript` and sets whatever is needed to NULL, then frees `pmapNatives`
+* `Tagha_init(TaghaVM_t *vm)` - intializes and allocates `pmapNatives` hashmap and `pvecScripts` vector. Prints a console message if `pmapNatives` or `pvecScripts` could not be allocated.
+* `Tagha_load_script(TaghaVM_t *restrict vm, char *restrict filename)` - opens a file, allocates a script, and allocates memory for it, once verified and header is valid, the script is then pushed to `pvecScripts`. if any of the loading process fails except for natives table, the script is promptly freed.
+* `Tagha_free(TaghaVM_t *vm)` -  frees all scripts and their data in `pvecScripts`, frees `pvecScripts` and sets whatever is needed to NULL, then frees `pmapNatives`.
 * `Tagha_exec(TaghaVM_t *vm)` -  executes the instructions of a loaded script until the script halts or an error occurs.
 * `Tagha_register_natives(TaghaVM_t *restrict vm, NativeInfo_t *arrNatives)` - registers an array of natives to Tagha's native map. returns 1 on success, 0 on failure. 0 can occur if `vm`, `arrNatives`, or `vm->pmapNatives` are NULL.
 
 # Tagha Script oriented Functions
 * `TaghaScript_debug_print_ptrs(const Script_t *script)` - prints the scripts the values of the instruction, stack, and base pointers.
 * `TaghaScript_debug_print_memory(const Script_t *script)` -  prints every byte of a script's memory for debugging.
-* `TaghaScript_reset(Script_t *script)` -  zeroes out the script's stack and memory, then resets the scripts stack and base pointer to 0.
+* `TaghaScript_reset(Script_t *script)` - zeroes out the script's stack and memory, then resets the scripts stack and base pointer to 0.
+* `TaghaScript_free(Script_t *script)` - frees all the allocated data of a single script.
 
 ### script stack functions
 * `TaghaScript_push_longfloat(Script_t *restrict script, const long double val)` - pushes a long double value to a script's stack.
