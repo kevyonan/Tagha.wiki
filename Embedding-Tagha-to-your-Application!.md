@@ -50,7 +50,7 @@ What good is embedding if your scripts cannot use your host application's code? 
 ```c
 void my_native(Script_t *restrict script, const uint argc, const uint bytes);
 ```
-A little hard to work with at first but here's some explanation: `argc` is the amount of arguments given to the function when it's called, `bytes` is the total amount of bytes tallied up from all the arguments, `arrParams` is the actual data given to the native function as arguments.
+A little hard to work with at first but here's some explanation: `argc` is the amount of arguments given to the function when it's called, and `bytes` is the total amount of bytes tallied up from all the arguments.
 
 You're probably wondering how would the function return data? Returning data back to the script is as simple as pushing the data back to the script. Here's an example:
 ```c
@@ -63,10 +63,10 @@ static void native_give_hundred(Script_t *restrict script, const uint argc, cons
 	TaghaScript_push_float32(script, 100.f);
 }
 ```
-As you can see, the script-side of the function takes no arguments but returns a float, returning the float pushes a 4-byte floating point value of "100.0" to the top of stack; thus popping 4-bytes from the stack will yield the "100.0".
+As you can see, the script-side of the function takes no arguments but returns a float, returning the float pushes a 4-byte floating point value of "100.0" to the top of stack; thus popping 4 bytes from the stack will yield the "100.0".
 
 ## How to Register Natives
-Of course, how could a script use your natives if the tagha system doesn't even know they exist? As another staple of scripting languages is registering your hook functions. Here's how to register natives for tagha using both the minimal embedding example AND the native example!
+Of course, how could a script use your natives if the tagha system doesn't even know they exist? Another staple of scripting languages is registering your hook functions. Here's how to register natives for tagha using both the minimal embedding example AND the native example!
 ```c
 // file: 'myapp.c'
 #include <stdio.h>
