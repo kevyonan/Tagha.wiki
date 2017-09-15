@@ -1,7 +1,8 @@
 Welcome to the Tagha Virtual Machine wiki! _Wiki is **WIP**_
 
 ## Purpose:
-Tagha's purpose is to be an embeddable scripting engine for C/C++ programs by using unmodified C as a compiled scripting language. Though C is fairly low level to be used for scripting, Tagha is to be a good alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs. The plan is to use a C compiler's backend to generate and run bytecode on this VM.
+The purpose for Tagha's creation is to use C as a scripting language or, for better words, Tagha is a C interpeter.
+Though C may sound too low level to be used for scripting, Tagha is a viable alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs.
 
 ## Why?:
 Three reasons why Tagha exists!
