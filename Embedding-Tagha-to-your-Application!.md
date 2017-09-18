@@ -213,6 +213,7 @@ static void native_ip(Script_t *restrict script, const uint argc, const uint byt
 ```
 This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently! Like in C, the address of a struct should be the address of its first member which is demonstrated here.
 
+### Returning Memory Allocated pointers!
 Now for some **advanced** pointer action! You're probably thinking, what if the pointer I need comes from the host side and I need to store it to the script side? Tricky and easy to mess up but still simple nonetheless! I'll demonstrate this by making `free` and `malloc` into native versions for the script to use!
 
 By using `malloc` and making a native around it, I can demonstrate to you how to return a pointer from a Host C application to script code.
