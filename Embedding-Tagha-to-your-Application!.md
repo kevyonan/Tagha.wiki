@@ -278,7 +278,8 @@ The upside of this is that we can have the tagha compiler just pass the virtual 
 
 What about the case of function pointers as function arguments? This one gets complicated and requires using Tagha's API to fully get done. Let's start off with a very simple example with a function that returns nothing and takes a single function pointer, to a function that returns and takes nothing, as an argument:
 
-**this is not yet supported but in the works** 
+**this is not yet supported but in the works**
+```c
 /* void callfunc( void (*f)(void) ); */
 static void native_free(Script_t *restrict script, const uint argc, const uint bytes)
 {
