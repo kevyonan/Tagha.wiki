@@ -281,7 +281,7 @@ What about the case of function pointers as function arguments? This one gets co
 **this is not yet supported but in the works**
 ```c
 /* void callfunc( void (*f)(void) ); */
-static void native_free(Script_t *restrict script, const uint argc, const uint bytes)
+static void native_callfunc(Script_t *restrict script, const uint argc, const uint bytes)
 {
 	if( !script )
 		return;
