@@ -276,3 +276,19 @@ As you can see, We get the virtual address and then the physical pointer. We fir
 
 The upside of this is that we can have the tagha compiler just pass the virtual address of the actual pointer address rather than having to calculate where the real pointer address is in the stack.
 
+What about the case of function pointers as function arguments? This one gets complicated and requires using Tagha's API to fully get done. Let's start off with a very simple example with a function that returns nothing and takes a single function pointer, to a function that returns and takes nothing, as an argument:
+
+**this is not yet supported but in the works** 
+/* void callfunc( void (*f)(void) ); */
+static void native_free(Script_t *restrict script, const uint argc, const uint bytes)
+{
+	if( !script )
+		return;
+	
+	// addr is the function address.
+	Word_t addr = TaghaScript_pop_int32(script);
+	
+	// call our function which should push any return value back for us to pop.
+	TaghaScript_call_func_by_addr(script, addr);
+}
+```
