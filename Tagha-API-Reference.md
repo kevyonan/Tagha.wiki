@@ -2,12 +2,7 @@
 * TAGHA_VERSION_STR
 
 # Typedefs
-* `uchar` - unsigned char
-* `ushort` - unsigned short
-* `uint` - unsigned int
-* `i64` - long long int
-* `u64` - unsigned long long
-* `Word_t` - uint (aka unsigned int)
+* `Word_t` - uint32_t (aka unsigned int)
 * `Script_t` - struct TaghaScript
 * `TaghaVM_t` - struct TaghaVM
 * `fnNative_t` - void (*fnNative_t)(Script_t *script, const uint argc, const uint bytes);
@@ -18,15 +13,13 @@
 # Structs
 * struct func_tbl
 ```c
-	char	*pFuncName;
-	uint	uiParams;
-	uint	uiEntry;
+	uint32_t	uiParams;
+	uint32_t	uiEntry;
 ```
 * struct data_tbl
 ```c
-	char	*pVarName;
-	uint	uiBytes;
-	uint	uiAddress;
+	uint32_t	uiBytes;
+	uint32_t	uiAddress;
 ```
 * struct nativeinfo
 ```c
@@ -35,12 +28,12 @@
 ```
 * struct TaghaScript
 ```c
-	uchar	*pbMemory, *pInstrStream;
+	uint8_t	*pbMemory, *pInstrStream;
 	char	**ppstrNatives;	// natives table as stored strings.
-	FuncTable_t	*pFuncTable;
-	DataTable_t	*pDataTable;
+	dict	*pmapFuncs;
+	dict	*pmapGlobals;
 	Word_t	ip, sp, bp;
-	uint
+	uint32_t
 		uiMemsize,
 		uiInstrSize,
 		uiMaxInstrs,
@@ -59,22 +52,23 @@
 # Unions
 * union conv_union
 ```c
-uint	ui;
-int	i;
-float	f;
-ushort	us;
-short	s;
-u64	ull;
-i64	ll;
-double	dbl;
-uchar	c[8];
+	uint32_t	ui;
+	int32_t		i;
+	float		f;
+	uint16_t	us;
+	int16_t		s;
+	uint64_t	ull;
+	int64_t		ll;
+	double		dbl;
+	uint8_t		c[8];
 	
-uint	mmx_ui[2];
-int	mmx_i[2];
-float	mmx_f[2];
-ushort	mmx_us[4];
-short	mmx_s[4];
-char	mmx_c[8];
+	uint32_t	mmx_ui[4];
+	int32_t		mmx_i[4];
+	float		mmx_f[4];
+	uint16_t	mmx_us[8];
+	int16_t		mmx_s[8];
+	int8_t		mmx_c[16];
+	uint8_t		mmx_uc[16];
 ```
 
 # TaghaVM oriented Functions
@@ -98,6 +92,10 @@ char	mmx_c[8];
 * `TaghaScript_globals(const Script_t *script)` - returns the amount of global variables in the script.
 * `TaghaScript_safemode_active(const Script_t *script)` - returns true or false if safe mode is enabled for the script.
 * `TaghaScript_debug_active(const Script_t *script)` - returns true or false if debug mode is enabled for the script.
+
+* `TaghaScript_call_func_by_name(Script_t *script, const char *strFunc)` - matches `strFunc` in the `pmapFuncs` hashmap to retrieve a function address and invokes the function at said address.
+* `TaghaScript_call_func_by_addr(Script_t *script, const Word_t func_addr)` - executes the function at `func_addr`.
+* `TaghaScript_get_global_by_name(Script_t *script, const char *strGlobalName)` - matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the virtual address of the global variable, converts the virtual address to a physical address and returns the `uint8_t *` pointer of the global variable.
 
 ### script stack functions
 * `TaghaScript_push_longfloat(Script_t *script, const long double val)` - pushes a long double value to a script's stack.
