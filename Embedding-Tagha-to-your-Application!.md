@@ -277,6 +277,7 @@ As you can see, We get the virtual address and then the physical pointer. We fir
 
 The upside of this is that we can have the tagha compiler just pass the virtual address of the actual pointer address rather than having to calculate where the real pointer address is in the stack.
 
+### Tagha's function pointers and natives
 What about the case of function pointers as function arguments? This one gets complicated and requires using Tagha's API to fully get done. Let's start off with a very simple example with a function that returns nothing and takes a single function pointer, to a function that returns and takes nothing, as an argument:
 
 ```c
