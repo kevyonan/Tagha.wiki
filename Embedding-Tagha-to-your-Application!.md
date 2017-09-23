@@ -231,25 +231,20 @@ static void native_malloc(Script_t *restrict script, const uint argc, const uint
 	void *p = malloc(ptrsize);
 	if( p ) {
 		printf("native_malloc:: pointer is VALID.\n");
-		if( size==4 )
-			TaghaScript_push_int32(script, (uintptr_t)p);
-		else TaghaScript_push_int64(script, (uintptr_t)p);
-		TaghaScript_push_int32(script, script->sp);
+		uint32_t addr = TaghaScript_store_hostdata(script, p);
+		TaghaScript_push_int32(script, addr);
 	}
 	else {
-		if( size==4 )
-			TaghaScript_push_int32(script, 0);
-		else TaghaScript_push_int64(script, 0L);
+		printf("native_malloc:: returned \'p\' is NULL\n");
 		TaghaScript_push_int32(script, 0);
 	}
 }
 ```
-Unfortunately, we have to push the pointer as an integer rather than anything else. Luckily we can convert the pointer's address value directly to an integer. We first check if the size of the void* pointers are 4 (for 32-bit OS) or 8 (for 64-bit OS) and then push accordingly.
+Unfortunately, we have to push the pointer as an integer rather than anything else. Luckily we can convert the pointer's address value directly to an integer. We push the pointer to be stored in the script's individual host data table so we can retrieve it any time. The 4 byte integer `addr` we just pushed as our return value is a handle integer to our pointer data! This allows the virtual machine to still run as a 32-bit system while taking 64-bit data into account.
 
-This allows the virtual machine to still run as a 32-bit system while taking 64-bit data into account.
 Now we have our allocated pointer on the top of the stack. What if we wanted to use it?
 
-Unfortunately, script's cannot use it directly because the pointer was allocated from C's runtime, not the VMs; not to mention that all we are doing is storing the allocated pointer's address to our stack. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack AND we pushed the stack address it resides at as the actual return value.
+Unfortunately, script's cannot use it directly because the pointer was allocated from C's runtime, not the VMs. Java and Lua also have a similar flaw. Fixing this flaw would require 32-bit and 64-bit versions of this VM; The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
 
 In the event the returned malloc pointer is null, we just push 0 to denote that the returned stack address is invalid. I'll explain more on the next example.
 
@@ -261,19 +256,21 @@ static void native_free(Script_t *restrict script, const uint argc, const uint b
 	if( !script )
 		return;
 	
-	// get physical ptr then cast to an int that's big enough to hold a pointer
-	// then cast to void pointer.
-	Word_t addr = TaghaScript_pop_int32(script);
-	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
-	if( !stkptr )
+	uint32_t addr = TaghaScript_pop_int32(script);
+	if( addr == 0xFFFFFFFF ) {
+		puts("native_free reported :: **** param 'ptr' is NULL ****\n");
 		return;
+	}
 	
-	void *ptr = (void *) *(uintptr_t *)stkptr;
-	if( ptr )
+	void *ptr = TaghaScript_get_hostdata(script, addr);
+	if( ptr ) {
+		printf("native_free :: ptr is VALID, freeing...\n");
 		free(ptr), ptr=NULL;
+		TaghaScript_del_hostdata(script, addr);
+	}
 }
 ```
-As you can see, We get the virtual address and then the physical pointer. We first check if the address for the physical pointer is a valid one, then we cast and dereference the physical pointer as `uintptr_t` then finally cast it to a `void*` and free it. This saves the VM extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
+As you can see, We get the integer handle and then the physical pointer. We first check if the address for the physical pointer is a valid one and then free it. This saves the VM extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
 
 The upside of this is that we can have the tagha compiler just pass the virtual address of the actual pointer address rather than having to calculate where the real pointer address is in the stack.
 
@@ -294,3 +291,46 @@ static void native_callfunc(Script_t *restrict script, const uint argc, const ui
 	TaghaScript_call_func_by_addr(script, addr);
 }
 ```
+
+### Calling Functions and Retrieving Global vars by Name
+Sometimes we don't want to call a function by address but what about by name?
+Calling a function by name uses a simple API method, let's jump to the example:
+```c
+/* void callfuncname( const char *func ); */
+static void native_callfuncname(Script_t *restrict script, const uint32_t argc, const uint32_t bytes)
+{
+	if( !script )
+		return;
+	
+	// addr is the function address.
+	Word_t addr = TaghaScript_pop_int32(script);
+	printf("native_callfuncname :: func ptr addr: %u\n", addr);
+	uint8_t *stkptr = TaghaScript_addr2ptr(script, addr);
+	if( !stkptr ) {
+		puts("native_callfuncname reported an ERROR :: **** param 'func' is NULL ****\n");
+		return;
+	}
+	TaghaScript_call_func_by_name(script, (const char *)stkptr);
+	printf("native_callfuncname :: finished calling script : \'%s\'\n", (const char *)stkptr);
+}
+```
+As you can see, the action is performed by `TaghaScript_call_func_by_name`. I should say that calling a function by name is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data to it** as ALL functions assume their parameters are on the stack.
+
+
+For retrieving a global script variable, we obviously require one more API function:
+```c
+/* void printglobal(void); */
+static void native_printglobal(Script_t *restrict script, const uint32_t argc, const uint32_t bytes)
+{
+	if( !script )
+		return;
+	
+	void *p = TaghaScript_get_global_by_name(script, "i");
+	if( !p )
+		return;
+	printf("native_printglobal :: i == %i\n", *(int *)p);
+}
+```
+In this example, we get the data of a global variable that is assumed to named `i`. `i` is supposed to be compiled in the global data table as a 4 byte integer. `TaghaScript_get_global_by_name` always returns a `void*` so you should cast it regularly as well as null-check in the event the script doesn't actually have the global name.
+
+Just like any global, you can directly modify `i` from its pointer to whatever value you wish.
