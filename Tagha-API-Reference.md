@@ -9,6 +9,7 @@
 * `NativeInfo_t` - struct nativeinfo
 * `FuncTable_t` - struct func_tbl
 * `DataTable_t` - struct data_tbl
+* `Handle_t` - struct handle
 
 # Structs
 * struct func_tbl
@@ -26,12 +27,18 @@
 	const char	*strName;
 	fnNative_t	pFunc;
 ```
+* struct handle
+```c
+	void		*pHostPtr;
+	uint32_t	uiHNDL;
+```
 * struct TaghaScript
 ```c
 	uint8_t	*pbMemory, *pInstrStream;
 	char	**ppstrNatives;	// natives table as stored strings.
 	dict	*pmapFuncs;
 	dict	*pmapGlobals;
+	vector		*pvecHostData;
 	Word_t	ip, sp, bp;
 	uint32_t
 		uiMemsize,
@@ -62,6 +69,8 @@
 	double		dbl;
 	uint8_t		c[8];
 	
+	uint64_t	mmx_ull[2];
+	int64_t		mmx_ll[2];
 	uint32_t	mmx_ui[4];
 	int32_t		mmx_i[4];
 	float		mmx_f[4];
@@ -96,6 +105,10 @@
 * `TaghaScript_call_func_by_name(Script_t *script, const char *strFunc)` - matches `strFunc` in the `pmapFuncs` hashmap to retrieve a function address and invokes the function at said address.
 * `TaghaScript_call_func_by_addr(Script_t *script, const Word_t func_addr)` - executes the function at `func_addr`.
 * `TaghaScript_get_global_by_name(Script_t *script, const char *strGlobalName)` - matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the virtual address of the global variable, converts the virtual address to a physical address and returns the `uint8_t *` pointer of the global variable.
+
+* `TaghaScript_store_hostdata(Script_t *script, void *data)` - stores `data` to our host data table and returns a unique integer handle to `data`.
+* `TaghaScript_get_hostdata(Script_t *script, const uint32_t id)` - uses `id` which is an integer handle to return a host data pointer as `void*`.
+* `TaghaScript_del_hostdata(Script_t *script, const uint32_t id)` - uses `id` to remove the reference to a host data pointer. You should use this if you free'd the pointer the host data table originally held.
 
 ### script stack functions
 * `TaghaScript_push_longfloat(Script_t *script, const long double val)` - pushes a long double value to a script's stack.
