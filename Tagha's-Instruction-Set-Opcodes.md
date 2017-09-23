@@ -55,6 +55,8 @@ Info: Pushes an immediate or certain value to the TOS.
 * pushspsub - pops a 4-byte int, subtracts it with the value of the stack pointer, and pushes result to TOS.
 * pushbpadd - pops a 4-byte int, adds it with the value of the base pointer, and pushes result to TOS.
 * pushbpsub - pops a 4-byte int, subtracts it with the value of the base pointer, and pushes result to TOS.
+* pushipadd - pops a 4-byte int, adds it with the value of the instruction pointer and pushes result to TOS.
+* pushipsub - pops a 4-byte int, subtracts it with the value of the instruction pointer and pushes result to TOS.
 * pushnataddr - gets a 4-byte immediate value as a native table index then pushes the function pointer of the native to the stack as an 8-byte value.
 
 ### Notes:
