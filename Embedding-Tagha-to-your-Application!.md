@@ -131,7 +131,7 @@ static void native_test_ptr(Script_t *restrict script, const uint argc, const ui
 	struct Player *player=NULL;
 
 	// get first arg which is the virtual address to our data.
-	Word_t addr = TaghaScript_pop_int32(script);
+	Word_t addr = TaghaScript_pop_word(script);
 	
 	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
 	if( !stkptr )
@@ -166,7 +166,7 @@ static void native_fp(Script_t *restrict script, const uint argc, const uint byt
 	
 	struct Player *player=NULL;
 	// get first arg which is the virtual address to our data.
-	Word_t addr = TaghaScript_pop_int32(script);
+	Word_t addr = TaghaScript_pop_word(script);
 	
 	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
 	if( !stkptr )
@@ -177,7 +177,7 @@ static void native_fp(Script_t *restrict script, const uint argc, const uint byt
 	printf("native_test_ptr :: health: %u\n", player->health);
 	printf("native_test_ptr :: speed: %f\n", player->speed);
 	// return the stack address of the float member value.
-	TaghaScript_push_int32(script, addr);
+	TaghaScript_push_word(script, addr);
 }
 ```
 This example may seem like a cop out because we're pushing the address of the float member which is pretty much the same as pushing the struct itself, so let's change it up! How about we return the `health` field's pointer instead? It may be useful to include `stddef.h` and use the `offsetof` function for this. Here's the updated example:
@@ -196,7 +196,7 @@ static void native_ip(Script_t *restrict script, const uint argc, const uint byt
 	
 	struct Player *player=NULL;
 	// get first arg which is the virtual address to our data.
-	Word_t addr = TaghaScript_pop_int32(script);
+	Word_t addr = TaghaScript_pop_word(script);
 	
 	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
 	if( !stkptr )
@@ -208,7 +208,7 @@ static void native_ip(Script_t *restrict script, const uint argc, const uint byt
 	printf("native_test_ptr :: speed: %f\n", player->speed);
 
 	// return the stack address of the 4-byte int member "health" value.
-	TaghaScript_push_int32(script, addr + offsetof(struct Player, health));
+	TaghaScript_push_word(script, addr + offsetof(struct Player, health));
 }
 ```
 This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently! Like in C, the address of a struct should be the address of its first member which is demonstrated here.
@@ -224,19 +224,17 @@ static void native_malloc(Script_t *restrict script, const uint argc, const uint
 	if( !script )
 		return;
 	
-	const Word_t ptrsize = TaghaScript_pop_int32(script);
-	const unsigned size = sizeof(uintptr_t);
+	const Word_t ptrsize = TaghaScript_pop_word(script);
 	
 	printf("native_malloc:: allocating size: %u\n", ptrsize);
 	void *p = malloc(ptrsize);
 	if( p ) {
 		printf("native_malloc:: pointer is VALID.\n");
-		uint32_t addr = TaghaScript_store_hostdata(script, p);
-		TaghaScript_push_int32(script, addr);
+		TaghaScript_push_word(script, p);
 	}
 	else {
 		printf("native_malloc:: returned \'p\' is NULL\n");
-		TaghaScript_push_int32(script, 0);
+		TaghaScript_push_word(script, 0);
 	}
 }
 ```
@@ -256,17 +254,10 @@ static void native_free(Script_t *restrict script, const uint argc, const uint b
 	if( !script )
 		return;
 	
-	uint32_t addr = TaghaScript_pop_int32(script);
-	if( addr == 0xFFFFFFFF ) {
-		puts("native_free reported :: **** param 'ptr' is NULL ****\n");
-		return;
-	}
-	
-	void *ptr = TaghaScript_get_hostdata(script, addr);
+	void *ptr = (void *)TaghaScript_pop_word(script);
 	if( ptr ) {
 		printf("native_free :: ptr is VALID, freeing...\n");
 		free(ptr), ptr=NULL;
-		TaghaScript_del_hostdata(script, addr);
 	}
 }
 ```
@@ -285,7 +276,7 @@ static void native_callfunc(Script_t *restrict script, const uint argc, const ui
 		return;
 	
 	// addr is the function address.
-	Word_t addr = TaghaScript_pop_int32(script);
+	Word_t addr = TaghaScript_pop_word(script);
 	
 	// call our function which should push any return value back for us to pop.
 	TaghaScript_call_func_by_addr(script, addr);
@@ -303,8 +294,8 @@ static void native_callfuncname(Script_t *restrict script, const uint32_t argc, 
 		return;
 	
 	// addr is the function address.
-	Word_t addr = TaghaScript_pop_int32(script);
-	printf("native_callfuncname :: func ptr addr: %u\n", addr);
+	Word_t addr = TaghaScript_pop_word(script);
+	printf("native_callfuncname :: func ptr addr: %llu\n", addr);
 	uint8_t *stkptr = TaghaScript_addr2ptr(script, addr);
 	if( !stkptr ) {
 		puts("native_callfuncname reported an ERROR :: **** param 'func' is NULL ****\n");
