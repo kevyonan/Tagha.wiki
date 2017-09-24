@@ -1,15 +1,15 @@
 # Defines
-* TAGHA_VERSION_STR
+* TAGHA_VERSION_STR			"0.0.11a"
+* PRIWord				PRIu64
 
 # Typedefs
-* `Word_t` - uint32_t (aka unsigned int)
+* `Word_t` - uint64_t (aka unsigned long long int)
 * `Script_t` - struct TaghaScript
 * `TaghaVM_t` - struct TaghaVM
 * `fnNative_t` - void (*fnNative_t)(Script_t *script, const uint argc, const uint bytes);
 * `NativeInfo_t` - struct nativeinfo
 * `FuncTable_t` - struct func_tbl
 * `DataTable_t` - struct data_tbl
-* `Handle_t` - struct handle
 
 # Structs
 * struct func_tbl
@@ -27,18 +27,12 @@
 	const char	*strName;
 	fnNative_t	pFunc;
 ```
-* struct handle
-```c
-	void		*pHostPtr;
-	uint32_t	uiHNDL;
-```
 * struct TaghaScript
 ```c
 	uint8_t	*pbMemory, *pInstrStream;
 	char	**ppstrNatives;	// natives table as stored strings.
 	dict	*pmapFuncs;
 	dict	*pmapGlobals;
-	vector		*pvecHostData;
 	Word_t	ip, sp, bp;
 	uint32_t
 		uiMemsize,
@@ -106,9 +100,6 @@
 * `TaghaScript_call_func_by_addr(Script_t *script, const Word_t func_addr)` - executes the function at `func_addr`.
 * `TaghaScript_get_global_by_name(Script_t *script, const char *strGlobalName)` - matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the virtual address of the global variable, converts the virtual address to a physical address and returns the `uint8_t *` pointer of the global variable.
 
-* `TaghaScript_store_hostdata(Script_t *script, void *data)` - stores `data` to our host data table and returns a unique integer handle to `data`.
-* `TaghaScript_get_hostdata(Script_t *script, const uint32_t id)` - uses `id` which is an integer handle to return a host data pointer as `void*`.
-* `TaghaScript_del_hostdata(Script_t *script, const uint32_t id)` - uses `id` to remove the reference to a host data pointer. You should use this if you free'd the pointer the host data table originally held.
 
 ### script stack functions
 * `TaghaScript_push_longfloat(Script_t *script, const long double val)` - pushes a long double value to a script's stack.
@@ -125,7 +116,7 @@
 * `TaghaScript_pop_short(Script_t *script)` - pops 2 bytes from a script's stack and returns it as a 2-byte int value.
 * `TaghaScript_push_byte(Script_t *script, const uchar val)` - pushes a single byte value to script's stack.
 * `TaghaScript_pop_byte(Script_t *script)` - pops 1 byte from a script's stack and returns it.
-* `TaghaScript_push_nbytes(Script_t *script, void *restrict pItem, const Word_t bytesize)` - pushes a buffer of size n-bytes to the stack. Careful using with pointers as `pItem` **is dereferenced** and used as an array of bytes to copy to the stack.
-* `TaghaScript_pop_nbytes(Script_t *script, void *pBuffer, const Word_t bytesize)` - pops n amount of bytes from the stack and writes them to `pBuffer`. Same warning with `TaghaScript_push_nbytes`, careful using this with pointers as `pBuffer` is also dereferenced and used as an array of bytes.
+* `TaghaScript_push_nbytes(Script_t *script, void *restrict pItem, const uint32_t bytesize)` - pushes a buffer of size n-bytes to the stack. Careful using with pointers as `pItem` **is dereferenced** and used as an array of bytes to copy to the stack.
+* `TaghaScript_pop_nbytes(Script_t *script, void *pBuffer, const uint32_t bytesize)` - pops n amount of bytes from the stack and writes them to `pBuffer`. Same warning with `TaghaScript_push_nbytes`, careful using this with pointers as `pBuffer` is also dereferenced and used as an array of bytes.
 * `TaghaScript_addr2ptr(Script_t *script, const Word_t stk_address)` - returns the unsigned char pointer of a specific address (index really) of the script's memory. Required if your natives have pointer arguments. Works a little similar to `loadsp` and `storesp`. `TaghaScript_addr2ptr` can be used for almost any size of bytes necessary. Returns `NULL` if the script is null, stack is null, OR `stk_address` is equal or larger than the stack memory size.
 ```
