@@ -48,15 +48,15 @@ Info: Pushes an immediate or certain value to the TOS.
 * pushl - pushes a 4-byte immediate value to TOS.
 * pushs - pushes a 2-byte immediate value to TOS.
 * pushb - pushes a single byte immediate value to TOS.
-* pushsp - pushes the current stack pointer value, as a 4-byte value, to TOS.
-* puship - pushes the current instruction pointer value, as a 4-byte value, to TOS.
-* pushbp - pushes the current frame/base pointer value, as a 4-byte value, to TOS.
-* pushspadd - pops a 4-byte int, adds it with the value of the stack pointer, and pushes result to TOS.
-* pushspsub - pops a 4-byte int, subtracts it with the value of the stack pointer, and pushes result to TOS.
-* pushbpadd - pops a 4-byte int, adds it with the value of the base pointer, and pushes result to TOS.
-* pushbpsub - pops a 4-byte int, subtracts it with the value of the base pointer, and pushes result to TOS.
-* pushipadd - pops a 4-byte int, adds it with the value of the instruction pointer and pushes result to TOS.
-* pushipsub - pops a 4-byte int, subtracts it with the value of the instruction pointer and pushes result to TOS.
+* pushsp - pushes the current stack pointer value, as a 8-byte value, to TOS.
+* puship - pushes the current instruction pointer value, as a 8-byte value, to TOS.
+* pushbp - pushes the current frame/base pointer value, as a 8-byte value, to TOS.
+* pushspadd - pops an 8-byte int, adds it with the value of the stack pointer, and pushes result to TOS.
+* pushspsub - pops an 8-byte int, subtracts it with the value of the stack pointer, and pushes result to TOS.
+* pushbpadd - pops an 8-byte int, adds it with the value of the base pointer, and pushes result to TOS.
+* pushbpsub - pops an 8-byte int, subtracts it with the value of the base pointer, and pushes result to TOS.
+* pushipadd - pops an 8-byte int, adds it with the value of the instruction pointer and pushes result to TOS.
+* pushipsub - pops an 8-byte int, subtracts it with the value of the instruction pointer and pushes result to TOS.
 * pushnataddr - gets a 4-byte immediate value as a native table index then pushes the function pointer of the native to the stack as an 8-byte value.
 
 ### Notes:
@@ -69,27 +69,27 @@ Info: Reduces the stack pointer by a certain number of bytes or pops a value to 
 * popl - reduces stack pointer by 4 bytes.
 * pops - reduces stack pointer by 2 bytes.
 * popb - reduces stack pointer by 1 byte.
-* popsp - pops 4-byte value from the stack and sets the stack pointer to that value.
-* popip - pops 4-byte value from the stack and sets the instruction pointer to that value, this WILL cause a jump.
-* popbp - pops 4-byte value from the stack and sets the base pointer to that value.
+* popsp - pops 8-byte value from the stack and sets the stack pointer to that value.
+* popip - pops 8-byte value from the stack and sets the instruction pointer to that value, this WILL cause a jump.
+* popbp - pops 8-byte value from the stack and sets the base pointer to that value.
 
 ## Storesp
 Info: Storesp opcodes pop specific values into a part of the stack, acting like memory!
 ### storesp opcodes
-* storespq - pops a 4-byte integer from TOS as a stack address and pops another 8-bytes from TOS into the stack address.
-* storespl - pops a 4-byte integer from TOS as a stack address and pops another 4-bytes from TOS into the stack address.
-* storesps - pops a 4-byte integer from TOS as a stack address and pops another 2-bytes from TOS into the stack address.
-* storespb - pops a 4-byte integer from TOS as a stack address and pops another byte from TOS into the stack address.
+* storespq - pops an 8-byte integer from TOS as a stack address and pops another 8-bytes from TOS into the stack address.
+* storespl - pops an 8-byte integer from TOS as a stack address and pops another 4-bytes from TOS into the stack address.
+* storesps - pops an 8-byte integer from TOS as a stack address and pops another 2-bytes from TOS into the stack address.
+* storespb - pops an 8-byte integer from TOS as a stack address and pops another byte from TOS into the stack address.
 ### Notes:
 These opcodes are **required** to create C's pointer construct
 
 ## Loadsp
 Info: Retrieves a value from any arbitrary area of the stack and pushes that value to TOS.
 ### loadsp opcodes
-* loadspq - pops a 4-byte value from TOS as a memory address and copies 8-bytes of data from that stack address to the TOS.
-* loadspl - pops a 4-byte value from TOS as a memory address and copies 4-bytes of data from that stack address to the TOS.
-* loadspb - pops a 4-byte value from TOS as a memory address and copies 2-bytes of data from that stack address to the TOS.
-* loadsps - pops a 4-byte value from TOS as a memory address and copies a byte of data from that stack address to the TOS.
+* loadspq - pops an 8-byte value from TOS as a memory address and copies 8-bytes of data from that stack address to the TOS.
+* loadspl - pops an 8-byte value from TOS as a memory address and copies 4-bytes of data from that stack address to the TOS.
+* loadsps - pops an 8-byte value from TOS as a memory address and copies 2-bytes of data from that stack address to the TOS.
+* loadspb - pops an 8-byte value from TOS as a memory address and copies a byte of data from that stack address to the TOS.
 ### Notes:
 These opcodes are helpful for loading function arguments/parameters after creating a new stack frame. required to use for C's pointer construct.
 
@@ -260,19 +260,19 @@ Info: comparison op that pops two values and pushes the result of a Not Equal op
 ## Jumps
 Info: conditional and unconditional jump ops that help control program flow.
 ### j opcodes
-* jmp - gets an immediate 4-byte value as a jump address and sets the instruction pointer or **ip** to that jump address.
-* jzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is 0.
-* jnzq - gets an immediate 4-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is not 0.
-* jzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, sets **ip** to the jump address if the peeked 4-byte data is 0.
-* jnzl - gets an immediate 4-byte value as a jump address, peeks at the first 4-bytes of the TOS, sets **ip** to the jump address if the peeked 4-byte data is not 0.
+* jmp - gets an immediate 8-byte value as a jump address and sets the instruction pointer or **ip** to that jump address.
+* jzq - gets an immediate 8-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is 0.
+* jnzq - gets an immediate 8-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is not 0.
+* jzl - gets an immediate 8-byte value as a jump address, peeks at the first 4-bytes of the TOS, sets **ip** to the jump address if the peeked 4-byte data is 0.
+* jnzl - gets an immediate 8-byte value as a jump address, peeks at the first 4-bytes of the TOS, sets **ip** to the jump address if the peeked 4-byte data is not 0.
 ### Notes:
 obviously, these jump opcodes are a requirement for control flow constructs like if-statements, switches, and loops.
 
 ## Call
 Info: to support subroutines, saves the instruction pointer (IP) and the value of the base pointer, then jumps to an instruction address. To stay in line with C standards, call opcodes assume all function arguments are on the stack (cdecl convention).
 ### call opcodes
-* call - gets an immediate 4-byte value as a jump address, pushes the value of the instruction pointer+1 AND the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then sets IP to the instruction address.
-* calls - same as `call` but instead of getting an immediate 4-byte value, we pop 4-bytes from the stack as the jump address, otherwise functions the same.
+* call - gets an immediate 8-byte value as a jump address, pushes the value of the instruction pointer+1 AND the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then sets IP to the instruction address.
+* calls - same as `call` but instead of getting an immediate 8-byte value, we pop 8-bytes from the stack as the jump address, otherwise functions the same.
 * callnat - calls a C or C++ function from the host application. gets an immediate 4-byte value to search the native map for the specific func pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
 * callnats - same as `callnat` but pops (see [pushnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push-opcodes)) a native's function pointer address as an 8-byte value from the stack instead of using a 4-byte immediate value.
 ### Notes:
