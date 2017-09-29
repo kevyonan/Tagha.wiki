@@ -273,7 +273,7 @@ obviously, these jump opcodes are a requirement for control flow constructs like
 Info: to support subroutines, saves the instruction pointer (IP) and the value of the base pointer, then jumps to an instruction address. To stay in line with C standards, call opcodes assume all function arguments are on the stack (cdecl convention).
 ### call opcodes
 * call - gets an immediate 8-byte value as a jump address, pushes the value of the instruction pointer+1 AND the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then sets IP to the instruction address.
-* calls - same as `call` but instead of getting an immediate 8-byte value, we pop 8-bytes from the stack as the jump address, otherwise functions the same.
+* calls - same as `call` but instead of getting an immediate 8-byte value, we pop 8 bytes from the stack as the jump address, otherwise functions the same.
 * callnat - calls a C or C++ function from the host application. gets an immediate 4-byte value to search the native map for the specific func pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
 * callnats - same as `callnat` but pops (see [pushnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push-opcodes)) a native's function pointer address as an 8-byte value from the stack instead of using a 4-byte immediate value.
 ### Notes:
@@ -281,7 +281,7 @@ These opcodes are needed to implement functions obviously, `calls` and `callnats
 
 ## Ret
 Info: the antithesis to a call opcode, ret returns back to the original instruction address and cleans up the stack frame, restoring the stack and base pointer.
-* ret - sets the stack pointer to the value of the base pointer (`mov esp, ebp`), pops a 4-byte value to the base pointer (`pop ebp`), then pops the return address to the instruction pointer.
+* ret - sets the stack pointer to the value of the base pointer (`mov esp, ebp`), pops an 8-byte value to the base pointer (`pop ebp`), then pops the return address to the instruction pointer.
 * retx - same as `ret` but gets an immediate 4-byte value as the number of bytes to pop from the stack before cleaning the stack frame; once the stack frame has been cleaned, the popped data is then pushed back.
 ### Notes:
 `retx` is necessary to support returning data for functions. Since the immediate value that `retx` uses is 4 bytes, you can, in theory, make a function return 4GB worth of data.
