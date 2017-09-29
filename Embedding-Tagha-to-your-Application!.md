@@ -17,6 +17,9 @@ int main(int argc, char **argv)
 	// initialize our script engine to default data.
 	Tagha_init(&vm);
 
+	// initialize tagha's libc implementation.
+	Tagha_load_libc_natives(&vm);
+
 	// load a single script by app's arguments
 	Tagha_load_script(&vm, argv[1]);
 
@@ -29,26 +32,15 @@ int main(int argc, char **argv)
 ```
 As you can see, all you do is instantiate, initialize, load, execute, then free! If you need to know what API is wholly available to use, check out the [API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference).
 
-## Compiling
-For now, you will be required to compile and link Tagha with your host application. Tagha has no dependencies other than `hashmap.c` + `vector.c` and requires building under C11 standards, thus you need a C compiler that is C11 compliant. I advise either Clang or GCC.
-
-This is compile script I use, it in the file `compile.sh`. You could simply edit the build script if you need to for your application although you're likely using MAKE.
-```sh
-#!/bin/bash
-cd "$(dirname "$0")"
-clang-3.5 -std=c11 hashmap.c taghaapi.c tagha.c myapp.c -o MyScriptedApplication
-gcc -std=c11 hashmap.c taghaapi.c tagha.c myapp.c -o MyScriptedApp
-```
-
 ## Running
 After you've compiled the example code above, your app can load a script as an argument to the app.
 `./MyScriptedApplication "myscript.tbc"`
-will have your application run with an example script named "myscript". Scripts cannot yet be compiled ad-hoc (placing any ".c" source file and simply loading it) but it is a planned feature.
+will have your application run with an example script named "myscript". Scripts cannot yet be compiled ad-hoc (placing any ".c" source file and simply loading it) but that is a planned feature.
 
 # Exporting Functionality to Scripts
 What good is embedding if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking" a function from the host to the script. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void my_native(Script_t *restrict script, const uint32_t argc, const uint32_t bytes);
+void my_native(Script_t *script, const uint32_t argc, const uint32_t bytes);
 ```
 A little hard to work with at first but here's some explanation: `argc` is the amount of arguments given to the function when it's called, and `bytes` is the total amount of bytes tallied up from all the arguments.
 
@@ -130,14 +122,10 @@ static void native_test_ptr(Script_t *restrict script, const uint32_t argc, cons
 	
 	struct Player *player=NULL;
 
-	// get first arg which is the virtual address to our data.
-	// remember that Tagha is 64-bit.
-	uint64_t addr = TaghaScript_pop_int64(script);
-	
-	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
-	if( !stkptr )
+	// get first arg which is the address to our data.
+	player = (struct Player *)(uintptr_t)TaghaScript_pop_int64(script);
+	if( !player )
 		return;
-	player = (struct Player *)stkptr;
 	
 	printf("native_test_ptr :: ammo: %u\n", player->ammo);
 	printf("native_test_ptr :: health: %u\n", player->health);
@@ -165,20 +153,15 @@ static void native_fp(Script_t *restrict script, const uint32_t argc, const uint
 	if( !script )
 		return;
 	
-	struct Player *player=NULL;
-	// get first arg which is the virtual address to our data.
-	uint64_t addr = TaghaScript_pop_int64(script);
-	
-	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
-	if( !stkptr )
+	struct Player *player = (struct Player *)(uintptr_t)TaghaScript_pop_int64(script);
+	if( !player )
 		return;
-	player = (struct Player *)stkptr;
 	
 	printf("native_test_ptr :: ammo: %u\n", player->ammo);
 	printf("native_test_ptr :: health: %u\n", player->health);
 	printf("native_test_ptr :: speed: %f\n", player->speed);
 	// return the stack address of the float member value.
-	TaghaScript_push_int64(script, addr);
+	TaghaScript_push_int64(script, &player->speed);
 }
 ```
 This example may seem like a cop out because we're pushing the address of the float member which is pretty much the same as pushing the struct itself, so let's change it up! How about we return the `health` field's pointer instead? It may be useful to include `stddef.h` and use the `offsetof` function for this. Here's the updated example:
@@ -195,21 +178,16 @@ static void native_ip(Script_t *restrict script, const uint32_t argc, const uint
 	if( !script )
 		return;
 	
-	struct Player *player=NULL;
-	// get first arg which is the virtual address to our data.
-	uint64_t addr = TaghaScript_pop_int64(script);
-	
-	uchar *stkptr = TaghaScript_addr2ptr(script, addr);
-	if( !stkptr )
+	struct Player *player = (struct Player *)(uintptr_t)TaghaScript_pop_int64(script);
+	if( !player )
 		return;
-	player = (struct Player *)stkptr;
 	
 	printf("native_test_ptr :: ammo: %u\n", player->ammo);
 	printf("native_test_ptr :: health: %u\n", player->health);
 	printf("native_test_ptr :: speed: %f\n", player->speed);
 
 	// return the stack address of the 4-byte int member "health" value.
-	TaghaScript_push_int64(script, addr + offsetof(struct Player, health));
+	TaghaScript_push_int64(script, &player->health);
 }
 ```
 This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently! Like in C, the address of a struct should be the address of its first member which is demonstrated here.
@@ -224,26 +202,22 @@ static void native_malloc(Script_t *restrict script, const uint32_t argc, const 
 {
 	if( !script )
 		return;
-	
+	// size_t is largest int size of cpu.
 	const uint64_t ptrsize = TaghaScript_pop_int64(script);
-	
-	printf("native_malloc:: allocating size: %u\n", ptrsize);
 	void *p = malloc(ptrsize);
 	if( p ) {
-		printf("native_malloc:: pointer is VALID.\n");
 		TaghaScript_push_int64(script, (uintptr_t)p);
 	}
 	else {
-		printf("native_malloc:: returned \'p\' is NULL\n");
 		TaghaScript_push_int64(script, 0);
 	}
 }
 ```
-Unfortunately, we have to push the pointer as an integer rather than anything else. Luckily we can convert the pointer's address value directly to an integer. We push the pointer to be stored in the script's individual host data table so we can retrieve it any time. The 4 byte integer `addr` we just pushed as our return value is a handle integer to our pointer data! This allows the virtual machine to still run as a 32-bit system while taking 64-bit data into account.
+Unfortunately, we have to push the pointer as an integer rather than anything else. Luckily we can convert the pointer's address value directly to an integer.
 
 Now we have our allocated pointer on the top of the stack. What if we wanted to use it?
 
-Unfortunately, script's cannot use it directly because the pointer was allocated from C's runtime, not the VMs. Java and Lua also have a similar flaw. Fixing this flaw would require 32-bit and 64-bit versions of this VM; The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
+Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C's runtime, not the VMs. Java and Lua also have a similar flaw. Fixing this flaw would require 32-bit and 64-bit versions of this VM; The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
 
 In the event the returned malloc pointer is null, we just push 0 to denote that the returned stack address is invalid. I'll explain more on the next example.
 
@@ -257,14 +231,11 @@ static void native_free(Script_t *restrict script, const uint32_t argc, const ui
 	
 	void *ptr = (void *)(uintptr_t) TaghaScript_pop_int64(script);
 	if( ptr ) {
-		printf("native_free :: ptr is VALID, freeing...\n");
 		free(ptr), ptr=NULL;
 	}
 }
 ```
-As you can see, We get the integer handle and then the physical pointer. We first check if the address for the physical pointer is a valid one and then free it. This saves the VM extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
-
-The upside of this is that we can have the tagha compiler just pass the virtual address of the actual pointer address rather than having to calculate where the real pointer address is in the stack.
+As you can see, se first check if the address for the physical pointer is a valid one and then free it. This saves the VM extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
 
 ### Function Pointers and Natives
 What about the case of function pointers as function arguments? This one gets complicated and requires using Tagha's API to fully get done. Let's start off with a very simple example with a function that returns nothing and takes a single function pointer, to a function that returns and takes nothing, as an argument:
@@ -294,16 +265,12 @@ static void native_callfuncname(Script_t *restrict script, const uint32_t argc, 
 	if( !script )
 		return;
 	
-	// addr is the function address.
-	uint64_t addr = TaghaScript_pop_int64(script);
-	printf("native_callfuncname :: func ptr addr: %llu\n", addr);
-	uint8_t *stkptr = TaghaScript_addr2ptr(script, addr);
-	if( !stkptr ) {
+	const char *strfunc = (const char *)(uintptr_t)TaghaScript_pop_int64(script);
+	if( !strfunc ) {
 		puts("native_callfuncname reported an ERROR :: **** param 'func' is NULL ****\n");
 		return;
 	}
-	TaghaScript_call_func_by_name(script, (const char *)stkptr);
-	printf("native_callfuncname :: finished calling script : \'%s\'\n", (const char *)stkptr);
+	TaghaScript_call_func_by_name(script, strfunc);
 }
 ```
 As you can see, the action is performed by `TaghaScript_call_func_by_name`. I should say that calling a function by name is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data to it** as ALL functions assume their parameters are on the stack.
