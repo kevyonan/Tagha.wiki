@@ -57,6 +57,7 @@ Info: Pushes an immediate or certain value to the TOS.
 * pushbpsub - pops an 8-byte int, subtracts it with the value of the base pointer, and pushes result to TOS.
 * pushipadd - pops an 8-byte int, adds it with the value of the instruction pointer and pushes result to TOS.
 * pushipsub - pops an 8-byte int, subtracts it with the value of the instruction pointer and pushes result to TOS.
+* pushaddr - pops an 8-byte int as a stack index and pushes the address of the stack index to the TOS.
 * pushnataddr - gets a 4-byte immediate value as a native table index then pushes the function pointer of the native to the stack as an 8-byte value.
 
 ### Notes:
@@ -76,20 +77,20 @@ Info: Reduces the stack pointer by a certain number of bytes or pops a value to 
 ## Storesp
 Info: Storesp opcodes pop specific values into a part of the stack, acting like memory!
 ### storesp opcodes
-* storespq - pops an 8-byte integer from TOS as a stack address and pops another 8-bytes from TOS into the stack address.
-* storespl - pops an 8-byte integer from TOS as a stack address and pops another 4-bytes from TOS into the stack address.
-* storesps - pops an 8-byte integer from TOS as a stack address and pops another 2-bytes from TOS into the stack address.
-* storespb - pops an 8-byte integer from TOS as a stack address and pops another byte from TOS into the stack address.
+* storespq - pops an 8-byte integer from TOS as an address and pops another 8-bytes from TOS into the dereferenced address.
+* storespl - pops an 8-byte integer from TOS as an address and pops another 4-bytes from TOS into the dereferenced address.
+* storesps - pops an 8-byte integer from TOS as an address and pops another 2-bytes from TOS into the dereferenced address.
+* storespb - pops an 8-byte integer from TOS as an address and pops another byte from TOS into the dereferenced address.
 ### Notes:
 These opcodes are **required** to create C's pointer construct
 
 ## Loadsp
 Info: Retrieves a value from any arbitrary area of the stack and pushes that value to TOS.
 ### loadsp opcodes
-* loadspq - pops an 8-byte value from TOS as a memory address and copies 8-bytes of data from that stack address to the TOS.
-* loadspl - pops an 8-byte value from TOS as a memory address and copies 4-bytes of data from that stack address to the TOS.
-* loadsps - pops an 8-byte value from TOS as a memory address and copies 2-bytes of data from that stack address to the TOS.
-* loadspb - pops an 8-byte value from TOS as a memory address and copies a byte of data from that stack address to the TOS.
+* loadspq - pops an 8-byte value from TOS as a memory address and copies 8-bytes of data from the dereferenced address to the TOS.
+* loadspl - pops an 8-byte value from TOS as a memory address and copies 4-bytes of data from that dereferenced address to the TOS.
+* loadsps - pops an 8-byte value from TOS as a memory address and copies 2-bytes of data from that dereferenced address to the TOS.
+* loadspb - pops an 8-byte value from TOS as a memory address and copies a byte of data from that dereferenced address to the TOS.
 ### Notes:
 These opcodes are helpful for loading function arguments/parameters after creating a new stack frame. required to use for C's pointer construct.
 
