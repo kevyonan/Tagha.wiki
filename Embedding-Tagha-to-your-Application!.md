@@ -42,7 +42,7 @@ What good is embedding if your scripts cannot use your host application's code? 
 ```c
 void my_native(Script_t *script, const uint32_t argc, const uint32_t bytes);
 ```
-A little hard to work with at first but here's some explanation: `argc` is the amount of arguments given to the function when it's called, and `bytes` is the total amount of bytes tallied up from all the arguments.
+A little hard to work with at first but here's some explanation: `script` is the pointer to the script that's calling the native function, `argc` is the amount of arguments given to the function when it's called, and `bytes` is the total amount of bytes tallied up from all the arguments.
 
 You're probably wondering how would the function return data? Returning data back to the script is as simple as pushing the data back to the script. Here's an example:
 ```c
@@ -55,10 +55,10 @@ static void native_give_hundred(Script_t *restrict script, const uint32_t argc, 
 	TaghaScript_push_float32(script, 100.f);
 }
 ```
-As you can see, the script-side of the function takes no arguments but returns a float, returning the float pushes a 4-byte floating point value of "100.0" to the top of stack; thus popping 4 bytes from the stack will yield the "100.0".
+As you can see, the script-side of the function takes no arguments but returns a float, returning the float pushes a 4-byte floating point value of "100.f" to the top of stack; thus popping 4 bytes from the stack will yield the "100.f".
 
 ## How to Register Natives
-Of course, how could a script use your natives if the tagha system doesn't even know they exist? Another staple of scripting languages is registering your hook functions. Here's how to register natives for tagha using both the minimal embedding example AND the native example!
+Of course, how could any script use your natives if Tagha runtime system doesn't even know they exist? Another staple of scripting languages is registering your hook functions. Here's how to register natives for Tagha using both the minimal embedding example AND the native example!
 ```c
 // file: 'myapp.c'
 #include <stdio.h>
@@ -100,14 +100,13 @@ int main(int argc, char **argv)
 	Tagha_free(&vm);
 }
 ```
+As you can see in the example, to properly register your host application's natives, you bind them to a string literal as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name that scripts must use to call "`native_give_hundred`" itself. the end of the registration array must always be `NULL` so the registrar function can know when to stop iterating through the array. Registered natives will be GLOBALLY visible to all scripts but scripts will only be able to use natives that are compiled to their header data, thus natives are utilized on an as-needed basis for scripts.
 
-As you can see in the example, to properly register your host application's natives, you bind them to a string literal as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name scripts must to call "`native_give_hundred`" on the script side. the end of the registration array must always be `NULL` so the registrar function can know when to stop iterating through the array. Registered natives will be GLOBALLY visible to all scripts but scripts will only be able to use natives that are compiled to their header data, thus natives are utilized on an as-needed basis for scripts.
-
-## Script-Natives Communication
-As you noticed in the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return larger values or return pointers, some will even take arguments whether copy by value or by reference.
+## Script <==> Native Communication
+In the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return larger values or return pointers, some will even take arguments whether copy by value or by reference.
 
 ### Passing Structs by Reference
-Let's create a native that returns nothing but takes a specific struct pointer. Assume the function prototype `void f(struct player *);` Recall that Tagha's memory addresses are 4-byte integers. Obviously, the pointer to be passed from the virtual machine is a (virtual) stack address. Luckily, the API provides you a function that returns a physical pointer from using the virtual address. Let's look at an example.
+Let's create a native that returns nothing but takes a specific struct pointer! Assume the function prototype `void f(struct player *);` Recall that Tagha is 64-bit, so memory addresses are 8-byte integers. The pointer passed from the virtual machine is a real memory address casted to an `unsigned int64`. All that's really necessary is to cast the integer twice, from a `uintptr_t` to your final pointer type. Let's look at an example.
 ```c
 struct Player {
 	float	speed;
