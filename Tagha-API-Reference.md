@@ -33,6 +33,7 @@
 	dict	*pmapFuncs;
 	dict	*pmapGlobals;
 	uint64_t ip, sp, bp;
+	uint8_t		*SP, *BP;
 	uint32_t
 		uiMemsize,
 		uiInstrSize,
