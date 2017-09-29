@@ -44,4 +44,4 @@ A functional compiler should be able to determine how much memory space to alloc
 In terms of a stack, like most little-endian machines, Tagha's script stack grows downward.
 
 If you require a more... Visual provider of all this info. Here's an image I made that pertains to all of Tagha's structure.
-![Tagha's Internal Structure](https://pre00.deviantart.net/6f56/th/pre/f/2017/265/7/2/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
+![Tagha's Internal Structure](https://pre00.deviantart.net/1089/th/pre/f/2017/271/7/b/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
