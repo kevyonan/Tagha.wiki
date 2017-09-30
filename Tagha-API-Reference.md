@@ -82,6 +82,8 @@
 * `Tagha_free(TaghaVM_t *vm)` -  frees all scripts and their data in `pvecScripts`, frees `pvecScripts` and sets whatever is needed to NULL, then frees `pmapNatives`.
 * `Tagha_exec(TaghaVM_t *vm)` -  executes the instructions of a loaded script until the script halts or an error occurs.
 * `Tagha_register_natives(TaghaVM_t *restrict vm, NativeInfo_t *arrNatives)` - registers an array of natives to Tagha's native map. returns 1 on success, 0 on failure. 0 can occur if `vm`, `arrNatives`, or `vm->pmapNatives` are NULL.
+* `Tagha_load_libc_natives(struct TaghaVM *vm)` - registers Tagha's implementation of libc for the scripts to use. Certain functions or whatever can be stripped in order to reduce Tagha's size for embedded systems if necessary.
+* `Tagha_load_self_natives(struct TaghaVM *vm)` - registers Tagha's API as natives for scripts to self-modify themselves. Use with caution...
 
 # Tagha Script oriented Functions
 * `TaghaScript_debug_print_ptrs(const Script_t *script)` - prints the scripts the values of the instruction, stack, and base pointers.
