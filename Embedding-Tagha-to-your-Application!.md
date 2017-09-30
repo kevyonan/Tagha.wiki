@@ -2,7 +2,7 @@
 Thank you for choosing Tagha as your C scripting engine! Tagha has a wide range of API functions to help you get as much control as possible to data to and from C scripts. Let's get started!
 
 # Baby Steps
-Let's first learn how to embed Tagha with this small, minimal example of a host application:
+Let's first learn how to embed Tagha with this small, minimal as possible example of a host application:
 ```c
 // file: 'myapp.c'
 #include <stdio.h>
@@ -11,19 +11,19 @@ Let's first learn how to embed Tagha with this small, minimal example of a host 
 
 int main(int argc, char **argv)
 {
-	// create our virtual machine instance!
+	// we first create our virtual machine instance
 	TaghaVM_t vm;
 
-	// initialize our script engine to default data.
+	// initialize Tagha's script systems.
 	Tagha_init(&vm);
 
-	// initialize tagha's libc implementation.
+	// initialize Tagha's libc implementation.
 	Tagha_load_libc_natives(&vm);
 
-	// load a single script by app's arguments
+	// load a single script by the host app's arguments
 	Tagha_load_script(&vm, argv[1]);
 
-	// start script execution!
+	// Execute our script!
 	Tagha_exec(&vm);
 
 	// script finished running, clean up everything!
@@ -37,14 +37,14 @@ After you've compiled the example code above, your app can load a script as an a
 `./MyScriptedApplication "myscript.tbc"`
 will have your application run with an example script named "myscript". Scripts cannot yet be compiled ad-hoc (placing any ".c" source file and simply loading it) but that is a planned feature.
 
-# Exporting Functionality to Scripts
-What good is embedding if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking" a function from the host to the script. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
+# Exporting Host Functionality to Scripts
+What good is embedding a scripting system if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking/binding" a function from the host to the script. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void my_native(Script_t *script, const uint32_t argc, const uint32_t bytes);
+void native_funcname(Script_t *script, const uint32_t argc, const uint32_t bytes);
 ```
 A little hard to work with at first but here's some explanation: `script` is the pointer to the script that's calling the native function, `argc` is the amount of arguments given to the function when it's called, and `bytes` is the total amount of bytes tallied up from all the arguments.
 
-You're probably wondering how would the function return data? Returning data back to the script is as simple as pushing the data back to the script. Here's an example:
+You're probably wondering how would the function return data? Returning data back to the script is as simple as pushing data. Here's an example:
 ```c
 /* float give_hundred(void); */
 static void native_give_hundred(Script_t *restrict script, const uint32_t argc, const uint32_t bytes)
@@ -58,7 +58,7 @@ static void native_give_hundred(Script_t *restrict script, const uint32_t argc, 
 As you can see, the script-side of the function takes no arguments but returns a float, returning the float pushes a 4-byte floating point value of "100.f" to the top of stack; thus popping 4 bytes from the stack will yield the "100.f".
 
 ## How to Register Natives
-Of course, how could any script use your natives if Tagha runtime system doesn't even know they exist? Another staple of scripting languages is registering your hook functions. Here's how to register natives for Tagha using both the minimal embedding example AND the native example!
+Of course, how could any script use your natives if Tagha's runtime system doesn't even know they exist? Another staple of scripting languages is the process of registering your hook functions. Here's how to register natives for Tagha using both the minimal embedding example AND the native example!
 ```c
 // file: 'myapp.c'
 #include <stdio.h>
@@ -77,10 +77,10 @@ static void native_give_hundred(Script_t *restrict script, const uint32_t argc, 
 
 int main(int argc, char **argv)
 {
-	// create our virtual machine instance!
+	// create virtual machine instance!
 	TaghaVM_t vm;
 
-	// initialize our script engine to default data.
+	// initialize our script engine.
 	Tagha_init(&vm);
 
 	// load a single script by app's arguments
@@ -100,10 +100,10 @@ int main(int argc, char **argv)
 	Tagha_free(&vm);
 }
 ```
-As you can see in the example, to properly register your host application's natives, you bind them to a string literal as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name that scripts must use to call "`native_give_hundred`" itself. the end of the registration array must always be `NULL` so the registrar function can know when to stop iterating through the array. Registered natives will be GLOBALLY visible to all scripts but scripts will only be able to use natives that are compiled to their header data, thus natives are utilized on an as-needed basis for scripts.
+As you can see in the example, to properly register your host application's natives, you bind them to a string literal which will be used as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name that scripts must use to call "`native_give_hundred`" itself. the end of the registration array must **always** be `NULL` so the registrar function can know when to stop iterating through the array. Registered natives will be GLOBALLY visible to all scripts but scripts will only be able to use natives that they actually call in their code, thus natives are utilized as needed for scripts.
 
 ## Script <==> Native Communication
-In the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return larger values or return pointers, some will even take arguments whether copy by value or by reference.
+In the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return differently sized values or return pointers, some will even take arguments whether copy by value or by reference.
 
 ### Passing Structs by Reference
 Let's create a native that returns nothing but takes a specific struct pointer! Assume the function prototype `void f(struct player *);` Recall that Tagha is 64-bit, so memory addresses are 8-byte integers. The pointer passed from the virtual machine is a real memory address casted to an `unsigned int64`. All that's really necessary is to cast the integer twice, from a `uintptr_t` to your final pointer type. Let's look at an example.
@@ -131,15 +131,13 @@ static void native_test_ptr(Script_t *restrict script, const uint32_t argc, cons
 	printf("native_test_ptr :: speed: %f\n", player->speed);
 }
 ```
-Using a kind of video game-like data as example. Notice the struct `struct Player` is 12-byte aligned. A compiler or assembler would push the struct data by each individual 4 bytes. The virtual address is used to locate the physical pointer. The returned pointer is of type `unsigned char*` and you can freely cast it as needed; as you can see, the returned pointer is casted to `struct Player` as soon as it's returned. As is the case that we're using a pointer, all data changes reflect back to the virtual machine!
-
-It should be noted here that the VM relies on the ordering of the members when executing.
+Using a kind of video game-like data as example. Notice the struct `struct Player` is 12-byte (16 bytes on 64-bit computers) aligned. A compiler or assembler would push the struct data by each individual 4 bytes. It should be noted here that the VM relies on the ordering of the members when executing. Since the float member `speed` is the first member and the address of the struct, it is pushed last. Same way as with the functions, last are pushed first and first are pushed last.
 
 
 ### Returning Pointers.
-Returning pointers is a bit tricky but possible. Returning pointers would more or less be simply returning a 4-byte integer. Realistically, the only use for returning pointers would be to return dynamically allocated objects OR retrieving struct object member pointers; assuming we're doing the latter, let's reuse our example from above but we'll modify the prototype to not only take in a struct Player pointer but to return a pointer to the float `speed` struct member.
+Returning pointers is a bit tricky but as simple as returning an 8 byte integer. Realistically, the only use for returning pointers would be to return dynamically allocated objects OR retrieving struct object member pointers; assuming we're doing the latter, let's reuse our example from above but we'll modify the prototype to not only take in a struct Player pointer but to return a pointer to the float `speed` struct member.
 
-Why are we returning the pointer of a host-side struct? Because though the struct is defined in the host, it has to be equally defined in the script side as well. As stated a billion times, the structure has an aligned size of 12. A valid compiler or assembler would push the float value LAST, thus the valid stack address for the struct field `speed` is the stack address we started with!
+Why are we returning the pointer of a host-side struct? Because though the struct is defined in the host, it has to be equally defined in the script side as well. As stated a billion times, the structure has an aligned size of 12. A valid compiler or assembler would push the float value LAST, thus the valid address for the struct field `speed` is the address we started with!
 ```c
 struct Player {
 	float	speed;
@@ -163,7 +161,7 @@ static void native_fp(Script_t *restrict script, const uint32_t argc, const uint
 	TaghaScript_push_int64(script, &player->speed);
 }
 ```
-This example may seem like a cop out because we're pushing the address of the float member which is pretty much the same as pushing the struct itself, so let's change it up! How about we return the `health` field's pointer instead? It may be useful to include `stddef.h` and use the `offsetof` function for this. Here's the updated example:
+This example may seem like a cop out because we're pushing the address of the float member which is pretty much the same as pushing the struct itself, so let's change it up! How about we return the `health` field's pointer instead? It may be useful to include `stddef.h` and use the `offsetof` function for this but I won't use it. Here's the updated example:
 
 ```c
 struct Player {
@@ -189,7 +187,7 @@ static void native_ip(Script_t *restrict script, const uint32_t argc, const uint
 	TaghaScript_push_int64(script, &player->health);
 }
 ```
-This may seem very odd just to push an internal VM pointer but what truly matters is whether it works and works efficiently! Like in C, the address of a struct should be the address of its first member which is demonstrated here.
+This may seem very odd just to push a pointer as an 8 byte integer but what truly matters is whether it works and works efficiently!
 
 ### Returning Memory Allocated pointers!
 Now for some **advanced** pointer action! You're probably thinking, what if the pointer I need comes from the host side and I need to store it to the script side? Tricky and easy to mess up but still simple nonetheless! I'll demonstrate this by making `free` and `malloc` into native versions for the script to use!
@@ -204,21 +202,12 @@ static void native_malloc(Script_t *restrict script, const uint32_t argc, const 
 	// size_t is largest int size of cpu.
 	const uint64_t ptrsize = TaghaScript_pop_int64(script);
 	void *p = malloc(ptrsize);
-	if( p ) {
-		TaghaScript_push_int64(script, (uintptr_t)p);
-	}
-	else {
-		TaghaScript_push_int64(script, 0);
-	}
+	TaghaScript_push_int64(script, (uintptr_t)p);
 }
 ```
-Unfortunately, we have to push the pointer as an integer rather than anything else. Luckily we can convert the pointer's address value directly to an integer.
+All we have to do is push the pointer as an integer rather than anything else. If `malloc` returns a NULL pointer, the pushed result will simple be 0. Now we have our allocated pointer on the top of the stack. What if we wanted to use it?
 
-Now we have our allocated pointer on the top of the stack. What if we wanted to use it?
-
-Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C's runtime, not the VMs. Java and Lua also have a similar flaw. Fixing this flaw would require 32-bit and 64-bit versions of this VM; The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
-
-In the event the returned malloc pointer is null, we just push 0 to denote that the returned stack address is invalid. I'll explain more on the next example.
+Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C's runtime, not Tagha's. Java and Lua also have a similar flaw. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
 
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c
@@ -234,7 +223,7 @@ static void native_free(Script_t *restrict script, const uint32_t argc, const ui
 	}
 }
 ```
-As you can see, se first check if the address for the physical pointer is a valid one and then free it. This saves the VM extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
+As you can see, we first check if the address for the pointer is a valid one and then free it. This saves Tagha extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
 
 ### Function Pointers and Natives
 What about the case of function pointers as function arguments? This one gets complicated and requires using Tagha's API to fully get done. Let's start off with a very simple example with a function that returns nothing and takes a single function pointer, to a function that returns and takes nothing, as an argument:
