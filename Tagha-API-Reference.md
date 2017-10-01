@@ -116,41 +116,151 @@ void Tagha_load_self_natives(struct TaghaVM *vm);
 - registers Tagha's API as natives for scripts to self-modify themselves. Use with caution...
 
 # Tagha Script oriented Functions
-* `TaghaScript_debug_print_ptrs(const Script_t *script)` - prints the scripts the values of the instruction, stack, and base pointers.
-* `TaghaScript_debug_print_memory(const Script_t *script)` -  prints every byte of a script's memory for debugging.
-* `TaghaScript_reset(Script_t *script)` - zeroes out the script's stack and memory, then resets the scripts stack and base pointer to 0.
-* `TaghaScript_free(Script_t *script)` - frees all the allocated data of a single script.
-
-* `TaghaScript_stacksize(const Script_t *script)` - returns the stack/memory size the script has allocated.
-* `TaghaScript_instrsize(const Script_t *script)` - returns the size of the instruction stream of the script.
-* `TaghaScript_maxinstrs(const Script_t *script)` - returns the max instructions remaining for the script.
-* `TaghaScript_nativecount(const Script_t *script)` - returns the amount of natives used by the script.
-* `TaghaScript_funcs(const Script_t *script)` - returns the amount of functions compiled in the script.
-* `TaghaScript_globals(const Script_t *script)` - returns the amount of global variables in the script.
-* `TaghaScript_safemode_active(const Script_t *script)` - returns true or false if safe mode is enabled for the script.
-* `TaghaScript_debug_active(const Script_t *script)` - returns true or false if debug mode is enabled for the script.
-
-* `TaghaScript_call_func_by_name(Script_t *script, const char *strFunc)` - matches `strFunc` in the `pmapFuncs` hashmap to retrieve a function address and invokes the function at said address.
-* `TaghaScript_call_func_by_addr(Script_t *script, const uint64_t func_addr)` - executes the function at `func_addr`.
-* `TaghaScript_get_global_by_name(Script_t *script, const char *strGlobalName)` - matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the virtual address of the global variable, converts the virtual address to a physical address and returns the `uint8_t *` pointer of the global variable.
-
-
-### script stack functions
-* `TaghaScript_push_longfloat(Script_t *script, const long double val)` - pushes a long double value to a script's stack.
-* `TaghaScript_pop_longfloat(Script_t *script)` - pops 12 or 16 bytes (depends on your compiler and architecture) from a script's stack and return it as a long double value.
-* `TaghaScript_push_int64(Script_t *script, const uint64_t val)` - pushes an 8-byte int value to script's stack.
-* `TaghaScript_pop_int64(Script_t *script)` - pops 8 bytes from a script's stack and returns it as an 8-byte int value.
-* `TaghaScript_push_float64(Script_t *script, const double val)` - pushes an 8-byte floating point value to script's stack.
-* `TaghaScript_pop_float64(Script_t *script)` - pops 8 bytes from a script's stack and returns it as an 8-byte floating point value.
-* `TaghaScript_push_int32(Script_t *script, const uint32_t val)` - pushes a 4-byte int value to script's stack.
-* `TaghaScript_pop_int32(Script_t *script)` - pops 4 bytes from a script's stack and returns it as a 4-byte int value.
-* `TaghaScript_push_float32(Script_t *script, const float val)` - pushes a 4-byte floating point value to script's stack.
-* `TaghaScript_pop_float32(Script_t *script)` - pops 4 bytes from a script's stack and returns it as a 4-byte floating point value.
-* `TaghaScript_push_short(Script_t *script, const uint16_t val)` - pushes a 2-byte int value to script's stack.
-* `TaghaScript_pop_short(Script_t *script)` - pops 2 bytes from a script's stack and returns it as a 2-byte int value.
-* `TaghaScript_push_byte(Script_t *script, const uint8_t val)` - pushes a single byte value to script's stack.
-* `TaghaScript_pop_byte(Script_t *script)` - pops 1 byte from a script's stack and returns it.
-* `TaghaScript_push_nbytes(Script_t *script, void *restrict pItem, const uint32_t bytesize)` - pushes a buffer of size n-bytes to the stack. Careful using with pointers as `pItem` **is dereferenced** and used as an array of bytes to copy to the stack.
-* `TaghaScript_pop_nbytes(Script_t *script, void *pBuffer, const uint32_t bytesize)` - pops n amount of bytes from the stack and writes them to `pBuffer`. Same warning with `TaghaScript_push_nbytes`, careful using this with pointers as `pBuffer` is also dereferenced and used as an array of bytes.
-* `TaghaScript_addr2ptr(Script_t *script, const uint64_t stk_address)` - returns the unsigned char pointer of a specific address (index really) of the script's memory. Required if your natives have pointer arguments. Works a little similar to `loadsp` and `storesp`. `TaghaScript_addr2ptr` can be used for almost any size of bytes necessary. Returns `NULL` if the script is null, stack is null, OR `stk_address` is equal or larger than the stack memory size.
+```c
+void TaghaScript_debug_print_ptrs(const struct TaghaScript *script);
 ```
+- prints the scripts the values of the instruction, stack, and base pointers.
+```c
+void TaghaScript_debug_print_memory(const struct TaghaScript *script);
+```
+- prints every byte of a script's memory for debugging.
+```c
+void TaghaScript_debug_print_instrs(const struct TaghaScript *script);
+```
+- prints every byte of the script's instruction stream.
+```c
+void TaghaScript_reset(struct TaghaScript *script);
+```
+- zeroes out the script's stack and memory, then resets the scripts stack and base pointer to 0.
+```c
+void TaghaScript_free(struct TaghaScript *script);
+```
+- frees all the allocated data of a single script.
+```c
+uint32_t TaghaScript_stacksize(const struct TaghaScript *script);
+```
+- returns the stack/memory size the script has allocated.
+```c
+uint32_t TaghaScript_instrsize(const struct TaghaScript *script);
+```
+- returns the size of the instruction stream of the script.
+```c
+uint32_t TaghaScript_maxinstrs(const struct TaghaScript *script);
+```
+- returns the max instructions remaining for the script.
+```c
+uint32_t TaghaScript_nativecount(const struct TaghaScript *script);
+```
+- returns the amount of natives used by the script.
+```c
+uint32_t TaghaScript_funcs(const struct TaghaScript *script);
+```
+- returns the amount of functions compiled in the script.
+```c
+uint32_t TaghaScript_globals(const struct TaghaScript *script);
+```
+- returns the amount of global variables in the script.
+```c
+bool TaghaScript_safemode_active(const struct TaghaScript *script);
+```
+- returns true or false if safe mode is enabled for the script.
+```c
+bool TaghaScript_debug_active(const struct TaghaScript *script);
+```
+- returns true or false if debug mode is enabled for the script.
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+```c
+zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+```
+- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
