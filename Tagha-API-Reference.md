@@ -1,3 +1,13 @@
+# Contents
+* [Defines](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#defines)
+* [Typedefs](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#typedefs)
+* [Structs](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#structs)
+* [Unions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#unions)
+* [Functions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#functions)
+* [Functions: TaghaVM Oriented API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#taghavm-oriented-functions)
+* [Functions: Script Oriented API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#tagha-script-oriented-functions)
+* [Functions: Script Stack Manipulation API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#script-stack-manipulation)
+
 # Defines
 ```c
 #define TAGHA_VERSION_STR		"0.0.11a"
