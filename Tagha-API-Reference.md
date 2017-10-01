@@ -46,7 +46,6 @@ struct TaghaScript {
 	char		**pstrNatives;
 	Map_t		*pmapFuncs;
 	Map_t		*pmapGlobals;
-	//Vec_t		*pvecHostData;
 	uint64_t	ip, sp, bp;
 	uint8_t		*SP, *BP;
 	uint32_t
