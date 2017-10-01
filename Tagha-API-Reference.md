@@ -1,7 +1,8 @@
 # Defines
-* TAGHA_VERSION_STR			"0.0.11a"
-* PRIWord				PRIu64
-
+```c
+#define TAGHA_VERSION_STR		"0.0.11a"
+#define		PRIWord				PRIu64
+```
 
 # Typedefs
 ```c
