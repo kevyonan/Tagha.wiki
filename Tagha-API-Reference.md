@@ -84,8 +84,8 @@ union mmx_data {
 	uint8_t		mmx_uc[16];
 };
 ```
-
-# TaghaVM oriented Functions
+# Functions
+## TaghaVM oriented Functions
 ```c
 void Tagha_init(struct TaghaVM *vm);
 ```
@@ -116,7 +116,7 @@ void Tagha_load_self_natives(struct TaghaVM *vm);
 ```
 - registers Tagha's API as natives for scripts to self-modify themselves. Use with caution...
 
-# Tagha Script oriented Functions
+## Tagha Script oriented Functions
 ```c
 void TaghaScript_debug_print_ptrs(const struct TaghaScript *script);
 ```
@@ -182,7 +182,7 @@ void *TaghaScript_get_global_by_name(struct TaghaScript *script, const char *str
 ```
 - matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the address of the global variable and returns it as a `void *` pointer.
 
-### script stack functions
+## Script Stack Manipulation
 ```c
 void TaghaScript_push_longfloat(struct TaghaScript *script, const long double val);
 ```
