@@ -2,37 +2,41 @@
 * TAGHA_VERSION_STR			"0.0.11a"
 * PRIWord				PRIu64
 
+
 # Typedefs
-* `Script_t` - struct TaghaScript
-* `TaghaVM_t` - struct TaghaVM
-* `fnNative_t` - void (*fnNative_t)(Script_t *script, const uint32_t argc, const uint32_t bytes);
-* `NativeInfo_t` - struct nativeinfo
-* `FuncTable_t` - struct func_tbl
-* `DataTable_t` - struct data_tbl
+```c
+typedef struct TaghaScript		Script_t;
+typedef struct TaghaVM			TaghaVM_t;
+typedef struct DataTable		DataTable_t;
+typedef struct FuncTable		FuncTable_t;
+typedef struct NativeInfo		NativeInfo_t;
+typedef	void (*fnNative_t)(struct TaghaScript *script, const uint32_t argc, const uint32_t bytes);
+```
 
 # Structs
-* struct func_tbl
 ```c
+struct FuncTable {
 	uint32_t	uiParams;
 	uint32_t	uiEntry;
-```
-* struct data_tbl
-```c
+};
+
+struct DataTable {
 	uint32_t	uiBytes;
 	uint32_t	uiAddress;
-```
-* struct nativeinfo
-```c
-	const char	*strName;
+};
+
+struct NativeInfo {
+	const char	*strName;	// use as string literals
 	fnNative_t	pFunc;
-```
-* struct TaghaScript
-```c
-	uint8_t	*pbMemory, *pInstrStream;
-	char	**ppstrNatives;	// natives table as stored strings.
-	dict	*pmapFuncs;
-	dict	*pmapGlobals;
-	uint64_t ip, sp, bp;
+};
+
+struct TaghaScript {
+	uint8_t		*pbMemory, *pInstrStream;
+	char		**pstrNatives;
+	Map_t		*pmapFuncs;
+	Map_t		*pmapGlobals;
+	//Vec_t		*pvecHostData;
+	uint64_t	ip, sp, bp;
 	uint8_t		*SP, *BP;
 	uint32_t
 		uiMemsize,
@@ -42,17 +46,20 @@
 		uiFuncs,
 		uiGlobals
 	;
-	bool	bSafeMode, bDebugMode;
-```
-* struct TaghaVM
-```c
-	vector	*pvecScripts;
-	dict	*pmapNatives;
+	bool	bSafeMode : 1;
+	bool	bDebugMode : 1;
+};
+
+struct TaghaVM {
+	Vec_t	*pvecScripts;
+	Map_t	*pmapNatives;
+};
 ```
 
 # Unions
-* union conv_union
 ```c
+// converter union. for convenient type punning.
+union conv_union {
 	uint32_t	ui;
 	int32_t		i;
 	float		f;
@@ -62,9 +69,9 @@
 	int64_t		ll;
 	double		dbl;
 	uint8_t		c[8];
-```
-* union mmx_data
-```c
+};
+
+union mmx_data {
 	uint64_t	mmx_ull[2];
 	int64_t		mmx_ll[2];
 	uint32_t	mmx_ui[4];
@@ -74,6 +81,7 @@
 	int16_t		mmx_s[8];
 	int8_t		mmx_c[16];
 	uint8_t		mmx_uc[16];
+};
 ```
 
 # TaghaVM oriented Functions
