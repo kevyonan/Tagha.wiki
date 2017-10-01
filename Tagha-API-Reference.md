@@ -169,98 +169,80 @@ bool TaghaScript_debug_active(const struct TaghaScript *script);
 ```
 - returns true or false if debug mode is enabled for the script.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_call_func_by_name(struct TaghaScript *script, const char *strFunc);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- matches `strFunc` in the `pmapFuncs` hashmap to retrieve a function address and invokes the function at said address.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_call_func_by_addr(struct TaghaScript *script, const uint64_t func_addr);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- executes the script-based function at `func_addr` which is assumed to be an instruction address.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void *TaghaScript_get_global_by_name(struct TaghaScript *script, const char *strGlobalName);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the address of the global variable and returns it as a `void *` pointer.
+
+### script stack functions
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_longfloat(struct TaghaScript *script, const long double val);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes a long double value to a script's stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+long double TaghaScript_pop_longfloat(struct TaghaScript *script);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops 12 or 16 bytes (depends on your compiler and architecture) from a script's stack and return it as a long double value.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_int64(struct TaghaScript *script, const uint64_t val);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes an 8-byte int value to script's stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+uint64_t TaghaScript_pop_int64(struct TaghaScript *script);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops 8 bytes from a script's stack and returns it as an 8-byte int value.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_float64(struct TaghaScript *script, const double val);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes an 8-byte floating point value to script's stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+double TaghaScript_pop_float64(struct TaghaScript *script);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops 8 bytes from a script's stack and returns it as an 8-byte floating point value.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_int32(struct TaghaScript *script, const uint32_t val);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes a 4-byte int value to script's stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+uint32_t TaghaScript_pop_int32(struct TaghaScript *script);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops 4 bytes from a script's stack and returns it as a 4-byte int value.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_float32(struct TaghaScript *script, const float val);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes a 4-byte floating point value to script's stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+float TaghaScript_pop_float32(struct TaghaScript *script);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops 4 bytes from a script's stack and returns it as a 4-byte floating point value.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_short(struct TaghaScript *script, const uint16_t val);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes a 2-byte int value to script's stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+uint16_t TaghaScript_pop_short(struct TaghaScript *script);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops 2 bytes from a script's stack and returns it as a 2-byte int value.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_byte(struct TaghaScript *script, const uint8_t val);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes a single byte value to script's stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+uint8_t TaghaScript_pop_byte(struct TaghaScript *script);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops 1 byte from a script's stack and returns it.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_push_nbytes(struct TaghaScript *script, void *pItem, const uint32_t bytesize);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pushes a buffer of size n-bytes to the stack. Careful using with pointers as `pItem` **is dereferenced** and used as an array of bytes to copy to the stack.
 ```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
+void TaghaScript_pop_nbytes(struct TaghaScript *script, void *pBuffer, const uint32_t bytesize);
 ```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
-```c
-zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz
-```
-- bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+- pops n amount of bytes from the stack and writes them to `pBuffer`. Same warning with `TaghaScript_push_nbytes`, careful using this with pointers as `pBuffer` is also dereferenced and used as an array of bytes.
