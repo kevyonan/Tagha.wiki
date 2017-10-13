@@ -57,19 +57,16 @@ Info: Pushes an immediate or certain value to the TOS.
 * pushbpsub - pops an 8-byte int, subtracts it with the value of the base pointer, and pushes result to TOS.
 * pushipadd - pops an 8-byte int, adds it with the value of the instruction pointer and pushes result to TOS.
 * pushipsub - pops an 8-byte int, subtracts it with the value of the instruction pointer and pushes result to TOS.
-* pushaddr - pops an 8-byte int as a stack index and pushes the address of the stack index to the TOS.
-* pushnataddr - gets a 4-byte immediate value as a native table index then pushes the function pointer of the native to the stack as an 8-byte value.
+* pushoffset - pops an 8-byte int as a stack offset and pushes the address of the offset to the TOS.
+* pushnataddr - gets a 4-byte immediate value as a native table offset then pushes the function pointer of the native to the stack as an 8-byte value.
 
 ### Notes:
-Immediate push values are a staple in any stack-based virtual machine instruction set. pushsp* and pushbp* are both useful for retrieving deep stack values. pushbpadd and pushbpsub are invaluable for retrieving function argument values. `pushnataddr` will raise an exception if the native table index is out of bounds OR if the function pointer to the native is NULL (native wasn't registered).
+Immediate push values are a staple in any stack-based virtual machine instruction set. pushsp* and pushbp* are both useful for retrieving deep stack values. pushbpadd and pushbpsub are invaluable for retrieving function argument values. `pushnataddr` will raise an exception if the native table offset is out of bounds OR if the function pointer to the native is NULL (native wasn't registered).
 
 ## Pop
 Info: Reduces the stack pointer by a certain number of bytes or pops a value to one of the VM pointers/indices.
 ### pop opcodes
 * popq - reduces stack pointer by 8 bytes.
-* popl - reduces stack pointer by 4 bytes.
-* pops - reduces stack pointer by 2 bytes.
-* popb - reduces stack pointer by 1 byte.
 * popsp - pops 8-byte value from the stack and sets the stack pointer to that value.
 * popip - pops 8-byte value from the stack and sets the instruction pointer to that value, this WILL cause a jump.
 * popbp - pops 8-byte value from the stack and sets the base pointer to that value.
@@ -274,7 +271,7 @@ Info: to support subroutines, saves the instruction pointer (IP) and the value o
 ### call opcodes
 * call - gets an immediate 8-byte value as a jump address, pushes the value of the instruction pointer+1 AND the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then sets IP to the instruction address.
 * calls - same as `call` but instead of getting an immediate 8-byte value, we pop 8 bytes from the stack as the jump address, otherwise functions the same.
-* callnat - calls a C or C++ function from the host application. gets an immediate 4-byte value to search the native map for the specific func pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
+* callnat - calls a C or C++ function from the host application. gets an immediate 4-byte offset to search the native map for the specific func pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
 * callnats - same as `callnat` but pops (see [pushnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push-opcodes)) a native's function pointer address as an 8-byte value from the stack instead of using a 4-byte immediate value.
 ### Notes:
 These opcodes are needed to implement functions obviously, `calls` and `callnats` are needed for function pointers.
