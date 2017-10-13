@@ -33,7 +33,7 @@ struct FuncTable {
 
 struct DataTable {
 	uint32_t	uiBytes;
-	uint32_t	uiAddress;
+	uint32_t	uiOffset;
 };
 
 struct NativeInfo {
@@ -42,56 +42,44 @@ struct NativeInfo {
 };
 
 struct TaghaScript {
-	uint8_t		*pbMemory, *pInstrStream;
-	char		**pstrNatives;
-	Map_t		*pmapFuncs;
-	Map_t		*pmapGlobals;
-	uint64_t	ip, sp, bp;
-	uint8_t		*SP, *BP;
-	uint32_t
-		uiMemsize,
-		uiInstrSize,
-		uiMaxInstrs,
-		uiNatives,
-		uiFuncs,
-		uiGlobals
+	uint64_t
+		ip,
+		sp,
+		bp
 	;
-	bool	bSafeMode : 1;
-	bool	bDebugMode : 1;
+	uint8_t
+		*m_pMemory,
+		*m_pText,
+		*m_pData,
+		*IP,
+		*SP,
+		*BP
+	;
+	char	**m_pstrNatives;
+	Map_t
+		*m_pmapFuncs,
+		*m_pmapGlobals
+		;
+	uint32_t
+		m_uiMemsize,
+		m_uiInstrSize,
+		m_uiMaxInstrs,
+		m_uiNatives,
+		m_uiFuncs,
+		m_uiGlobals
+	;
+	bool	m_bSafeMode : 1;
+	bool	m_bDebugMode : 1;
 };
 
 struct TaghaVM {
-	Vec_t	*pvecScripts;
-	Map_t	*pmapNatives;
+	Vec_t	*m_pvecScripts;
+	Map_t	*m_pmapNatives;
 };
 ```
 
 # Unions
 ```c
-// converter union. for convenient type punning.
-union conv_union {
-	uint32_t	ui;
-	int32_t		i;
-	float		f;
-	uint16_t	us;
-	int16_t		s;
-	uint64_t	ull;
-	int64_t		ll;
-	double		dbl;
-	uint8_t		c[8];
-};
-
-union mmx_data {
-	uint64_t	mmx_ull[2];
-	int64_t		mmx_ll[2];
-	uint32_t	mmx_ui[4];
-	int32_t		mmx_i[4];
-	float		mmx_f[4];
-	uint16_t	mmx_us[8];
-	int16_t		mmx_s[8];
-	int8_t		mmx_c[16];
-	uint8_t		mmx_uc[16];
-};
 ```
 # Functions
 ## TaghaVM oriented Functions
