@@ -12,10 +12,15 @@ For this section, I'll cover the C constructs and how they should be written by 
 
 ### Global Variables
 Global Variables are slightly special in that the TBC header must have them included in the global data table.
+The compiler is responsible to pick and choose the offset of a global but the first global must have an offset of 0.
+Recall from Tagha Script structure article that the Global data table requires the name of the global, offset, bytesize, and it's initial data.
+Also remember that string literals have to be stored in global data as well.
+NOTE: Global data always takes up space in the stack; so make sure the compiler allots the script to have a liberal amount of stack space or else the stack operations can overwrite global data!
 ```c
 int l;
 void main()
 {
+    l = 1;
 }
 ```
 
@@ -24,8 +29,9 @@ Equivalent TBC bytecode.
     call    main
     stop
 main:
+    pushl 1
     pushoffset 0 ;load l's address.
-    callnat 0,8,1 ;call native that uses the address of the global
+    storespl ;takes l's address and pops 1 into that address.
     pushl 0
     retn 4    ;return 0
 ```
