@@ -10,8 +10,7 @@
 
 # Defines
 ```c
-#define TAGHA_VERSION_STR		"0.0.11a"
-#define		PRIWord				PRIu64
+#define TAGHA_VERSION_STR		"0.0.15a"
 ```
 
 # Typedefs
@@ -21,7 +20,8 @@ typedef struct TaghaVM			TaghaVM_t;
 typedef struct DataTable		DataTable_t;
 typedef struct FuncTable		FuncTable_t;
 typedef struct NativeInfo		NativeInfo_t;
-typedef	void (*fnNative_t)(struct TaghaScript *script, const uint32_t argc, const uint32_t bytes);
+typedef union Param			Param_t, Arg_t;
+typedef		void (*fnNative_t)(struct TaghaScript *, union Param [], union Param **, const uint32_t);
 ```
 
 # Structs
@@ -42,34 +42,28 @@ struct NativeInfo {
 };
 
 struct TaghaScript {
-	uint64_t
-		ip,
-		sp,
-		bp
-	;
 	uint8_t
-		*m_pMemory,
-		*m_pText,
-		*m_pData,
-		*IP,
-		*SP,
-		*BP
+		*m_pMemory,	// stack and data stream. Used for stack and data segment
+		*m_pText,	// instruction stream.
+		*m_pIP,		// instruction ptr.
+		*m_pSP,		// stack ptr.
+		*m_pBP		// base ptr / stack frame ptr.
 	;
-	char	**m_pstrNatives;
+	char	**m_pstrNatives;	// natives table as stored strings.
 	Map_t
-		*m_pmapFuncs,
-		*m_pmapGlobals
-		;
-	uint32_t
-		m_uiMemsize,
-		m_uiInstrSize,
-		m_uiMaxInstrs,
-		m_uiNatives,
-		m_uiFuncs,
-		m_uiGlobals
+		*m_pmapFuncs,	// stores the functions compiled to script.
+		*m_pmapGlobals	// stores global vars like string literals or variables.
 	;
-	bool	m_bSafeMode : 1;
-	bool	m_bDebugMode : 1;
+	uint32_t
+		m_uiMemsize,	// size of m_pMemory
+		m_uiInstrSize,	// size of m_pText
+		m_uiMaxInstrs,	// max amount of instrs a script can execute.
+		m_uiNatives,	// amount of natives the script uses.
+		m_uiFuncs,	// how many functions the script has.
+		m_uiGlobals	// how many globals variables the script has.
+	;
+	bool	m_bSafeMode : 1;	// does the script want bounds checking?
+	bool	m_bDebugMode : 1;	// print debug info.
 };
 
 struct TaghaVM {
@@ -80,6 +74,22 @@ struct TaghaVM {
 
 # Unions
 ```c
+union Param {
+	int8_t Char;
+	int16_t Short;
+	int32_t Int32;
+	int64_t Int64;
+	
+	uint8_t UChar;
+	uint16_t UShort;
+	uint32_t UInt32;
+	uint64_t UInt64;
+	
+	float Float;
+	double Double;
+	void *Pointer;
+	const char *String;
+};
 ```
 # Functions
 ## TaghaVM oriented Functions
@@ -178,69 +188,3 @@ void TaghaScript_call_func_by_addr(struct TaghaScript *script, const uint64_t fu
 void *TaghaScript_get_global_by_name(struct TaghaScript *script, const char *strGlobalName);
 ```
 - matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the address of the global variable and returns it as a `void *` pointer.
-
-## Script Stack Manipulation
-```c
-void TaghaScript_push_longfloat(struct TaghaScript *script, const long double val);
-```
-- pushes a long double value to a script's stack.
-```c
-long double TaghaScript_pop_longfloat(struct TaghaScript *script);
-```
-- pops 12 or 16 bytes (depends on your compiler and architecture) from a script's stack and return it as a long double value.
-```c
-void TaghaScript_push_int64(struct TaghaScript *script, const uint64_t val);
-```
-- pushes an 8-byte int value to script's stack.
-```c
-uint64_t TaghaScript_pop_int64(struct TaghaScript *script);
-```
-- pops 8 bytes from a script's stack and returns it as an 8-byte int value.
-```c
-void TaghaScript_push_float64(struct TaghaScript *script, const double val);
-```
-- pushes an 8-byte floating point value to script's stack.
-```c
-double TaghaScript_pop_float64(struct TaghaScript *script);
-```
-- pops 8 bytes from a script's stack and returns it as an 8-byte floating point value.
-```c
-void TaghaScript_push_int32(struct TaghaScript *script, const uint32_t val);
-```
-- pushes a 4-byte int value to script's stack.
-```c
-uint32_t TaghaScript_pop_int32(struct TaghaScript *script);
-```
-- pops 4 bytes from a script's stack and returns it as a 4-byte int value.
-```c
-void TaghaScript_push_float32(struct TaghaScript *script, const float val);
-```
-- pushes a 4-byte floating point value to script's stack.
-```c
-float TaghaScript_pop_float32(struct TaghaScript *script);
-```
-- pops 4 bytes from a script's stack and returns it as a 4-byte floating point value.
-```c
-void TaghaScript_push_short(struct TaghaScript *script, const uint16_t val);
-```
-- pushes a 2-byte int value to script's stack.
-```c
-uint16_t TaghaScript_pop_short(struct TaghaScript *script);
-```
-- pops 2 bytes from a script's stack and returns it as a 2-byte int value.
-```c
-void TaghaScript_push_byte(struct TaghaScript *script, const uint8_t val);
-```
-- pushes a single byte value to script's stack.
-```c
-uint8_t TaghaScript_pop_byte(struct TaghaScript *script);
-```
-- pops 1 byte from a script's stack and returns it.
-```c
-void TaghaScript_push_nbytes(struct TaghaScript *script, void *pItem, const uint32_t bytesize);
-```
-- pushes a buffer of size n-bytes to the stack. Careful using with pointers as `pItem` **is dereferenced** and used as an array of bytes to copy to the stack.
-```c
-void TaghaScript_pop_nbytes(struct TaghaScript *script, void *pBuffer, const uint32_t bytesize);
-```
-- pops n amount of bytes from the stack and writes them to `pBuffer`. Same warning with `TaghaScript_push_nbytes`, careful using this with pointers as `pBuffer` is also dereferenced and used as an array of bytes.
