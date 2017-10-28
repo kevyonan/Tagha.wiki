@@ -139,7 +139,7 @@ Info: arithmetic op that pops two values and pushes the division result back to 
 * divf - pops two values as 4-byte floating point, divides them, then pushes addition results to TOS.
 * divf64 - pops two values as 8-byte floating point, divides them, then pushes addition results to TOS.
 ### Notes:
-divide by 0 errors will be handled and stops execution of the script (for now at least).
+divide by 0 errors are handled by changing the denominator value to 1 (1.0 for floating point).
 
 ## Mod
 Info: arithmetic op that pops two values and pushes the modulo result back to the stack.
@@ -149,7 +149,7 @@ Info: arithmetic op that pops two values and pushes the modulo result back to th
 * modl - pops two values as signed 4-byte ints, modulos them, then pushes addition results to TOS.
 * umodl - pops two values as unsigned 4-byte ints, modulos them, then pushes addition results to TOS.
 ### Notes:
-modulo by 0 errors will be handled and stops execution of the script (for now at least).
+modulo by 0 errors are handled by changing the denominator value to 1 (1.0 for floating point).
 
 ## Inc
 Info: arithmetic op that pops a single value and pushes the increment result back to the stack.
@@ -271,7 +271,7 @@ Info: to support subroutines, saves the instruction pointer (IP) and the value o
 ### call opcodes
 * call - gets an immediate 8-byte value as a jump address, pushes the value of the instruction pointer+1 AND the base pointer to the stack, sets the base pointer to the current value of the stack pointer, then sets IP to the instruction address.
 * calls - same as `call` but instead of getting an immediate 8-byte value, we pop 8 bytes from the stack as the jump address, otherwise functions the same.
-* callnat - calls a C or C++ function from the host application. gets an immediate 4-byte offset to search the native map for the specific func pointer to execute, gets another 4-byte immediate as the number of bytes of the total function arguments, then another 4-bytes as the amount of arguments given.
+* callnat - calls a C or C++ function from the host application. Gets an immediate 4-byte offset to search the native map for the specific func pointer to execute, gets another 4-byte immediate as the amount of arguments given.
 * callnats - same as `callnat` but pops (see [pushnataddr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push-opcodes)) a native's function pointer address as an 8-byte value from the stack instead of using a 4-byte immediate value.
 ### Notes:
 These opcodes are needed to implement functions obviously, `calls` and `callnats` are needed for function pointers.
@@ -279,9 +279,12 @@ These opcodes are needed to implement functions obviously, `calls` and `callnats
 ## Ret
 Info: the antithesis to a call opcode, ret returns back to the original instruction address and cleans up the stack frame, restoring the stack and base pointer.
 * ret - sets the stack pointer to the value of the base pointer (`mov esp, ebp`), pops an 8-byte value to the base pointer (`pop ebp`), then pops the return address to the instruction pointer.
-* retx - same as `ret` but gets an immediate 4-byte value as the number of bytes to pop from the stack before cleaning the stack frame; once the stack frame has been cleaned, the popped data is then pushed back.
+* retq - similar as `ret` but pops 8 bytes from the stack before cleaning the stack frame; after the stack frame has been cleaned, the popped 8 bytes is then pushed back.
+* retl - same as `retq` but pops 4 bytes as a return value.
+* rets - same as `retq` but pops 2 bytes as a return value.
+* retb - same as `retq` but pops a byte as a return value.
 ### Notes:
-`retx` is necessary to support returning data for functions. Since the immediate value that `retx` uses is 4 bytes, you can, in theory, make a function return 4GB worth of data.
+`ret*` is necessary to support returning data for functions.
 
 ## Reset
 Info: zeroes out the stack memory, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
