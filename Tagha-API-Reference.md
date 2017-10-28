@@ -6,7 +6,6 @@
 * [Functions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#functions)
 * [Functions: TaghaVM Oriented API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#taghavm-oriented-functions)
 * [Functions: Script Oriented API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#tagha-script-oriented-functions)
-* [Functions: Script Stack Manipulation API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#script-stack-manipulation)
 
 # Defines
 ```c
@@ -111,7 +110,7 @@ void Tagha_exec(struct TaghaVM *vm);
 - executes the instructions of a loaded script until the script halts or an error occurs.
 
 ```c
-bool Tagha_register_natives(struct TaghaVM *vm, struct NativeInfo *arrNatives);
+bool Tagha_register_natives(struct TaghaVM *vm, struct NativeInfo arrNatives[]);
 ```
 - registers an array of natives to Tagha's native map. returns 1 on success, 0 on failure. 0 can occur if `vm`, `arrNatives`, or `vm->pmapNatives` are NULL.
 ```c
