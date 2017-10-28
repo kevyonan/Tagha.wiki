@@ -33,8 +33,11 @@ This article explains, in detail, a Tagha script's structure. Tagha's bytecode s
 * initialization value of global variable - n bytes
 
 * entry point (where does main() take place?) - 8 bytes
-* safe mode boolean - 1 byte
-* debug mode boolean - 1 byte
+* safe mode and debug mode boolean flag - 1 byte
+* instruction stream - n bytes
+
+Here is the format as colored image!
+![Tagha Script File Structure](https://pre00.deviantart.net/5501/th/pre/f/2017/300/7/d/tagha_script_file_structure_by_assyrianic-dbrxf28.png)
 
 # Memory structure
 As stated in the Intro, each script holds its own specially sized memory, and instruction stream. The memory is primarily used as array memory and as the stack, which is used for the vast majority of the VMs operations since the VM is a stack-based machine. The instruction stream of course is the instruction stream.
@@ -44,4 +47,4 @@ A functional compiler should be able to determine how much memory space to alloc
 In terms of a stack, like most little-endian machines, Tagha's script stack grows downward.
 
 If you require a more... Visual provider of all this info. Here's an image I made that pertains to all of Tagha's structure.
-![Tagha's Internal Structure](https://pre00.deviantart.net/1089/th/pre/f/2017/271/7/b/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
+![Tagha's Internal Structure](https://pre00.deviantart.net/8fb6/th/pre/f/2017/300/8/0/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
