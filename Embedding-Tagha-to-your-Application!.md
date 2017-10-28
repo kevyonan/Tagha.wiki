@@ -235,13 +235,13 @@ static void native_callfuncname(Script_t *restrict script, Param_t params[], Par
 	if( !script )
 		return;
 	
+	*retval = NULL;
 	const char *strfunc = params[0].String;
 	if( !strfunc ) {
 		puts("native_callfuncname reported an ERROR :: **** param 'func' is NULL ****\n");
 		return;
 	}
 	TaghaScript_call_func_by_name(script, strfunc);
-	*retval = NULL;
 }
 ```
 As you can see, the action is performed by `TaghaScript_call_func_by_name`. I should say that calling a function by name is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data to it** as ALL functions assume their parameters are on the stack.
