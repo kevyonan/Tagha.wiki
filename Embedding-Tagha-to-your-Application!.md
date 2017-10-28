@@ -71,7 +71,8 @@ Of course, how could any script use your natives if Tagha's runtime system doesn
 #include "tagha.h"
 
 /* float give_hundred(void); */
-static void native_give_hundred(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+static void native_give_hundred
+(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
 {
 	if( !script )
 		return;
