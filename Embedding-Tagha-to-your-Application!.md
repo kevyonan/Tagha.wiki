@@ -60,7 +60,7 @@ static void native_give_hundred(Script_t *restrict script, Param_t params[], Par
 	(*retval)->Float = 100.f;
 }
 ```
-As you can see, the script-side prototype of the function takes no arguments but returns a float, dereferencing `retval` and setting the `Float` member to our data returns a floating point value of "100.f" to the top of script's stack; thus popping 4 bytes from the stack will yield the "100.f".
+As you can see, the script-side prototype of the function takes no arguments but returns a float, dereferencing `retval` and setting the `Float` member to our data returns a floating point value of "100.f" to the top of script's stack; thus popping 4 bytes from the stack will yield the "100.f". One thing needs to be said: if your native takes no parameters and you try to use the `params` argument, **this is undefined behavior**, so don't do that unless you know absolutely what you're doing...
 
 ## How to Register Natives
 Of course, how could any script use your natives if Tagha's runtime system doesn't know they exist? Another staple of scripting languages is the process of registering your hook functions. Here's how to register natives for Tagha using both the minimal embedding example AND the native example!
