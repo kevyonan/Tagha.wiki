@@ -9,10 +9,11 @@ To be a worthy abstracted C runtime, speed is a musty must but Tagha should at l
 
 # Tagha C specification
 
-A compiler targeting Tagha must be able to support all or most of the C11 standard concerning runtime. Tagha currently does NOT support the `long double` type, perhaps in the future but likely not; any long double type must compile as "double".
-Tagha's push and pop operations manipulates the stack by 8 bytes regardless of data type.
+* A compiler targeting Tagha must be able to support all or most of the C11 standard concerning runtime. (Tagha cannot do multithreading as C11 demands given its implementation and purpose)
+* Tagha currently does NOT support the `long double` type, perhaps in the future but likely not; any long double type must compile as "double" OR have it use up two stack spaces as 16 bytes. Same can be assumed for `_Complex` type.
+* Tagha's push and pop operations manipulates the stack by 8 bytes regardless of data type.
 
-In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented opcodes.
+* In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented opcodes.
 Example would be such as:
 ```c
 // example.h
@@ -37,4 +38,3 @@ int main()
     func2();    // func2 is declared and implemented, compiles into function call appropriate bytecode
 }
 ```
-
