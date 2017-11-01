@@ -206,48 +206,36 @@ static void native_free(Script_t *restrict script, Param_t params[], Param_t **r
 ```
 As you can see, we first check if the address for the pointer is a valid one and then free it. This saves Tagha extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
 
-### Function Pointers and Natives
-What about the case of function pointers as function arguments? This one gets complicated and requires using Tagha's API to fully get done. Let's start off with a very simple example with a function that returns nothing and takes a single function pointer, to a function that returns and takes nothing, as an argument:
-
-```c
-/* void callfunc( void (*f)(void) ); */
-static void native_callfunc(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
-{
-	if( !script )
-		return;
-	
-	// addr is the function address.
-	uint64_t addr = params[0].UInt64;
-	
-	// call our function which should push any return value back for us to pop.
-	TaghaScript_call_func_by_addr(script, addr);
-	*retval = NULL;
-}
-```
 
 ### Calling Functions and Retrieving Global vars by Name
-Sometimes we don't want to call a function by address but what about by name?
-Calling a function by name uses a simple API method, let's jump to the example:
+Sometimes, there are cases when your host application needs to call a script side function instead of a C/C++ equivalent. There's only one way to call a function and it's by name only.
+
+Calling a function by name uses a simple API method, here's the example:
 ```c
-/* void callfuncname( const char *func ); */
-static void native_callfuncname(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+void random_function()
 {
-	if( !script )
-		return;
-	
-	*retval = NULL;
-	const char *strfunc = params[0].String;
-	if( !strfunc ) {
-		puts("native_callfuncname reported an ERROR :: **** param 'func' is NULL ****\n");
-		return;
-	}
-	TaghaScript_call_func_by_name(script, strfunc);
+	Tagha_call_script_func(&vm, "MyFunction", 0);
 }
 ```
-As you can see, the action is performed by `TaghaScript_call_func_by_name`. I should say that calling a function by name is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data to it** as ALL functions assume their parameters are on the stack.
+One important note is that you need access to the VM instance in order to call a script function from the host app. A convenient feature for `Tagha_call_script_func` is that it uses variadic args that allows you to list all arguments you want to push to the script function. The last parameter is the number of args you want to push; obviously "MyFunction" is assumed to take no arguments.
+
+Here's an example of calling a script function WITH arguments AND getting the return value:
+```c
+unsigned int factorialOfTen()
+{
+	Tagha_call_script_func(&vm, "factorial", 1, (Val_t){ .UInt32=10 });
+	Val_t res = TaghaScript_pop_value(Tagha_get_script(&vm));
+	return res.UInt32;
+}
+```
+As you can see from this example, we call a recursive factorial function and pass 1 argument to it. In order to be able to push ANY type of data, we have to pass our data as a constant value under `Val_t` which is a typedef of `union Param`.
+
+After passing data and running the code, our result is on the stack, ready to be popped which is always returned as `Val_t` so we can retrieve any type of data from it, in our example, it's an unsigned 32-bit int. If you need to know what types `Val_t` aka `union Param` let's you type pun, please look at Tagha's API reference.
+
+Calling a script function is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data in the correct order**.
 
 
-For retrieving a global script variable, we obviously require one more API function:
+For retrieving a global script variable, we obviously require one more API function, the difference is that you don't need the entire VM instance but still need a script instance of course:
 ```c
 /* void printglobal(void); */
 static void native_printglobal(Script_t *restrict script, const uint32_t argc, const uint32_t bytes)
