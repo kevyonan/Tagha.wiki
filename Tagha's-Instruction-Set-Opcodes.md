@@ -259,6 +259,7 @@ Info: comparison op that pops two values and pushes the result of a Not Equal op
 Info: conditional and unconditional jump ops that help control program flow.
 ### j opcodes
 * jmp - gets an immediate 8-byte value as a jump address and sets the instruction pointer or **ip** to that jump address.
+* jmps - pops a 64-bit int as a jump address and sets the instruction pointer or **ip** to that jump address.
 * jzq - gets an immediate 8-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is 0.
 * jnzq - gets an immediate 8-byte value as a jump address, peeks at the first 8-bytes of the TOS, sets **ip** to the jump address if the peeked 8-byte data is not 0.
 * jzl - gets an immediate 8-byte value as a jump address, peeks at the first 4-bytes of the TOS, sets **ip** to the jump address if the peeked 4-byte data is 0.
