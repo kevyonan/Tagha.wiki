@@ -29,7 +29,7 @@ int main(int argc, char **argv)
 	Tagha_load_script(&vm, argv[1]);
 
 	// Execute our script!
-	Tagha_exec(&vm);
+	Tagha_exec(&vm, NULL);
 
 	// script finished running, clean up everything!
 	Tagha_free(&vm);
@@ -99,7 +99,7 @@ int main(int argc, char **argv)
 	Tagha_register_natives(&vm, myapp_natives);
 
 	// start script execution!
-	Tagha_exec(&vm);
+	Tagha_exec(&vm, NULL);
 
 	// script finished running, clean up everything!
 	Tagha_free(&vm);
@@ -217,7 +217,7 @@ void random_function()
 	Tagha_call_script_func(&vm, "MyFunction", 0);
 }
 ```
-One important note is that you need access to the VM instance in order to call a script function from the host app. A convenient feature for `Tagha_call_script_func` is that it uses variadic args that allows you to list all arguments you want to push to the script function. The last parameter is the number of args you want to push; obviously "MyFunction" is assumed to take no arguments.
+One important note is that you need access to the VM instance in order to call a script function from the host app, so assume that `vm` in this example is a global var. A convenient feature for `Tagha_call_script_func` is that it uses variadic args that allows you to list all arguments you want to push to the script function. The last parameter is the number of args you want to push; obviously "MyFunction" is assumed to take no arguments.
 
 Here's an example of calling a script function WITH arguments AND getting the return value:
 ```c
