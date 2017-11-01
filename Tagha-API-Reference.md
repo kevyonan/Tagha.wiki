@@ -123,9 +123,9 @@ void Tagha_load_self_natives(struct TaghaVM *vm);
 ```
 - registers Tagha's API as natives for scripts to self-modify themselves. Use with caution...
 ```c
-void Tagha_call_script_func(struct TaghaVM *vm, const char *strFunc, const uint8_t args, ...);
+void Tagha_call_script_func(struct TaghaVM *vm, const char *strFunc);
 ```
-- matches `strFunc` in a script's `m_pmapFuncs` hashmap to retrieve a function address and invokes the function at said address. `args` is the amount of arguments to push to the function. `...` is the actual arguments which must be pushed as `Val_t`. You can create them like: `(Val_t){ .Member=Value };`
+- matches `strFunc` in a script's `m_pmapFuncs` hashmap to retrieve a function address and invokes the function at said address. This function assumes you've already pushed the necessary data prior to invocation.
 ```c
 Script_t *Tagha_get_script(const struct TaghaVM *vm);
 ```
