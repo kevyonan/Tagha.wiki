@@ -7,31 +7,34 @@ The reasoning behind this is removing the instruction decoding overhead. Real CP
 
 To be a worthy abstracted C runtime, speed is a musty must but Tagha should at least be finalized before code-wise optimization.
 
-# C constructs and Tagha Bytecode equivalent
-For this section, I'll cover the C constructs and how they should be written by a Tagha-targeting compiler.
+# Tagha C specification
 
-### Global Variables
-Global Variables are slightly special in that the TBC header must have them included in the global data table.
-The compiler is responsible to pick and choose the offset of a global but the first global must have an offset of 0.
-Recall from Tagha Script structure article that the Global data table requires the name of the global, offset, bytesize, and it's initial data.
-Also remember that string literals have to be stored in global data as well.
-NOTE: Global data always takes up space in the stack; so make sure the compiler allots the script to have a liberal amount of stack space or else the stack operations can overwrite global data!
+A compiler targeting Tagha must be able to support all or most of the C11 standard concerning runtime. Tagha currently does NOT support the `long double` type, perhaps in the future but likely not; any long double type must compile as "double".
+Tagha's push and pop operations manipulates the stack by 8 bytes regardless of data type.
+
+In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented opcodes.
+Example would be such as:
 ```c
-int l;
-void main()
+// example.h
+native int puts(const char *);
+```
+
+If the compiler is smart enough, you may not need this but my original idea was that the compiler would differentiate between natives and regular functions based on whether the function has an implementation and is used, if there's no function implementation then the compiler would assume the function is a native.
+Here's a code example explaining this:
+```c
+// example.h again
+void func1();    // forward declared
+void func2();    // forward declared
+
+// example.c
+void func2()    // func2 is implemented
 {
-    l = 1;
+}
+
+int main()
+{
+    func1();    // func1 is declared and used but not implemented, compiles into native appropriate bytecode
+    func2();    // func2 is declared and implemented, compiles into function call appropriate bytecode
 }
 ```
 
-Equivalent TBC bytecode.
-```asm
-    call    main
-    stop
-main:
-    pushl 1
-    pushoffset 0 ;load l's address.
-    storespl ;takes l's address and pops 1 into that address.
-    pushl 0
-    retn 4    ;return 0
-```
