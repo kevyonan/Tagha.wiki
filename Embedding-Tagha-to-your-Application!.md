@@ -217,14 +217,16 @@ void random_function()
 	Tagha_call_script_func(&vm, "MyFunction", 0);
 }
 ```
-One important note is that you need access to the VM instance in order to call a script function from the host app, so assume that `vm` in this example is a global var. A convenient feature for `Tagha_call_script_func` is that it uses variadic args that allows you to list all arguments you want to push to the script function. The last parameter is the number of args you want to push; obviously "MyFunction" is assumed to take no arguments.
+One important note is that you need access to the VM instance in order to call a script function from the host app, so assume that `vm` in this example is a global var. In the example, obviously "MyFunction" is assumed to take no arguments. First thing required is that we push the values we want to pass to the function. Always push the last argument first and the first argument last.
 
 Here's an example of calling a script function WITH arguments AND getting the return value:
 ```c
 unsigned int factorialOfTen()
 {
-	Tagha_call_script_func(&vm, "factorial", 1, (Val_t){ .UInt32=10 });
-	Val_t res = TaghaScript_pop_value(Tagha_get_script(&vm));
+        Script_t *script = Tagha_get_script(&vm);
+	TaghaScript_push_value(script, (Val_t){ .UInt32=10 });
+	Tagha_call_script_func(&vm, "factorial");
+	Val_t res = TaghaScript_pop_value(script);
 	return res.UInt32;
 }
 ```
