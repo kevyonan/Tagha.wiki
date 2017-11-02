@@ -240,7 +240,7 @@ Calling a script function is a relatively cheap process **BUT, you (the programm
 For retrieving a global script variable, we obviously require one more API function, the difference is that you don't need the entire VM instance but still need a script instance of course:
 ```c
 /* void printglobal(void); */
-static void native_printglobal(Script_t *restrict script, const uint32_t argc, const uint32_t bytes)
+static void native_printglobal(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
 {
 	if( !script )
 		return;
