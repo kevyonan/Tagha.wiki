@@ -214,7 +214,7 @@ Calling a function by name uses a simple API method, here's the example:
 ```c
 void random_function()
 {
-	Tagha_call_script_func(&vm, "MyFunction", 0);
+	Tagha_call_script_func(&vm, "MyFunction");
 }
 ```
 One important note is that you need access to the VM instance in order to call a script function from the host app, so assume that `vm` in this example is a global var. In the example, obviously "MyFunction" is assumed to take no arguments. First thing required is that we push the values we want to pass to the function. Always push the last argument first and the first argument last.
