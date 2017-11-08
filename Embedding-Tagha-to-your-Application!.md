@@ -156,7 +156,7 @@ static void native_ip
 	if( !script )
 		return;
 	
-	struct Player *player = (struct Player *)params[0].Pointer;
+	struct Player *player = params[0].Pointer;
 	if( !player ) {
 		(*retval)->Pointer = NULL;
 		return;
@@ -200,7 +200,7 @@ static void native_free
 	if( !script )
 		return;
 	
-	void *ptr = (void *)params[0].Pointer;
+	void *ptr = params[0].Pointer;
 	if( ptr ) {
 		free(ptr), ptr=NULL;
 	}
