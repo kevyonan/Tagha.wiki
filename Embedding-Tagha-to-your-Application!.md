@@ -45,14 +45,14 @@ will have your application run with an example script named "myscript". Scripts 
 # Exporting Host Functionality to Scripts
 What good is embedding a scripting system if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking/binding" a function from the host to the script. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void native_funcname(Script_t *script, Param_t params[], Param_t **retval, const uint32_t argc);
+void native_funcname(Script_t *script, Param_t params[], Param_t **retval, const uint32_t argc, TaghaVM_t *env);
 ```
-A little hard to work with at first but here's some explanation: `script` is the pointer to the script that's calling the native function, `params` is an n-sized array that contains each argument, the first argument starts at 0, `retval` is a double pointer for returning data back to the script, and `argc` is the amount of arguments given to the native function when it's called.
+A little hard to work with at first but here's some explanation: `script` is the pointer to the script that's calling the native function, `params` is an n-sized array that contains each argument, the first argument starts at 0, `retval` is a double pointer for returning data back to the script, `argc` is the amount of arguments given to the native function when it's called, and `env` is the virtual machine instance that is executing the function.
 
 You're probably wondering how would use `retval` return data? Returning data only requires you pick the data type you want to return, here's an example:
 ```c
 /* float give_hundred(void); */
-static void native_give_hundred(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+static void native_give_hundred(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	if( !script )
 		return;
@@ -72,7 +72,7 @@ Of course, how could any script use your natives if Tagha's runtime system doesn
 
 /* float give_hundred(void); */
 static void native_give_hundred
-(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	if( !script )
 		return;
@@ -119,7 +119,8 @@ struct Player {
 	uint32_t ammo;
 };
 /* void f(struct player *p); */
-static void native_test_ptr(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+static void native_test_ptr
+(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	if( !script )
 		return;
@@ -149,7 +150,8 @@ struct Player {
 	uint32_t ammo;
 };
 /* int *ip(struct player *p); */
-static void native_ip(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+static void native_ip
+(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	if( !script )
 		return;
@@ -171,7 +173,8 @@ Now for some **advanced** pointer action! You're probably thinking, what if the 
 By using `malloc` and making a native around it, I can demonstrate to you how to return a pointer from a Host C application to script code.
 ```c
 /* void *malloc(size_t size); */
-static void native_malloc(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+static void native_malloc
+(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	// size_t is 8 bytes on 64-bit systems
 	const uint64_t ptrsize = params[0].UInt64;
@@ -191,7 +194,8 @@ Unfortunately, script's cannot use it directly in a clean way because the pointe
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c
 /* void free(void *ptr); */
-static void native_free(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+static void native_free
+(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	if( !script )
 		return;
@@ -240,7 +244,8 @@ Calling a script function is a relatively cheap process **BUT, you (the programm
 For retrieving a global script variable, we obviously require one more API function, the difference is that you don't need the entire VM instance but still need a script instance of course:
 ```c
 /* void printglobal(void); */
-static void native_printglobal(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc)
+static void native_printglobal
+(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	if( !script )
 		return;
