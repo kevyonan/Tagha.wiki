@@ -20,7 +20,7 @@ typedef struct DataTable		DataTable_t, GlobalTable_t;
 typedef struct FuncTable		FuncTable_t, ProcTable_t;
 typedef struct NativeInfo		NativeInfo_t, NativeData_t;
 typedef union Param Param_t, Arg_t, Val_t;
-typedef		void (*fnNative_t)(struct TaghaScript *, union Param [], union Param **, const uint32_t);
+typedef	void (*fnNative_t)(struct TaghaScript *, union Param [], union Param **, const uint32_t, TaghaVM_t *);
 ```
 
 # Structs
