@@ -41,6 +41,7 @@ struct NativeInfo {
 };
 
 struct TaghaScript {
+	char m_strName[32];	// script's name, probably wise increase this to 64.
 	uint8_t
 		*m_pMemory,	// stack and data stream. Used for stack and data segment
 		*m_pText,	// instruction stream.
@@ -197,6 +198,10 @@ bool TaghaScript_debug_active(const struct TaghaScript *script);
 void *TaghaScript_get_global_by_name(struct TaghaScript *script, const char *strGlobalName);
 ```
 - matches `strGlobalName` in the `pmapGlobals` hashmap to retrieve the address of the global variable and returns it as a `void *` pointer.
+```c
+bool TaghaScript_bind_global_ptr(struct TaghaScript *script, const char *strGlobalName, void *pVar);
+```
+- binds a pointer value to a global variable in a given script. The global variable itself must be a pointer as well.
 ```c
 void TaghaScript_push_value(struct TaghaScript *script, const union Param value);
 ```
