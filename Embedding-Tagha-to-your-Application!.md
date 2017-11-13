@@ -211,8 +211,10 @@ static void native_free
 As you can see, we first check if the address for the pointer is a valid one and then free it. This saves Tagha extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
 
 
+## Script <==> Host Sharing
+
 ### Calling Functions and Retrieving Global vars by Name
-Sometimes, there are cases when your host application needs to call a script side function instead of a C/C++ equivalent. There's only one way to call a function and it's by name only.
+Sometimes, there are cases when your host application needs to call a script side function instead of a C/C++ equivalent. There's only one way to call a function and it's by name.
 
 Calling a function by name uses a simple API method, here's the example:
 ```c
@@ -227,7 +229,7 @@ Here's an example of calling a script function WITH arguments AND getting the re
 ```c
 unsigned int factorialOfTen()
 {
-        Script_t *script = Tagha_get_script(&vm);
+	Script_t *script = Tagha_get_script(&vm);
 	TaghaScript_push_value(script, (Val_t){ .UInt32=10 });
 	Tagha_call_script_func(&vm, "factorial");
 	Val_t res = TaghaScript_pop_value(script);
@@ -240,7 +242,7 @@ After passing data and running the code, our result is on the stack, ready to be
 
 Calling a script function is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data in the correct order**.
 
-
+### Retrieving a Script-side Global Variable
 For retrieving a global script variable, we obviously require one more API function, the difference is that you don't need the entire VM instance but still need a script instance of course:
 ```c
 /* void printglobal(void); */
@@ -257,6 +259,60 @@ static void native_printglobal
 	printf("native_printglobal :: i == %i\n", *p);
 }
 ```
-In this example, we get the data of a global variable that is assumed to named `i`. `i` is supposed to be compiled in the global data table as a 4 byte integer. `TaghaScript_get_global_by_name` always returns a `void*` so you should cast it regularly as well as null-check in the event the script doesn't actually have the global name.
+In this example, we get the data of a global variable that is assumed to named `i`. `i` is supposed to be compiled in the global data table as a 4 byte integer. `TaghaScript_get_global_by_name` always returns a `void*` so you should cast it regularly as well as null-check in the event the script doesn't actually have the global name. Just like any global, you can directly modify `i` from its pointer to whatever value you wish.
 
-Just like any global, you can directly modify `i` from its pointer to whatever value you wish.
+### Exporting Host Global Variables to Scripts
+Sometimes, there are cases when you need the scripts to have direct access to any global variables.
+Tagha can achieve this but there's a few caveats: You can only export host globals as pointers and the host must bind those pointers by name. Consider the following example. Suppose you have a `struct Player` and a global var instance of the struct. You want to export the global instance!
+
+Script code
+```c
+struct Player;
+struct Player *g_player;
+
+int main()
+{
+    // code.
+}
+```
+
+Host code:
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include "tagha.h"
+
+struct Player {
+	float		speed;
+	uint32_t	health;
+	uint32_t	ammo;
+};
+struct Player g_player;
+
+int main(int argc, char **argv)
+{
+	// we first create our virtual machine instance
+	TaghaVM_t vm;
+
+	// initialize Tagha's script systems.
+	Tagha_init(&vm);
+
+	// initialize Tagha's libc implementation.
+	Tagha_load_libc_natives(&vm);
+
+	// load a single script by the host app's arguments
+	Tagha_load_script(&vm, argv[1]);
+	
+	// bind 'g_player' to a global script variable also called 'g_player'.
+	TaghaScript_bind_global_ptr(Tagha_get_script(&vm), "g_player", &g_player);
+
+	// Execute our script!
+	Tagha_exec(&vm, NULL);
+
+	// script finished running, clean up everything!
+	Tagha_free(&vm);
+}
+```
+As you can see in the example, we can export our global variables by pointer and cover it by name. One issue is that the script MUST have "g_player" as a pointer itself so that it can be usable, thus the global in the script MUST BE THE SAME NAME AS BINDED TO; if you were to change the script-side global's name to "g_players", you have to adjust for it from the binding function. It's wise to keep all the names consistent.
+
+Another caveat is that the global pointer CANNOT be used directly UNLESS the struct is completely defined script side but this is also the same caveat as with returning pointers that are allocated through C's runtime.
