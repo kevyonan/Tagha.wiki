@@ -1,7 +1,7 @@
 Welcome to the Tagha Virtual Machine wiki! _Wiki is a **work in progress**_
 
 ## Purpose:
-The purpose for Tagha's creation is to use C as an embeddable scripting language or, for better words, Tagha is a C interpeter with embedding capabilities.
+The purpose for Tagha's creation is to use C as an embeddable scripting language or, for better words, Tagha is a planned C interpeter with embedding and scripting capabilities.
 Though C may sound too low level to be used for scripting, Tagha is a viable alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs.
 
 ## Why?:
@@ -19,17 +19,18 @@ Reason 3: To learn from making a scripting engine from scratch. If polished good
 
 The goal for TaghaVM is to...
 + 1. be a new and modernly optimized piece of software.
-+ 2. have the clear execution speed advantage bytecode interpreters have over traditional interpreters.
-+ 3. be open-source and open for anyone who wants to improve Tagha.
++ 2. have the clear execution speed advantage bytecode interpreters have over more traditional interpreters.
++ 3. be open-source and open for anyone who wants to improve or use Tagha.
 + 4. be an example of how to do a minimal scripting system.
 
 ### Features
-* floats and doubles supported by converting integers to floating point data by its bits. For example, "5.0f" is '0x40a00000' or '1084227584' in terms of its bits if it were a 4-byte int. I usually use hexadecimals but decimal numbers work just as good. The giant numbers are then transformed into floating point via type-punning.
+* register-based VM with 4 different addressing modes to tackle any instruction.
+* 11 **general purpose registers** with 3 more reserved use registers.
+* floats and doubles are supported!
 * uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
-* Tagha is "64-bit" as the numerical memory addresses are 64-bit.
-* The stack can be used to store global data and local. The Stack has opcodes that allows you random access to arbitrary areas of the stack.
-* has integer and float supported arithmetic, (un)conditional jumps, comparison operations, ~~SIMD operations~~, and stack and memory manipulations. By default, the arithmetic is always 4 bytes because in C, integers are always promoted to the largest width.
-* ~~call stack for functions. Supports function calls from function calls! (unless you overflow the call stack...)~~ Call stack has been merged into the overall Stack. When you do a function call, a new stack frame is created. You can use the loadsp/storesp opcodes to load/store function argument/parameter data. Returning destroys the stack frame as usual.
+* Tagha is "64-bit" as the registers and memory addresses are 64-bit.
+* integer and float arithmetic, (un)conditional jumps, comparison operations, ~~SIMD operations~~, and stack and memory manipulations.
+* function call and return opcodes automatically execute function prologues and epilogues.
 * It's Turing Complete!
 * VM is little-endian.
 
