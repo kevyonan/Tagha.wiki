@@ -1,22 +1,22 @@
 # Introduction
 Tagha itself, though I wish to have an official compiler for it, is not meant to be tied down to a single compiler. Similar to how C itself has many compilers for it. Tagha is only meant to be a minimal runtime that has the bare minimum computation necessary to run C code and to use such C code in an abstracted way.
 
-Tagha itself is an oddity among virtual machines; Tagha's addressing modes are implicitly done by the opcodes themselves compared to other CISC archs like x86, x64. Opcodes may require an immediate value or pop from the stack.
+Tagha itself is an oddity among virtual machines; Tagha's addressing modes are taken as a secondary byte and read depending upon the opcode and the actions it needs to take.
 
-The reasoning behind this is removing the instruction decoding overhead. Real CPUs can obviously read individual bits at almost no cost but a virtual machine will take up computation time to do the same thing. Removing decoding and replacing it with aptly named opcodes doing specific addressing modes increases speed.
+The reasoning behind this is to avoid the instruction decoding overhead. Real CPUs can obviously read individual bits at almost no cost but a virtual machine will take up computation time to do the same thing. Removing decoding and retrieving a second byte to do addressing modes increases speed.
 
-To be a worthy abstracted C runtime, speed is a musty must but Tagha should at least be finalized before code-wise optimization.
+To be a worthy abstracted C runtime, runtime speed is a must but Tagha should at least be finalized before code-wise optimization.
 
 # Tagha C specification
 
 * A compiler targeting Tagha must be able to support all or most of the C11 standard concerning runtime. (Tagha cannot do multithreading as C11 demands given its implementation and purpose).
 * `double` and `long double` should always be 8 bytes.
 * Tagha's push and pop operations manipulates the stack by 8 bytes regardless of data type.
-* Local function data should be aligned by an 8 byte boundary. a struct being 20 bytes requires 4-byte padding.
-* Tagha can address the `char`, `short`, `int32`, and `long` data types.
+* Local function data should be aligned by a 16 byte boundary. a struct being 20 bytes requires 4-byte padding.
+* Tagha can address the `char`, `short`, `int32`, and `int64` data types.
 * `long` and `long long` should always be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
-* Function return values always return as 8 bytes (might be increased in the future with special opcode).
+* Function return values always return in the `ras` general purpose register (`ras` is the accumulator).
 * In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented opcodes.
 Example would be such as:
 ```c
@@ -42,3 +42,4 @@ int main()
     func2();    // func2 is declared and implemented, compiles into function call appropriate bytecode
 }
 ```
+* Calling convention for exported C natives DEMANDS that all function arguments are pushed to the stack. Native Calls always consume/pop the stack values for use. Like regular functions, return values from Natives are stored in the `ras` register.
