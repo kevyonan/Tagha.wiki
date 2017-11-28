@@ -24,14 +24,18 @@ The goal for TaghaVM is to...
 + 4. be an example of how to do a minimal scripting system.
 
 ### Features
-* register-based VM with 4 different addressing modes to tackle any instruction.
+* register-based VM with 4 different addressing modes to tackle any kind of code.
 * 11 **general purpose registers** with 3 more reserved use registers.
 * floats and doubles are supported!
 * uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
 * Tagha is "64-bit" as the registers and memory addresses are 64-bit.
+* Embeddable into host applications.
+* scripts can call host functions.
+* host can give arguments and call script functions and retrieve return values.
+* host can bind its own global variables to script global variables through name!
 * integer and float arithmetic, (un)conditional jumps, comparison operations, ~~SIMD operations~~, and stack and memory manipulations.
 * function call and return opcodes automatically execute function prologues and epilogues.
-* It's Turing Complete!
+* It's Turing Complete! (lol)
 * VM is little-endian.
 
 [Tagha Opcodes Article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)
