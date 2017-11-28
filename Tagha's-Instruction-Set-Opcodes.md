@@ -16,8 +16,8 @@ Tagha has a small number of addressing modes. Addressing modes are very useful f
 Article 'Jump' Table ;)
 * [push](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#push)
 * [pop](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#pop)
-* [mov](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#storesp)
-* [lea](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#loadsp)
+* [mov](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#mov)
+* [lea](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#lea)
 * [add](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#add)
 * [sub](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#sub)
 * [mul](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#mul)
@@ -124,6 +124,9 @@ Info: comparison op that pops two values and pushes the result of a greater (equ
 Info: comparison op that pops two values and pushes the result of a Less (equal) than as a 4-byte int to TOS.
 
 ## Neq
+Info: comparison op that pops two values and pushes the result of a Not Equal op as a 4-byte int to TOS.
+
+## Cmp
 Info: comparison op that pops two values and pushes the result of a Not Equal op as a 4-byte int to TOS.
 
 ## Jumps
