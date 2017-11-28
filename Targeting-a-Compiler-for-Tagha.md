@@ -16,6 +16,7 @@ To be a worthy abstracted C runtime, runtime speed is a must but Tagha should at
 * Tagha can address the `char`, `short`, `int32`, and `int64` data types.
 * `long` and `long long` should always be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
+* Function calling convention is entirely through the stack, last argument pushed first and first argument pushed last. No arguments can be in the registers, only on the stack.
 * Function return values always return in the `ras` general purpose register (`ras` is the accumulator).
 * In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented opcodes.
 Example would be such as:
