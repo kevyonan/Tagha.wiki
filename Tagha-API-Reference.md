@@ -1,16 +1,11 @@
 # Contents
-* [Defines](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#defines)
 * [Typedefs](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#typedefs)
 * [Structs](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#structs)
 * [Unions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#unions)
+* [Enums](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#enums)
 * [Functions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#functions)
 * [Functions: TaghaVM Oriented API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#taghavm-oriented-functions)
 * [Functions: Script Oriented API](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#tagha-script-oriented-functions)
-
-# Defines
-```c
-#define TAGHA_VERSION_STR		"0.0.15a"
-```
 
 # Typedefs
 ```c
@@ -19,8 +14,11 @@ typedef struct TaghaVM			TaghaVM_t, TVM_t;
 typedef struct DataTable		DataTable_t, GlobalTable_t;
 typedef struct FuncTable		FuncTable_t, ProcTable_t;
 typedef struct NativeInfo		NativeInfo_t, NativeData_t;
-typedef union Param Param_t, Arg_t, Val_t;
-typedef	void (*fnNative_t)(struct TaghaScript *, union Param [], union Param **, const uint32_t, TaghaVM_t *);
+typedef union CValue			Param_t, Arg_t, Val_t;
+typedef enum AddrMode			AddrMode_t;
+typedef enum RegID RegID_t;
+
+typedef	void (*fnNative_t)(struct TaghaScript *, union CValue [], union CValue *, const uint32_t, struct TaghaVM *);
 ```
 
 # Structs
@@ -41,16 +39,14 @@ struct NativeInfo {
 };
 
 struct TaghaScript {
-	char m_strName[32];	// script's name, probably wise increase this to 64.
+	char m_strName[64];	// script's name
 	uint8_t
 		*m_pMemory,	// stack and data stream. Used for stack and data segment
-		*m_pText,	// instruction stream.
-		*m_pIP,		// instruction ptr.
-		*m_pSP,		// stack ptr.
-		*m_pBP		// base ptr / stack frame ptr.
+		*m_pText	// instruction stream.
 	;
+	union CValue m_Regs[regsize];
 	char	**m_pstrNatives;	// natives table as stored strings.
-	Map_t
+	struct hashmap
 		*m_pmapFuncs,	// stores the functions compiled to script.
 		*m_pmapGlobals	// stores global vars like string literals or variables.
 	;
@@ -64,40 +60,78 @@ struct TaghaScript {
 	;
 	bool	m_bSafeMode : 1;	// does the script want bounds checking?
 	bool	m_bDebugMode : 1;	// print debug info.
+	uint8_t	m_ucZeroFlag : 1; // conditional zero flag.
 };
 
 struct TaghaVM {
-	struct TaghaScript *m_pScript;
-	Map_t	*m_pmapNatives;
+	struct TaghaScript	*m_pScript;
+	struct hashmap		*m_pmapNatives;
 };
 ```
 
 # Unions
 ```c
-union Param {
-	bool Bool;
-	int8_t Char;
-	int16_t Short;
-	int32_t Int32;
-	int64_t Int64;
+union CValue {
+	bool Bool, *BoolPtr;
+	int8_t Char, *CharPtr;
+	int16_t Short, *ShortPtr;
+	int32_t Int32, *Int32Ptr;
+	int64_t Int64, *Int64Ptr;
 	
-	uint8_t UChar;
-	uint16_t UShort;
-	uint32_t UInt32;
-	uint64_t UInt64;
+	uint8_t UChar, *UCharPtr;
+	uint16_t UShort, *UShortPtr;
+	uint32_t UInt32, *UInt32Ptr;
+	uint64_t UInt64, *UInt64Ptr;
 	
-	float Float;
-	double Double;
-	void *Pointer;
-	const char *String;
+	float Float, *FloatPtr;
+	double Double, *DoublePtr;
+	
+	void *Ptr, **PtrPtr;
+	const char *String, **StringPtr;
+	union CValue *SelfPtr;
 };
 ```
+
+# Enums
+```c
+/* addressing modes
+ *	immediate - simple constant value.
+ *	register - register holds the exact data.
+ *	register indirect - register holds memory address and dereferenced. Can be used as displacement as well.
+ *	direct - a simple memory address. Useful for static data like global vars.
+*/
+enum AddrMode {
+	Immediate	= 1,
+	Register	= 2,
+	RegIndirect	= 4,
+	Direct		= 8,
+	Byte		= 16,
+	TwoBytes	= 32,
+	FourBytes	= 64,
+	EightBytes	= 128,
+};
+
+// Register ID list
+enum RegID {
+	ras=0,		// general purpose, accumulator - all return results go here.
+	rbs,rcs,	// general purpose
+	rds,res,	// general purpose
+	rfs,rgs,rhs,// general purpose, floating point regs, rfs is used as float accumulator
+	ris,rjs,rks,// general purpose
+	
+	// do not modify after this. Add more registers, if u need, above.
+	rsp,rbp,	// stack ptrs, do not touch
+	rip,		// instr ptr, do not touch as well.
+	regsize		// for lazily updating id list
+};
+```
+
 # Functions
 ## TaghaVM oriented Functions
 ```c
 void Tagha_init(struct TaghaVM *vm);
 ```
-- intializes and allocates `pmapNatives` hashmap and `pvecScripts` vector. Prints a console message if `pmapNatives` or `pvecScripts` could not be allocated.
+- intializes and allocates `pmapNatives` hashmap and `m_pScript`. Prints a console message if `pmapNatives` or `m_pScript` could not be allocated.
 ```c
 void Tagha_load_script_by_name(struct TaghaVM *vm, char *filename);
 ```
@@ -105,16 +139,16 @@ void Tagha_load_script_by_name(struct TaghaVM *vm, char *filename);
 ```c
 void Tagha_free(struct TaghaVM *vm);
 ```
-- frees all scripts and their data in `pvecScripts`, frees `pvecScripts` and sets whatever is needed to NULL, then frees `pmapNatives`.
+- frees `m_pScript` and its data and sets to NULL, then frees `m_pmapNatives`.
 ```c
-void Tagha_exec(struct TaghaVM *vm, uint8_t *oldbp));
+void Tagha_exec(struct TaghaVM *vm, uint8_t *oldbp);
 ```
 - executes the instructions of a loaded script until the script halts or an error occurs. `oldbp` param is for halting execution after reaching a specific stack frame.
 
 ```c
 bool Tagha_register_natives(struct TaghaVM *vm, struct NativeInfo arrNatives[]);
 ```
-- registers an array of natives to Tagha's native map. returns 1 on success, 0 on failure. 0 can occur if `vm`, `arrNatives`, or `vm->pmapNatives` are NULL.
+- registers an array of natives to Tagha's native map. returns 1 on success, 0 on failure. 0 can occur if `vm`, `arrNatives`, or `m_pmapNatives` are NULL.
 ```c
 void Tagha_load_libc_natives(struct TaghaVM *vm);
 ```
@@ -157,7 +191,7 @@ void TaghaScript_debug_print_instrs(const struct TaghaScript *script);
 ```c
 void TaghaScript_reset(struct TaghaScript *script);
 ```
-- zeroes out the script's stack and memory, then resets the scripts stack and base pointer to 0.
+- zeroes out the script's memory, then resets the scripts stack and base pointer back to the top address in the script's memory, and zeroes out the general purpose registers.
 ```c
 void TaghaScript_free(struct TaghaScript *script);
 ```
@@ -201,12 +235,12 @@ void *TaghaScript_get_global_by_name(struct TaghaScript *script, const char *str
 ```c
 bool TaghaScript_bind_global_ptr(struct TaghaScript *script, const char *strGlobalName, void *pVar);
 ```
-- binds a pointer value to a global variable in a given script. The global variable itself must be a pointer as well.
+- binds a pointer value to a global variable in a given script. The global variable in the script must be a pointer itself.
 ```c
 void TaghaScript_push_value(struct TaghaScript *script, const union Param value);
 ```
-- pushes a value of `union Param` to `script`'s stack.
+- pushes a value of `union CValue` to `script`'s stack.
 ```c
 union Param TaghaScript_pop_value(struct TaghaScript *script);
 ```
-- pops a value of `union Param` from `script`'s stack.
+- pops a value of `union Param` from `script`'s `ras` accumulator register.
