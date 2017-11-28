@@ -44,24 +44,22 @@ After you've compiled the example code above, your app can load a script as an a
 will have your application run with an example script named "myscript". Scripts cannot yet be compiled ad-hoc (placing any ".c" source file and simply loading it) but that is a planned feature.
 
 # Exporting Host Functionality to Scripts
-What good is embedding a scripting system if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking/binding" a function from the host to the script. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
+What good is embedding a scripting system if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking/binding" a function from the host to scripts. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void native_funcname(Script_t *script, Param_t params[], Param_t **retval, const uint32_t argc, TaghaVM_t *env);
+void native_funcname(Script_t *script, Param_t params[], Param_t *retval, const uint32_t argc, TaghaVM_t *env);
 ```
-A little hard to work with at first but here's some explanation: `script` is the pointer to the script that's calling the native function, `params` is an n-sized array that contains each argument, the first argument starts at 0, `retval` is a double pointer for returning data back to the script, `argc` is the amount of arguments given to the native function when it's called, and `env` is the virtual machine instance that is executing the function.
+A little hard to work with at first but here's some explanation: `script` is the pointer to the script that's calling the native function, `params` is an n-sized array that contains each argument, the first argument starts at 0, `retval` is a pointer for returning data back to the script, `argc` is the amount of arguments given to the native function when it's called, and `env` is the virtual machine instance that is executing the function.
 
-You're probably wondering how would use `retval` return data? Returning data only requires you pick the data type you want to return, here's an example:
+if you're wondering how would use `retval` return data, returning data only requires you pick the data type you want to return, here's an example:
 ```c
 /* float give_hundred(void); */
-static void native_give_hundred(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
+static void native_give_hundred(Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
-	if( !script )
-		return;
-	puts("native_give_hundred: returning 100.0\n");
-	(*retval)->Float = 100.f;
+	puts("give_hundred: returning 100.f\n");
+	retval->Float = 100.f;
 }
 ```
-As you can see, the script-side prototype of the function takes no arguments but returns a float, dereferencing `retval` and setting the `Float` member to our data returns a floating point value of "100.f" to the top of script's stack; thus popping 4 bytes from the stack will yield the "100.f". One thing needs to be said: if your native takes no parameters and you try to use the `params` argument, **this is undefined behavior**, so don't do that unless you know absolutely what you're doing...
+As you can see, the script-side prototype of the function takes no arguments but returns a float, dereferencing `retval` and setting the `Float` member to our data returns a floating point value of "100.f" to the top of script's stack. One thing needs to be said: if your native takes no parameters and you try to use the `params` argument, **this is undefined behavior**, so don't do that unless you know absolutely what you're doing...
 
 ## How to Register Natives
 Of course, how could any script use your natives if Tagha's runtime system doesn't know they exist? Another staple of scripting languages is the process of registering your hook functions. Here's how to register natives for Tagha using both the minimal embedding example AND the native example!
@@ -73,12 +71,12 @@ Of course, how could any script use your natives if Tagha's runtime system doesn
 
 /* float give_hundred(void); */
 static void native_give_hundred
-(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
+(Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	if( !script )
 		return;
 	puts("native_give_hundred: returning 100.0\n");
-	(*retval)->Float = 100.f;
+	retval->Float = 100.f;
 }
 
 int main(int argc, char **argv)
@@ -121,16 +119,10 @@ struct Player {
 };
 /* void f(struct player *p); */
 static void native_test_ptr
-(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
+(Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
-	if( !script )
-		return;
-
-	// since the native is void, dereference and set retval to NULL so the VM knows this native returns nothing to it.
-	*retval = NULL;
-
 	// get first arg which is the address to our data.
-	struct Player *player = params[0].Pointer;
+	struct Player *player = params[0].Ptr;
 	if( !player )
 		return;
 	
@@ -152,19 +144,14 @@ struct Player {
 };
 /* int *ip(struct player *p); */
 static void native_ip
-(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
+(Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
-	if( !script )
+	struct Player *player = params[0].Ptr;
+	if( !player )
 		return;
-	
-	struct Player *player = params[0].Pointer;
-	if( !player ) {
-		(*retval)->Pointer = NULL;
-		return;
-	}
 
 	// return the stack address of the 4-byte int member "health" value.
-	(*retval)->Pointer = &player->health;
+	retval->Ptr = &player->health;
 }
 ```
 
@@ -175,7 +162,7 @@ By using `malloc` and making a native around it, I can demonstrate to you how to
 ```c
 /* void *malloc(size_t size); */
 static void native_malloc
-(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
+(Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
 	// size_t is 8 bytes on 64-bit systems
 	const uint64_t ptrsize = params[0].UInt64;
@@ -185,28 +172,23 @@ static void native_malloc
 	if( p )
 		puts("native_malloc:: pointer is VALID.\n");
 	else puts("native_malloc:: returned \'p\' is NULL\n");
-	(*retval)->Pointer = p;
+	(*retval)->Ptr = p;
 }
 ```
-All we have to do is set the pointer member of `retval` and voila! If `malloc` returns a NULL pointer, the result will be NULL as well. Now we have our allocated pointer on the top of the stack. What if we wanted to use it?
+All we have to do is set the `Ptr` member of `retval` and voila! If `malloc` returns a NULL pointer, the result will be NULL as well. Now we have our allocated pointer in our system. What if we wanted to use it?
 
-Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C's runtime, not Tagha's. Java and Lua also have a similar flaw. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
+Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C's runtime, not Tagha's (unless the pointer's usable data is also defined script-side like struct/unions). Java and Lua also have a similar flaw. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
 
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c
 /* void free(void *ptr); */
 static void native_free
-(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
+(Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
-	if( !script )
-		return;
-	
-	void *ptr = params[0].Pointer;
+	void *ptr = params[0].Ptr;
 	if( ptr ) {
 		free(ptr), ptr=NULL;
 	}
-	// remember that 'free' returns nothing on the script side, so set retval to NULL.
-	*retval = NULL;
 }
 ```
 As you can see, we first check if the address for the pointer is a valid one and then free it. This saves Tagha extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
@@ -239,7 +221,7 @@ unsigned int factorialOfTen()
 ```
 As you can see from this example, we call a recursive factorial function and pass 1 argument to it. In order to be able to push ANY type of data, we have to pass our data as a constant value under `Val_t` which is a typedef of `union Param`.
 
-After passing data and running the code, our result is on the stack, ready to be popped which is always returned as `Val_t` so we can retrieve any type of data from it, in our example, it's an unsigned 32-bit int. If you need to know what types `Val_t` aka `union Param` let's you type pun, please look at Tagha's API reference.
+After passing data and running the code, our result is in the accumulator register, ready to be popped which is always returned as `Val_t` so we can retrieve any type of data from it, in our example, it's an unsigned 32-bit int. If you need to know what types `Val_t` aka `union Param` let's you typepun, please look at Tagha's API reference.
 
 Calling a script function is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data in the correct order**.
 
@@ -248,12 +230,8 @@ For retrieving a global script variable, we obviously require one more API funct
 ```c
 /* void printglobal(void); */
 static void native_printglobal
-(Script_t *restrict script, Param_t params[], Param_t **restrict retval, const uint32_t argc, TaghaVM_t *env)
+(Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
-	if( !script )
-		return;
-	
-	*retval = NULL;
 	int *p = TaghaScript_get_global_by_name(script, "i");
 	if( !p )
 		return;
