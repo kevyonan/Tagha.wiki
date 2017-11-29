@@ -27,7 +27,7 @@ int main(int argc, char **argv)
 	Tagha_load_libc_natives(&vm);
 
 	// load a single script by the host app's arguments
-	Tagha_load_script(&vm, argv[1]);
+	Tagha_load_script_by_name(&vm, argv[1]);
 
 	// Execute our script!
 	Tagha_exec(&vm, NULL);
@@ -86,7 +86,7 @@ int main(int argc, char **argv)
 	Tagha_init(&vm);
 
 	// load a single script by app's arguments
-	Tagha_load_script(&vm, argv[1]);
+	Tagha_load_script_by_name(&vm, argv[1]);
 
 	// before execution, register our natives!
 	NativeInfo_t myapp_natives[] = {
@@ -278,7 +278,7 @@ int main(int argc, char **argv)
 	Tagha_load_libc_natives(&vm);
 
 	// load a single script by the host app's arguments
-	Tagha_load_script(&vm, argv[1]);
+	Tagha_load_script_by_name(&vm, argv[1]);
 	
 	// bind 'g_player' to a global script variable also called 'g_player'.
 	TaghaScript_bind_global_ptr(Tagha_get_script(&vm), "g_player", &g_player);
