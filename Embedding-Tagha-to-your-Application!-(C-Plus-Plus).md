@@ -114,7 +114,7 @@ static void native_test_ptr
 (TaghaScript_ *script, Param_t params[], Param_t *retval, const uint32_t argc, TaghaVM_ *env)
 {
 	// get first arg which is the address to our data.
-	struct Player *player = params[0].Ptr;
+	struct Player *player = (struct Player *)params[0].Ptr;
 	if( !player )
 		return;
 	
@@ -150,7 +150,7 @@ static void native_ip
 ### Returning Memory Allocated pointers!
 Now for some **advanced** pointer action! You're probably thinking, what if the pointer I need comes from the host side and I need to store it to the script side? Tricky and easy to mess up but still simple nonetheless! I'll demonstrate this by making `free` and `malloc` into native versions for the script to use!
 
-By using `malloc` and making a native around it, I can demonstrate to you how to return a pointer from a Host C application to script code.
+By using `malloc` and making a native around it, I can demonstrate to you how to return a pointer from a Host C++ application to script code.
 ```cpp
 /* void *malloc(size_t size); */
 static void native_malloc
@@ -169,10 +169,10 @@ static void native_malloc
 ```
 All we have to do is set the `Ptr` member of `retval` and voila! If `malloc` returns a NULL pointer, the result will be NULL as well. Now we have our allocated pointer in our system. What if we wanted to use it?
 
-Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C's runtime, not Tagha's (unless the pointer's usable data is also defined script-side like struct/unions). Java and Lua also have a similar flaw. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
+Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C++'s runtime, not Tagha's (unless the pointer's usable data is also defined script-side like struct/unions). Java and Lua also have a similar flaw. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
 
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
-```cpp
+```c++
 /* void free(void *ptr); */
 static void native_free
 (TaghaScript_ *script, Param_t params[], Param_t *retval, const uint32_t argc, TaghaVM_ *env)
@@ -183,7 +183,7 @@ static void native_free
 	}
 }
 ```
-As you can see, we first check if the address for the pointer is a valid one and then free it. This saves Tagha extra work by putting the pointer addressing effort on C's runtime instead of Tagha's runtime.
+As you can see, we first check if the address for the pointer is a valid one and then free it. This saves Tagha extra work by putting the pointer addressing effort on C++'s runtime instead of Tagha's runtime.
 
 
 ## Script <==> Host Sharing
@@ -219,18 +219,18 @@ Calling a script function is a relatively cheap process **BUT, you (the programm
 
 ### Retrieving a Script-side Global Variable
 For retrieving a global script variable, we obviously require one more API function, the difference is that you don't need the entire VM instance but still need a script instance of course:
-```cpp
+```c++
 /* void printglobal(void); */
 static void native_printglobal
 (TaghaScript_ *script, Param_t params[], Param_t *retval, const uint32_t argc, TaghaVM_ *env)
 {
-	int *p = script->get_global_by_name("i");
+	int *p = (int *)script->get_global_by_name("i");
 	if( !p )
 		return;
 	printf("native_printglobal :: i == %i\n", *p);
 }
 ```
-In this example, we get the data of a global variable that is assumed to named `i`. `i` is supposed to be compiled in the global data table as a 4 byte integer. `TaghaScript_get_global_by_name` always returns a `void*` so you should cast it regularly as well as null-check in the event the script doesn't actually have the global name. Just like any global, you can directly modify `i` from its pointer to whatever value you wish.
+In this example, we get the data of a global variable that is assumed to named `i`. `i` is supposed to be compiled in the global data table as a 4 byte integer. The method `get_global_by_name` always returns a `void*` so you should cast it regularly and null-check in the event the script doesn't actually have the global name. Just like any global, you can directly modify `i` from its pointer to whatever value you wish.
 
 ### Exporting Host Global Variables to Scripts
 Sometimes, there are cases when you need the scripts to have direct access to any global variables.
