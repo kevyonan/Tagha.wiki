@@ -73,8 +73,6 @@ Of course, how could any script use your natives if Tagha's runtime system doesn
 static void native_give_hundred
 (Script_t *restrict script, Param_t params[], Param_t *restrict retval, const uint32_t argc, TaghaVM_t *env)
 {
-	if( !script )
-		return;
 	puts("native_give_hundred: returning 100.0\n");
 	retval->Float = 100.f;
 }
