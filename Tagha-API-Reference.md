@@ -15,8 +15,6 @@ typedef struct DataTable		DataTable_t, GlobalTable_t;
 typedef struct FuncTable		FuncTable_t, ProcTable_t;
 typedef struct NativeInfo		NativeInfo_t, NativeData_t;
 typedef union CValue			Param_t, Arg_t, Val_t;
-typedef enum AddrMode			AddrMode_t;
-typedef enum RegID RegID_t;
 
 typedef	void (*fnNative_t)(struct TaghaScript *, union CValue [], union CValue *, const uint32_t, struct TaghaVM *);
 ```
