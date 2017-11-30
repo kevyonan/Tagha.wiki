@@ -164,7 +164,7 @@ static void native_malloc
 	if( p )
 		puts("native_malloc:: pointer is VALID.\n");
 	else puts("native_malloc:: returned \'p\' is NULL\n");
-	(*retval)->Ptr = p;
+	retval->Ptr = p;
 }
 ```
 All we have to do is set the `Ptr` member of `retval` and voila! If `malloc` returns a NULL pointer, the result will be NULL as well. Now we have our allocated pointer in our system. What if we wanted to use it?
