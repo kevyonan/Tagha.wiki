@@ -18,7 +18,7 @@ Reason 2: I've always wanted to create a useful, open-source piece of software f
 
 Reason 3: To learn from making a scripting engine from scratch. If polished good enough, Tagha can hopefully be used in education to teach about virtual machines, scripting engines, and/or embedding for educational use!
 
-The goal for TaghaVM is to...
+The goal for Tagha is to...
 + 1. be a new and modernly optimized piece of software.
 + 2. have the clear execution speed advantage bytecode interpreters have over more traditional interpreters.
 + 3. be open-source and open for anyone who wants to improve or use Tagha.
