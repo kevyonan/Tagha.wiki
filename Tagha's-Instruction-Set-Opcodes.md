@@ -10,7 +10,6 @@ Tagha has a small number of addressing modes. Addressing modes are very useful f
 * Immediate - uses the data as an immediate, constant value.
 * Register - uses the data as a register ID and that the data to use is in the register.
 * RegIndirect - uses the data as a register ID and obtains a 4-byte int as an offset, the register id is added with the offset and dereferenced as a pointer to retrieve the data.
-* Direct - uses the data as a memory address and dereferences it.
 * Byte - dereferencing a memory address as a `char*`
 * TwoBytes - dereferencing a memory address as a `short*`
 * FourBytes - dereferencing a memory address as a `int*`
