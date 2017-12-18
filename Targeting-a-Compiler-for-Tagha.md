@@ -12,12 +12,12 @@ To be a worthy abstracted C runtime, runtime speed is a must but Tagha should at
 * A compiler targeting Tagha must be able to support all or most of the C11 standard concerning runtime. (Tagha cannot do multithreading as C11 demands given its implementation and purpose).
 * `double` and `long double` should always be 8 bytes.
 * Tagha's push and pop operations manipulates the stack by 8 bytes regardless of data type.
-* Local function data should be aligned by a 16 byte boundary. a struct being 20 bytes requires 4-byte padding.
-* Tagha can address the `char`, `short`, `int32`, and `int64` data types.
+* Local function data should be aligned by a 16 byte boundary. so a struct being 20 bytes requires 12 bytes of padding to reach 32 bytes.
+* Tagha can address the bytes:`char`, words:`short`, dwords:`int32`, and qwords:`int64` data types.
 * `long` and `long long` should always be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
 * Function calling convention is entirely through the stack, last argument pushed first and first argument pushed last. No arguments can be in the registers, only on the stack.
-* Function return values always return in the `ras` general purpose register (`ras` is the accumulator).
+* Function return values always return in the `ras` general purpose register (`ras` is the accumulator). This includes return values for natives.
 * In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented opcodes.
 Example would be such as:
 ```c
@@ -43,4 +43,5 @@ int main()
     func2();    // func2 is declared and implemented, compiles into function call appropriate bytecode
 }
 ```
-* Calling convention for exported C natives DEMANDS that all function arguments are pushed to the stack. Native Calls always consume/pop the stack values for use. Like regular functions, return values from Natives are stored in the `ras` register.
+* Calling convention for exported C natives DEMANDS that all function arguments are pushed to the stack. Native Calls always consume|pop the stack values for use. Like regular functions, return values from Natives are stored in the `ras` register.
+* `argc` and `argv` are implemented in scripts but `env` variable is not implemented (see no reason to implement as of now).
