@@ -89,7 +89,7 @@ int main(int argc, char **argv)
 	vm.RegisterNatives(myapp_natives);
 
 	// start script execution!
-	vm.RunScript(nullptr);
+	vm.RunScript();
 
 	// script finished running, clean up everything!
 	vm.Delete();
