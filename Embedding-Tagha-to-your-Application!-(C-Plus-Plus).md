@@ -47,7 +47,7 @@ void native_funcname(Tagha_ *pSys, CValue params[], CValue *pRetval, const uint3
 ```
 A little hard to work with at first but here's some explanation: `pSys` is the pointer to the VM environment that's calling the native function, `params` is an n-sized array that contains each argument, the first argument starts at 0, `pRetval` is a pointer for returning data back to the script, and `argc` is the amount of arguments given to the native function when it's called.
 
-if you're wondering how would use `pRetval` to return data, returning data only requires you pick the data type you want to return, here's an example:
+If you're wondering how you would use `pRetval` to return data, returning data only requires you pick the data type you want to return, here's an example:
 ```cpp
 /* float give_hundred(void); */
 static void native_give_hundred(Tagha_ *pSys, CValue params[], CValue *pRetval, const uint32_t argc)
@@ -56,7 +56,7 @@ static void native_give_hundred(Tagha_ *pSys, CValue params[], CValue *pRetval, 
 	pRetval->Float = 100.f;
 }
 ```
-As you can see, the script-side prototype of the function takes no arguments but returns a float, dereferencing `pRetval` and setting the `Float` member to our data returns a floating point value of "100.f" to the top of script's stack. One thing needs to be said: if your native takes no parameters and you try to use the `params` argument, **this is undefined behavior**, so don't do that unless you know absolutely what you're doing...
+As you can see, the script-side prototype of the function takes no arguments but returns a float, dereferencing `pRetval` and setting the `Float` member to our data returns a floating point value of "100.f" to the script's accumulator register (`ras`). One thing needs to be said: if your native takes no parameters and you try to use the `params` argument, **this is undefined behavior**, so don't do that unless you know absolutely what you're doing...
 
 ## How to Register Natives
 Of course, how could any script use your natives if Tagha's runtime system doesn't know they exist? Another staple of scripting languages is the process of registering your hook functions. Here's how to register natives for Tagha using both the minimal embedding example AND the native example!
