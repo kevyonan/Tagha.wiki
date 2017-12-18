@@ -280,7 +280,7 @@ int main(int argc, char **argv)
 	Tagha_BindGlobalPtr(&vm, "g_player", &g_player);
 
 	// Execute our script!
-	Tagha_RunScript(&vm, NULL);
+	Tagha_RunScript(&vm);
 
 	// script finished running, clean up everything!
 	Tagha_Free(&vm);
