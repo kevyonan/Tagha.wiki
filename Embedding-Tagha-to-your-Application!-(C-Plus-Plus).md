@@ -206,7 +206,7 @@ After passing data and running the code, our result is in the accumulator regist
 Calling a script function is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data in the correct order**.
 
 ### Retrieving a Script-side Global Variable
-For retrieving a global script variable, we obviously require one more API function, the difference is that you don't need the entire VM instance but still need a script instance of course:
+For retrieving a global script variable, we require one more API method:
 ```c++
 /* void printglobal(void); */
 static void native_printglobal(Tagha_ *pSys, CValue params[], CValue *pRetval, const uint32_t argc)
@@ -217,16 +217,15 @@ static void native_printglobal(Tagha_ *pSys, CValue params[], CValue *pRetval, c
 	printf("native_printglobal :: i == %i\n", *p);
 }
 ```
-In this example, we get the data of a global variable that is assumed to named `i`. `i` is supposed to be compiled in the global data table as a 4 byte integer. The method `GetGlobalByName` always returns a `void*` so you should cast and null-check the returned pointer in the event the script doesn't actually have the global name. Just like any global, you can directly modify `i` from its pointer to any value you wish.
+In this example, we get the data of a global variable that is assumed to named `i`. `i` is supposed to be compiled in the global data table as a 4 byte integer. The method `GetGlobalByName` always returns a `void*` to the script's area of memory that the global's data resides in, so you should cast and null-check the returned pointer in the event the script doesn't actually have the global name. Just like any global, you can directly modify `i` from its pointer to any value you wish.
 
 ### Exporting Host Global Variables to Scripts
-Sometimes, there are cases when you need the scripts to have direct access to any global variables.
-Tagha can achieve this but there's a few caveats: You can only export host globals as pointers and the host must bind those pointers by name. Consider the following example. Suppose you have a `struct Player` and a global var instance of the struct. You want to export the global instance!
+Sometimes, there are cases when you need the scripts to have direct access to any global variables you have defined in your host application. Tagha can achieve this but there's a few caveats: You can only export host globals as pointers and the host must bind to those pointers by name. Consider the following example. Suppose you have a `struct Player` and a global var instance of the struct. You want to export the global instance!
 
 Script code
 ```c
-struct Player;
-struct Player *g_player;
+struct Player; // incomplete struct
+struct Player *g_player; // pointers to incomplete structs are allowed.
 
 int main()
 {
@@ -268,7 +267,7 @@ int main(int argc, char **argv)
 	vm.Delete();
 }
 ```
-As you can see in the example, we can export our global variables by pointer and cover it by name. One issue is that the script MUST have `g_player` AS A POINTER itself so that it can be usable, thus the global in the script MUST BE THE SAME NAME AS BINDED TO; if you were to change the script-side global's name to "g_players", you have to adjust for it from the binding function. It's wise to keep all the names consistent.
+As you see in the example, we can export our global variables by pointer and cover it by name. One issue is that the script MUST have `g_player` AS A POINTER itself so that it can be usable, thus the global in the script MUST BE THE SAME NAME AS BINDED TO; if you were to change the script-side global's name to "g_players", you have to adjust for it from the binding function. It's wise to keep all the names consistent.
 
 Another caveat is that the global pointer CANNOT be used directly UNLESS the data is completely defined script side but this is also the same caveat as with returning pointers that are allocated through C's and C++'s runtime.
 
@@ -276,7 +275,7 @@ Another caveat is that the global pointer CANNOT be used directly UNLESS the dat
 Tagha cannot bear the standard of being a C runtime without one important feature: Command-line arguments.
 Tagha internally manages a vector of command line argument strings which is automatically set up when you initialize Tagha through its constructor.
 
-Scripts themselves can directly use `argc` and `argv` but MUST be set up for each script prior to execution. Doing this is easy through an API Tagha method called `SetCmdArgs`. Here is an example:
+Scripts themselves can directly use `argc` and `argv` but arguments MUST be set up for each script prior to execution. Doing this is easy through an API Tagha method called `SetCmdArgs`. Here is an example:
 
 ```cpp
 int main()
