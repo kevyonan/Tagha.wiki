@@ -22,6 +22,7 @@ The goal for TaghaVM is to...
 + 2. have the clear execution speed advantage bytecode interpreters have over more traditional interpreters.
 + 3. be open-source and open for anyone who wants to improve or use Tagha.
 + 4. be an example of how to do a minimal scripting system.
++ 5. be portable and embeddable for any program and platform.
 
 ### Features
 * register-based VM with 4 different addressing modes to tackle any kind of code.
