@@ -43,5 +43,3 @@ The goal for TaghaVM is to...
 [How to Embed Tagha](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!)
 
 [Tagha API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference)
-
-[Tagha Script Structure](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-Script-Structure)
