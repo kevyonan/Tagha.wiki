@@ -159,7 +159,7 @@ static void native_malloc(Tagha_ *pSys, CValue params[], CValue *pRetval, const 
 ```
 All we have to do is set the `Ptr` member of `pRetval` and voila! If `malloc` returns a NULL pointer, the result will be NULL as well. Now we have our allocated pointer in our system. What if we wanted to use it?
 
-Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C++'s runtime, not Tagha's (unless the pointer's usable data is also defined script-side like struct/unions). Java and Lua also have a similar flaw. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves. We can use the fact that we've pushed the pointer data to the stack.
+Unfortunately, script's cannot use it directly in a clean way because the pointer was allocated from C++'s runtime, not Tagha's (unless the pointer's usable data is also defined script-side like struct/unions). Java and Lua also have a similar flaw. The best (and safest) way to use a memory allocated data is through natives that manipulate the allocated pointers themselves.
 
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c++
