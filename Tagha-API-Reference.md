@@ -3,7 +3,7 @@
 * [Structs](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#structs)
 * [Unions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#unions)
 * [Enums](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#enums)
-* [Functions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#functions)
+* [Functions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#api-functionsmethods)
 
 # Typedefs
 ```c
