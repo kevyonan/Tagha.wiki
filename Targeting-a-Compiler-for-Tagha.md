@@ -3,9 +3,9 @@ Tagha itself, though I wish to have an official compiler for it, is not meant to
 
 Tagha itself is an oddity among virtual machines; Tagha's addressing modes are taken as a secondary byte and read depending upon the opcode and the actions it needs to take.
 
-The reasoning behind this is to avoid the instruction decoding overhead. Real CPUs can obviously read individual bits at almost no cost but a virtual machine will take up computation time to do the same thing. Removing decoding and retrieving a second byte to do addressing modes increases speed.
+The reasoning behind this is to avoid the instruction decoding overhead. Real CPUs can obviously read individual bits at almost no cost but a virtual machine will take up computation time to do the same thing. Replacing decoding with retrieving a second byte to do addressing modes increases speed though it's debatable without profiling data as evidence.
 
-To be a worthy abstracted C runtime, runtime speed is a must but Tagha should at least be finalized before code-wise optimization.
+To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a hard requirement.
 
 # Tagha C specification
 
@@ -14,7 +14,7 @@ To be a worthy abstracted C runtime, runtime speed is a must but Tagha should at
 * Tagha's push and pop operations manipulates the stack by 8 bytes regardless of data type.
 * Local function data should be aligned by a 16 byte boundary. so a struct being 20 bytes requires 12 bytes of padding to reach 32 bytes.
 * Tagha can address the bytes:`char`, words:`short`, dwords:`int32`, and qwords:`int64` data types.
-* `long` and `long long` should always be 8 bytes in size.
+* `long`, `size_t, and `long long` should always be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
 * Function calling convention is entirely through the stack, last argument pushed first and first argument pushed last. No arguments can be in the registers, only on the stack.
 * Function return values always return in the `ras` general purpose register (`ras` is the accumulator). This includes return values for natives.
@@ -43,5 +43,5 @@ int main()
     func2();    // func2 is declared and implemented, compiles into function call appropriate bytecode
 }
 ```
-* Calling convention for exported C natives DEMANDS that all function arguments are pushed to the stack. Native Calls always consume|pop the stack values for use. Like regular functions, return values from Natives are stored in the `ras` register.
-* `argc` and `argv` are implemented in scripts but `env` variable is not implemented (see no reason to implement as of now).
+* Calling convention for exported C natives DEMANDS that all function arguments are pushed to the stack. Native Calls **always** consume|pop the stack values for use. Like regular functions, return values from Natives are stored in the `ras` register.
+* `argc` and `argv` are implemented in scripts but `env` variable is not implemented (see no reason to implement as of currently).
