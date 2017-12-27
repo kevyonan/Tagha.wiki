@@ -1,8 +1,8 @@
-Welcome to the Tagha Virtual Machine wiki! _Wiki is a **work in progress**_
+Welcome to the Tagha Virtual Machine wiki! the _Wiki is a **work in progress**_
 
 ## Purpose:
-The purpose for Tagha's creation is to use C as an embeddable scripting language or, for better words, Tagha is a planned C interpeter with embedding and scripting capabilities.
-Though C may sound too low level to be used for scripting, Tagha is a viable alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs.
+The purpose for Tagha's creation is to use C as an embeddable scripting language or, for better and accurate words, Tagha is a C scripting environment with embedding and scripting capabilities.
+Though C might sound too low level to be used for scripting, Tagha is a viable alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs. Not to mention that most programmers have knowledge of C-like languages, so there would be no need to learn a new language or syntax.
 
 ## Why?:
 Three reasons why Tagha exists!
@@ -22,23 +22,23 @@ The goal for Tagha is to...
 + 1. be a new and modernly optimized piece of software.
 + 2. have the clear execution speed advantage bytecode interpreters have over more traditional interpreters.
 + 3. be open-source and open for anyone who wants to improve or use Tagha.
-+ 4. be an example of how to do a minimal scripting system.
++ 4. be an example of how to create and design a minimal scripting system.
 + 5. be portable and embeddable for any program and platform.
 
 ### Features
-* register-based VM with 4 different addressing modes to tackle any kind of code.
-* 11 **general purpose registers** with 3 more reserved use registers.
+* register-based virtual machine with 3 different addressing modes to tackle any kind of code.
+* 11 **general purpose registers** alongside 3 reserved-use registers.
 * floats and doubles are supported!
 * uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
 * Tagha is "64-bit" as the registers and memory addresses are 64-bit.
 * Embeddable into host applications.
 * scripts can call host functions.
 * host can give arguments and call script functions and retrieve return values.
-* host can bind its own global variables to script global variables through name!
+* host can bind its own global variables to script-side global variables by name.
 * integer and float arithmetic, (un)conditional jumps, comparison operations, ~~SIMD operations~~, and stack and memory manipulations.
 * function call and return opcodes automatically execute function prologues and epilogues.
 * It's Turing Complete! (lol)
-* VM is little-endian.
+* little-endian format architecture.
 
 [Tagha Opcodes Article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)
 
