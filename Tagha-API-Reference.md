@@ -10,8 +10,6 @@
 typedef struct Tagha			Tagha;
 typedef struct NativeInfo		NativeInfo;
 typedef union CValue			CValue;
-typedef struct FuncTable		FuncTable;
-typedef struct DataTable		DataTable;
 typedef struct TaghaHeader		TaghaHeader;
 
 //	API for scripts to call C/C++ host functions.
@@ -20,15 +18,6 @@ typedef		void (*fnNative_t)(struct Tagha *, union CValue [], union CValue *, con
 
 # Structs
 ```c
-struct FuncTable {
-	uint32_t	uiEntry;
-};
-
-struct DataTable {
-	uint32_t	uiBytes;
-	uint32_t	uiOffset;
-};
-
 struct NativeInfo {
 	const char	*strName;	// use as string literals
 	fnNative_t	pFunc;
@@ -161,6 +150,10 @@ void Tagha_LoadScriptByName(struct Tagha *pSys, char *filename);
 ```
 - opens up script file and allocates the script to Tagha's system. Once verified and header is valid, the script's data is setup to the system. if any of the loading process fails except for natives table, the system is promptly freed and an error is printed to console.
 ```c
+void Tagha_LoadScriptFromMemory(struct Tagha *pSys, void *pMemory, const uint64_t memsize);
+```
+- Same as `Tagha_LoadScriptByName` but uses a memory buffer as the script data rather than reading from a file buffer.
+```c
 void Tagha_Free(struct Tagha *pSys);
 ```
 - frees the entire Tagha system and sets pointers to NULL.
@@ -174,14 +167,6 @@ bool Tagha_RegisterNatives(struct Tagha *pSys, struct NativeInfo arrNatives[]);
 ```
 - registers an array of natives to Tagha's native map. returns 1 on success, 0 on failure. 0 can occur if `pSys`, `arrNatives`, or `m_pmapNatives` are NULL.
 ```c
-void Tagha_LoadLibCNatives(struct Tagha *pSys);
-```
-- registers the Tagha implementation of libc for the scripts to use. Certain functions or whatever can be stripped in order to reduce Tagha's size for embedded systems if necessary.
-```c
-void Tagha_LoadSelfNatives(struct Tagha *pSys);
-```
-- registers Tagha's API as natives for scripts to self-modify themselves. Use with caution...
-```c
 void Tagha_CallFunc(struct Tagha *pSys, const char *strFunc);
 ```
 - matches `strFunc` in a script's `m_pmapFuncs` hashmap to retrieve a function address and invokes the function at said address. This function assumes you've already pushed the necessary data prior to invocation.
@@ -190,6 +175,10 @@ void Tagha_CallFunc(struct Tagha *pSys, const char *strFunc);
 void Tagha_BuildFromFile(struct Tagha *pSys, const char *strFilename);
 ```
 - sets up the tagha system from a script by filename.
+```c
+void Tagha_BuildFromPtr(struct Tagha *pSys, void *pProgram, const uint64_t Programsize);
+```
+- sets up the tagha system from a script by memory buffer.
 ```c
 void Tagha_PrintPtrs(const struct Tagha *pSys);
 ```
