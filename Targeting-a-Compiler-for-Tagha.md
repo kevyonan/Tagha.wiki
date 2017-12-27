@@ -14,7 +14,7 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 * Tagha's push and pop operations manipulates the stack by 8 bytes regardless of data type.
 * Local function data should be aligned by a 16 byte boundary. so a struct being 20 bytes requires 12 bytes of padding to reach 32 bytes.
 * Tagha can address the bytes:`char`, words:`short`, dwords:`int32`, and qwords:`int64` data types.
-* `long`, `size_t, and `long long` should always be 8 bytes in size.
+* `long`, `size_t`, and `long long` should always be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
 * Function calling convention is entirely through the stack, last argument pushed first and first argument pushed last. No arguments can be in the registers, only on the stack.
 * Function return values always return in the `ras` general purpose register (`ras` is the accumulator). This includes return values for natives.
