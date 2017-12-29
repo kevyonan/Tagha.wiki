@@ -230,59 +230,6 @@ void ResetScriptGlobals(struct Tagha *pSys)
 ```
 In this example, we get the data of a global variable that is assumed to named `g_iWindowsOpen`. `g_iWindowsOpen` is supposed to be compiled in the global data table as a 4 byte integer. `Tagha_GetGlobalByName` always returns a `void*` to the script's area of memory that the global's data resides in, so it's necessary to cast and null-check the returned pointer in the event the script doesn't actually have the global var. Just like any global, you can directly modify `g_iWindowsOpen` from its pointer to whatever value you wish.
 
-### Exporting Host Global Variables to Scripts
-Sometimes, there are cases when you need the scripts to have direct access to any global variables you have defined in your host application. Tagha can achieve this but there's a few caveats: You can only export host globals as pointers and the host must bind to those pointers by name. Consider the following example. Suppose you have a `struct Player` and a global var instance of the struct. You want to export the global instance!
-
-Script code
-```c
-struct Player; // incomplete struct
-struct Player *g_player; // pointers to incomplete structs are allowed.
-
-int main()
-{
-    // code.
-}
-```
-
-Host code:
-```c
-#include <stdio.h>
-#include <stdlib.h>
-#include "tagha.h"
-
-struct Player {
-	float		speed;
-	uint32_t	health;
-	uint32_t	ammo;
-};
-
-int main(int argc, char **argv)
-{
-	// we first create our virtual machine instance
-	struct Tagha vm;
-
-	// initialize Tagha's script systems.
-	Tagha_Init(&vm);
-
-	// load a single script by the host app's arguments
-	Tagha_LoadScriptByName(&vm, argv[1]);
-	
-	struct Player player;
-	// bind 'player' to a global script variable also called 'g_player'.
-	Tagha_BindGlobalPtr(&vm, "g_player", &player);
-
-	// Execute our script!
-	Tagha_RunScript(&vm);
-
-	// script finished running, clean up everything!
-	Tagha_Free(&vm);
-}
-```
-In the example above, we can export our global variables by pointer and cover it by name. One issue is that the script MUST have `g_player` AS A POINTER itself so that it can be usable, thus the global in the script MUST BE THE SAME NAME AS BINDED TO; if you were to change the script-side global's name to "g_players", you have to adjust for it from the binding function. It's wise to keep all the names consistent.
-
-AS A POINTER itself so that it can be usable, thus the global in the script MUST BE THE SAME NAME AS BINDED TO; if you were to change the script-side global's name to "g_players", you have to adjust for it from the binding function. It's wise to keep all the names consistent.
-
-Another caveat is that the global pointer CANNOT be used directly UNLESS the data is completely defined script side but this is also the same caveat as with returning pointers that are allocated through C's and C++'s runtime. If you were to bind a script-side global pointer and then attempted to use `GetGlobalByName` and retrieve that global pointer, the returned pointer from `GetGlobalByName` will not be the direct pointer value you binded earlier. `GetGlobalByName` only returns a pointer to the script's memory location, not your system's.
 
 ### Sending command arguments to Scripts
 Tagha cannot bear the standard of being a C runtime without one important feature: Command-line arguments.
