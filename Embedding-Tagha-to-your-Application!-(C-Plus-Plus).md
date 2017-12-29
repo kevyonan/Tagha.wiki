@@ -92,7 +92,7 @@ In the example above, to register your host application's native functions, you 
 In the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return different values or return pointers, some will even take arguments whether copy by value or by reference.
 
 ### Passing Structs by Reference
-Let's create a native that returns nothing but takes a specific struct pointer. For this example, assume the function prototype `void f(struct player *);`
+Let's create a native that returns nothing but takes a specific struct pointer. For this example, assume the function prototype `void f(struct Player *);`
 ```c++
 struct Player {
 	float	speed;
