@@ -231,10 +231,6 @@ void *Tagha_GetGlobalByName(struct Tagha *pSys, const char *strGlobalName);
 ```
 - matches `strGlobalName` in `m_pmapGlobals` hashmap to retrieve the address of the global variable and returns it as a `void *` pointer. Returns NULL if the name entry doesn't exist.
 ```c
-bool Tagha_BindGlobalPtr(struct Tagha *pSys, const char *strGlobalName, void *pVar);
-```
-- binds an address value to a global variable in a given script. The global variable in the script that's being binded to (bindee) must be a pointer itself.
-```c
 void Tagha_PushValues(struct Tagha *pSys, const uint32_t uiArgs, union CValue values[]);
 ```
 - pushes an array of `union CValue` to the script's registers (and stack if more than 10 arguments).
