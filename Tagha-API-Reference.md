@@ -237,7 +237,7 @@ bool Tagha_BindGlobalPtr(struct Tagha *pSys, const char *strGlobalName, void *pV
 ```c
 void Tagha_PushValues(struct Tagha *pSys, const uint32_t uiArgs, union CValue values[]);
 ```
-- pushes an array of `union CValue` to the script's registers (and stack is more than 10 arguments).
+- pushes an array of `union CValue` to the script's registers (and stack if more than 10 arguments).
 ```c
 union CValue Tagha_PopValue(struct Tagha *pSys);
 ```
