@@ -27,7 +27,7 @@ The goal for Tagha is to...
 
 ### Features
 * register-based virtual machine with 3 different addressing modes to tackle any kind of code.
-* 11 **general purpose registers** alongside 3 reserved-use registers.
+* 13 **general purpose registers** + 3 reserved-use (stack pointers and instruction pointer) registers.
 * floats and doubles are supported!
 * uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
 * Tagha is "64-bit" as the registers and memory addresses are 64-bit.
