@@ -23,26 +23,6 @@ struct NativeInfo {
 	fnNative_t	pFunc;
 };
 
-struct TaghaHeader {
-	uint16_t m_usMagic;
-	uint32_t
-		m_uiStackSize,
-		m_uiDataSize
-	;
-	uint32_t m_uiNativeCount;
-	uint32_t m_uiNativeTableOffset;
-	
-	uint32_t m_uiFuncCount;
-	uint32_t m_uiFuncTableOffset;
-	
-	uint32_t m_uiGlobalCount;
-	uint32_t m_uiGlobalTableOffset;
-	
-	char m_cSafeDebugFlags;
-	uint32_t m_uiDataOffset;
-	uint32_t m_uiTextOffset;
-};
-
 struct Tagha {
 	union CValue m_Regs[regsize];
 	uint8_t
@@ -50,7 +30,6 @@ struct Tagha {
 		*m_pStackSegment,	// stack segment ptr where the stack's lowest address lies.
 		*m_pDataSegment,	// data segment is the address AFTER the stack segment ptr. Aligned by 8 bytes.
 		*m_pTextSegment		// text segment is the address after the last global variable AKA the last opcode.
-		// rip register will start at m_pMemory + 0.
 	;
 	// stores a C/C++ function ptr using the script-side name as the key.
 	char **m_pstrNativeCalls;		// natives string table.
@@ -122,17 +101,29 @@ enum AddrMode {
 };
 
 // Register ID list
+// 13 general purpose use registers + 3 reserved use.
 enum RegID {
-	ras=0,		// general purpose, accumulator - all return results go here.
-	rbs,rcs,	// general purpose
-	rds,res,	// general purpose
-	rfs,rgs,rhs,// general purpose, floating point regs
-	ris,rjs,rks,// general purpose
+	// 'ras' is gen. purpose + accumulator
+	// all native and tagha func return data that fits within 64-bits goes here.
+	// natives can only return a single 8-byte piece of data.
+	// if you need to return larger than 8 bytes...
+	// use ras, rbs, and rcs. otherwise, return as pointer in ras.
+	ras=0,rbs,rcs,
+	
+	// 12 more gen. purpose regs for whatever use.
+	// when passing arguments, use registers rds to rms
+	// since params are passed right to left.
+	// put the rightmost arg in rms.
+	// thus if you passed 10 args, the 1st arg would be in rds and 10th arg in rms.
+	rds,
+	res,rfs,rgs,
+	rhs,ris,rjs,
+	rks,rls,rms,
 	
 	// do not modify after this. Add more registers, if u need, above.
 	rsp,rbp,	// stack ptrs, do not touch
 	rip,		// instr ptr, do not touch as well.
-	regsize		// for lazily updating id list
+	regsize		// for lazily updating RegID list
 };
 ```
 
@@ -244,13 +235,13 @@ bool Tagha_BindGlobalPtr(struct Tagha *pSys, const char *strGlobalName, void *pV
 ```
 - binds an address value to a global variable in a given script. The global variable in the script that's being binded to (bindee) must be a pointer itself.
 ```c
-void Tagha_PushValue(struct Tagha *pSys, const union CValue value);
+void Tagha_PushValues(struct Tagha *pSys, const uint32_t uiArgs, union CValue values[]);
 ```
-- pushes a value of `union CValue` to the script's stack.
+- pushes an array of `union CValue` to the script's registers (and stack is more than 10 arguments).
 ```c
 union CValue Tagha_PopValue(struct Tagha *pSys);
 ```
-- pops a value of `union Param` from the script's `ras` general purpose/accumulator register.
+- pops a value of `union CValue` from the script's `ras` general purpose/accumulator register.
 ```c
 void Tagha_SetCmdArgs(struct Tagha *pSys, char *argv[]);
 ```
