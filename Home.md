@@ -1,8 +1,13 @@
-Welcome to the Tagha Virtual Machine wiki! the _Wiki is a **work in progress**_
+Welcome to the Tagha Virtual Machine wiki! the _Wiki is always **being updated to account for iterative changes.**_
 
 ## Purpose:
-The purpose for Tagha's creation is to use C as an embeddable scripting language or, for better and accurate words, Tagha is a C scripting environment with embedding and scripting capabilities.
-Though C might sound too low level to be used for scripting, Tagha is a viable alternative to running a C plugin architecture via dynamically loaded .so/.dll's, especially with the advantage of being able to run C code without having to recompile the .so/.dll for different OSs. Not to mention that most programmers have knowledge of C-like languages, so there would be no need to learn a new language or syntax.
+The purpose for Tagha's existence is to utilize C as an embeddable scripting language or, for better and accurate words, Tagha is a C runtime environment with embedding and scripting capabilities. You're probably thinking that C sounds too low level to be used for scripting, but there are some advantages in using C as a scripting language:
+
+Tagha can be used as a viable alternative to a C plugin architecture via dynamically loaded dll's, especially with the advantage of being able to run C code without having to recompile the dll's for different operating systems and ABIs.
+
+Having C as a scripting language can also be useful as most programmers have knowledge of C-like languages, so there would be no need to learn a new language or syntax style.
+
+As a language, C is very minimal and has enough programmatic control to indirectly extend any sort of program with as much control as given to the scripter as possible.
 
 ## Why?:
 Three reasons why Tagha exists!
@@ -33,11 +38,11 @@ The goal for Tagha is to...
 * Tagha is "64-bit" as the registers and memory addresses are 64-bit.
 * Embeddable into host applications.
 * scripts can call host functions.
-* host can give arguments and call script functions and retrieve return values.
+* host can give arguments and call script functions and retrieve return values, thus you can set up function event handling to scripts.
 * host can bind its own global variables to script-side global variables by name.
 * integer and float arithmetic, (un)conditional jumps, comparison operations, ~~SIMD operations~~, and stack and memory manipulations.
 * function call and return opcodes automatically execute function prologues and epilogues.
-* It's Turing Complete! (lol)
+* It's Turing Complete!
 * little-endian format architecture.
 
 [Tagha Opcodes Article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)
