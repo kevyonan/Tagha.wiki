@@ -11,10 +11,10 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 
 * A compiler targeting Tagha must be able to support all or most of the C11 standard concerning runtime. (Tagha cannot do multithreading as C11 demands given its implementation and purpose unless the multithreading is through natives).
 * `double` and `long double` should always be 8 bytes.
+* `float` is defined as 32-bit single precision as defined by the IEEE.
 * Tagha's push and pop operations manipulates the stack by 8 bytes.
 * Local function data should be aligned by a 16 byte boundary. so a struct being 20 bytes requires 12 bytes of padding to reach 32 bytes.
-* Tagha can address the bytes:`char`, words:`short`, dwords:`int32`, and qwords:`int64` data types.
-* `long`, `size_t`, and `long long` should always be 8 bytes in size.
+* `long`, `size_t`, and `long long` should be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
 * Function calling convention is through the registers first and then stack, calling convention uses registers `rds` to `rms` for the first 10 arguments, the remaining arguments can then be pushed to the stack. `rds` will contain the 1st argument up to `rms` which will contain the 10th argument.
 * Function return values always return in the `ras` register (`ras` is the accumulator though general purpose). This includes return values for natives. If the return data is larger than 64-bits, then `ras`, `rbs`, and `rcs` can be used otherwise optimize to have `ras` return a pointer.
@@ -25,23 +25,24 @@ Example would be such as:
 native int puts(const char *);
 ```
 
-If the compiler is smart enough, you may not need this but my original idea was that the compiler would differentiate between natives and regular functions based on whether the function has an implementation and is used, if there's no function implementation then the compiler would assume the function is a native.
+If the compiler is smart enough, you may not need this but my original idea was that the compiler would differentiate between natives and regular functions based on whether the function has an implementation and is used, if there's no function implementation then the compiler could assume the function is a native.
 Here's a code example explaining this:
 ```c
 // example.h again
-void func1();    // forward declared
-void func2();    // forward declared
+void func1();    // func1 declared
+void func2();    // func2 declared
 
 // example.c
-void func2()    // func2 is implemented
+void func1()    // func1 implemented
 {
 }
 
 int main()
 {
-    func1();    // func1 is declared and used but not implemented, compiles into native appropriate bytecode
-    func2();    // func2 is declared and implemented, compiles into function call appropriate bytecode
+    func1();    // func1 is declared, implemented, and invoked, compiles into function call appropriate bytecode.
+    func2();    // func2 is declared and invoked but not implemented, compiles into native appropriate bytecode
 }
 ```
-* Calling convention for exported C natives is the same as normal bytecode functions, `rds` to `rms` will contain the first 10 arguments, remaining arguments dumped to the stack.
+* Calling convention for exported C natives is the same as normal bytecode functions, `rds` to `rms` will contain the first 10 arguments, remaining arguments are dumped to the stack.
 * `argc` and `argv` are implemented in scripts but `env` variable is not implemented (see no reason to implement as of currently).
+* 
