@@ -45,4 +45,61 @@ int main()
 ```
 * Calling convention for exported C natives is the same as normal bytecode functions, `rds` to `rms` will contain the first 10 arguments, remaining arguments are dumped to the stack.
 * `argc` and `argv` are implemented in scripts but `env` variable is not implemented (see no reason to implement as of currently).
-* 
+
+# TBCGen API for outputting Tagha bytecode
+```c
+struct TaghaTBC	*TBCGen_New(void);
+```
+- returns a pointer to an allocated TBC structure.
+```c
+void	TBCGen_Init(struct TaghaTBC *);
+```
+- Initializes a TBC pointer entirely to 0.
+```c
+void	TBCGen_Free(struct TaghaTBC *);
+```
+- frees the data of a TBC pointer.
+```c
+void	TBCGen_WriteHeader(struct TaghaTBC *, uint32_t stacksize, uint32_t datasize, uint8_t modeflags);
+```
+- sets the initial header data of the stack size, data size, and the script flags.
+```c
+void	TBCGen_WriteNativeTable(struct TaghaTBC *, uint32_t NativeCount, ...);
+```
+- writes out the native table to the TBC bytecode collection. `...` takes strings of native function names used by the script.
+```c
+void	TBCGen_WriteFuncTable(struct TaghaTBC *, uint32_t, ...);
+```
+- same as writing the native table, difference is that `...` takes a string name of the function with the instruction address offset to the bytecode function.
+```c
+void	TBCGen_WriteGlobalVarTable(struct TaghaTBC *, uint32_t, ...);
+```
+- - same as writing the native table, difference is that `...` takes a string name of the global var with the instruction address offset to the variable.
+```c
+void	TBCGen_WriteIntToDataSeg(struct TaghaTBC *, uint64_t intval, size_t size);
+```
+- appends an integer of 'n' size to the TBC's .data segment.
+```c
+void	TBCGen_WriteStrToDataSeg(struct TaghaTBC *, char *, size_t);
+```
+- appends a str of 'n' size to the TBC's .data segment.
+```c
+void	TBCGen_WriteOpcodeNoOpers(struct TaghaTBC *, enum InstrSet, enum AddrMode);
+```
+- appends an opcode and addressing mode to the TBC's instruction stream.
+```c
+void	TBCGen_WriteOpcodeOneOper(struct TaghaTBC *, enum InstrSet, enum AddrMode, uint64_t oper1, uint32_t *offset);
+```
+- appends an opcode, addressing mode, and eight-byte operand (offset is only required for the RegIndirect addressing mode, otherwise pass NULL) to the TBC's instruction stream.
+```c
+void	TBCGen_WriteOpcodeTwoOpers(struct TaghaTBC *, enum InstrSet, enum AddrMode, uint64_t, uint64_t, uint32_t *);
+```
+- appends an opcode, addressing mode, and eight-byte operand and eight-byte second operand (offset is only required for the RegIndirect addressing mode, otherwise pass NULL) to the TBC's instruction stream.
+```c
+void	TBCGen_WriteNativeCall(struct TaghaTBC *, enum AddrMode, uint64_t, uint32_t *, uint32_t);
+```
+- appends an addressing mode, an eight-byte operand as the native index, and arg count to the native call (offset is only required for the RegIndirect addressing mode, otherwise pass NULL) to the TBC's instruction stream.
+```c
+void	TBCGen_ToFile(struct TaghaTBC *, FILE *);
+```
+- After you've completed filling up the TBC struct data, dump all that data to a FILE pointer.
