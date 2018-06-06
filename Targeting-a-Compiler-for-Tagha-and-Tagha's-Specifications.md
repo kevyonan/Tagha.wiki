@@ -13,7 +13,7 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 * `double` and `long double` should always be 8 bytes.
 * `float` is defined as 32-bit single precision as defined by the IEEE.
 * Tagha's push and pop operations manipulates the stack by 8 bytes.
-* Local function data should be aligned by a 16 byte boundary. so a struct being 20 bytes requires 12 bytes of padding to reach 32 bytes.
+* Local function data should be aligned by a 16 byte boundary. so a struct being 20 bytes can fit up to 12 bytes of padding to reach 32 bytes of stack space.
 * `long`, `size_t`, and `long long` should be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
 * Function calling convention is through the registers first and then stack, calling convention uses registers `rds` to `rms` for the first 10 arguments, the remaining arguments can then be pushed to the stack. `rds` will contain the 1st argument up to `rms` which will contain the 10th argument.
