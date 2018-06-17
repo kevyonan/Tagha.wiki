@@ -225,10 +225,10 @@ In this example, we get the data of a global variable that is assumed to named `
 
 
 ### Sending command arguments to Scripts
-Tagha cannot bear the standard of being a C runtime without one important feature: Command-line arguments.
-Tagha internally manages a vector of command line argument strings which is automatically set up when you initialize Tagha through `Tagha_Init`.
+Tagha cannot bear the standard of being a runtime environment without one important feature: Command-line arguments.
+Tagha internally manages a vector of command line argument strings.
 
-Scripts themselves can directly use `argc` and `argv` but arguments MUST be set up for each script prior to execution. Doing this is easy through an API Tagha function called `Tagha_SetCmdArgs`. Here is an example:
+Scripts themselves can directly use `argc` and `argv` but arguments MUST be set up for each script when calling `main`. Here is an example:
 
 ```c
 int main()
