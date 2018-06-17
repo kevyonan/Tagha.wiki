@@ -12,7 +12,6 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 * Local function data should be aligned by a 16 byte boundary.
 * `long`, `size_t`, and `long long` should be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
-* all binary floating point math operations utilize addressing mode sizes to determine whether operation uses `float` or `double`.
 * Function calling convention is through the registers first and then stack, calling convention uses registers `Peh` to `Thaw` for the first 8 arguments, the remaining arguments can then be pushed to the stack. `Peh` will contain the 1st argument up to `Thaw` which will contain the 8th argument.
 * Function return values always return in the `Alaf` register (`Alaf` is the accumulator though general purpose). This includes return values for natives. If the return data is larger than 64-bits, then optimize to have `Alaf` return a pointer.
 * In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented syscall opcodes.
