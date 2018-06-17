@@ -1,13 +1,11 @@
 Welcome to the Tagha Virtual Machine wiki! the _Wiki is always **being updated to account for iterative changes.**_
 
 ## Purpose:
-The purpose for Tagha's existence is to utilize C as an embeddable scripting language or, for better and accurate words, Tagha is a C runtime environment with embedding and scripting capabilities. You're probably thinking that C sounds too low level to be used for scripting, but there are some advantages in using C as a scripting language:
+The purpose for Tagha's existence is to utilize C as an embeddable scripting language or, for better and accurate words, Tagha is a minimal runtime environment with embedding and scripting capabilities. You're probably thinking that C sounds too low level to be used for scripting, but to me there are some advantages in using C as a scripting language:
 
 Tagha can be used as a viable alternative to a C plugin architecture via dynamically loaded dll's, especially with the advantage of being able to run C code without having to recompile the dll's for different operating systems and ABIs.
 
-Having C as a scripting language can also be useful as most programmers have knowledge of C-like languages, so there would be no need to learn a new language or syntax style.
-
-As a language, C is very minimal and has enough programmatic control to indirectly extend any sort of program with as much control as given to the scripter as possible.
+Having C as a scripting language can also be useful as most programmers have knowledge of C-like languages, so there would be no need to learn a new language or syntax style. As a language, C is very minimal and has enough programmatic control to indirectly extend any sort of program with as much control as given to the scripter as possible.
 
 ## Why?:
 Three reasons why Tagha exists!
