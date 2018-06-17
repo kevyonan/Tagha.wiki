@@ -30,9 +30,9 @@ Unions in `dsc.h`
 # Enums
 ```c
 enum ScriptFlags {
-	FlagSafeMode	=0x01,
-	FlagDebug		=0x02,
-	FlagAllocMem	=0x04, // allows malloc calls (for systems with healthy amounts of memory.)
+	FlagSafeMode =0x01,
+	FlagDebug =0x02,
+	FlagAllocMem =0x04, // allows malloc calls (for systems with healthy amounts of memory.)
 };
 
 enum RegID {
@@ -46,6 +46,17 @@ enum RegID {
 	// Syriac alphabet makes great register names!
 	regStk, regBase, regInstr,
 	regsize
+};
+
+enum AddrMode {
+	Immediate	= 1, /* interpret as immediate/constant value */
+	Register	= 2, /* interpret as register id */
+	RegIndirect	= 4, /* interpret register id's contents as a memory address. */
+	Unsign = 8, /* interpret as unsigned data. */
+	Byte		= 16, /* use data as (u)int8_t * */
+	TwoBytes	= 32, /* use data as (u)int16_t * */
+	FourBytes	= 64, /* use data as (u)int32_t * */
+	EightBytes	= 128, /* use data as (u)int64_t * */
 };
 ```
 
