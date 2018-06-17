@@ -26,25 +26,25 @@ Reason 3: To learn from making a scripting engine from scratch. If polished good
 
 The goal for Tagha is to...
 + 1. be a new and modernly optimized piece of software.
-+ 2. have the clear execution speed advantage bytecode interpreters have over more traditional interpreters.
++ 2. have the clear execution speed advantage bytecode machines have over more traditional interpreters.
 + 3. be open-source and open for anyone who wants to improve or use Tagha.
 + 4. be an example of how to create and design a minimal scripting system.
 + 5. be portable and embeddable for any program and platform.
 
 ### Features
-* register-based virtual machine with 3 different addressing modes to tackle any kind of code.
-* 13 **general purpose registers** + 3 reserved-use (stack pointers and instruction pointer) registers.
-* floats and doubles are supported!
+* register-based virtual machine with 3 different addressing modes to tackle any kind of operation.
+* 28 **general purpose registers** + 3 reserved-use (stack pointers and instruction pointer) registers.
+* floats and doubles are supported on the same floating point opcodes through addressing modes.
 * uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
 * Tagha is "64-bit" as the registers and memory addresses are 64-bit.
 * Embeddable into host applications.
-* scripts can call host functions.
+* scripts can call host functions (Native Interface).
 * host can give arguments and call script functions and retrieve return values, thus you can set up function event handling to scripts.
 * host can bind its own global variables to script-side global variables by name.
-* integer and float arithmetic, (un)conditional jumps, comparison operations, ~~SIMD operations~~, and stack and memory manipulations.
+* integer and float arithmetic, (un)conditional jumps, comparison operations, and stack and memory manipulations.
 * function call and return opcodes automatically execute function prologues and epilogues.
-* It's Turing Complete!
 * little-endian format architecture.
+* very small. The runtime environment static library is only ~30kb.
 
 [Tagha Opcodes Article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)
 
