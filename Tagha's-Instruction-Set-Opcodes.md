@@ -24,17 +24,17 @@ Article 'Jump' Table ;)
 * [add](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#add)
 * [sub](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#sub)
 * [mul](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#mul)
-* [div](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#div)
+* [divi](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#divi)
 * [mod](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#mod)
 * [inc](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#inc)
 * [dec](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#dec)
 * [neg](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#neg)
-* [and](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#and)
-* [or](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#or)
-* [xor](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#xor)
+* [andb](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#andb)
+* [orb](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#orb)
+* [xorb](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#xorb)
 * [shl](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#shl)
 * [shr](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#shr)
-* [not](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#not)
+* [notb](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#notb)
 * [gt](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#gt)
 * [lt](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#lt)
 * [neq](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes#neq)
@@ -55,9 +55,9 @@ Realistically, every script should have `halt`.
 Info: Pushes a specific value to the TOS which increments the stack by 8 bytes.
 ### Possible Usages:
 ```asm
-push imm
-push reg
-push [reg + offset]
+push imm    ; example: 'push 5' would push an immediate value of 5 as uint64_t
+push reg    ; example: 'push alaf' would push whatever value was in register Alaf
+push [reg + offset]    ; example: 'push alaf' would push whatever value was in register Alaf
 ```
 
 ## Pop
@@ -66,141 +66,85 @@ Info: Retrieves an 8 byte value to a specific VM location and reduces the stack 
 
 ## Mov
 Info: copies data from src operand to dest operand
-Variants:
-* movr - first operand is a register
-* movm - first operand is a memory address
 
 ## Lea
-Info: similar to `movr`/`movm` but does not dereference addresses, thus allowing register dest operands to copy memory addresses.
+Info: similar to `mov` but does not dereference addresses, thus allowing register dest operands to copy memory addresses.
 
 ## Add
 Info: arithmetic op that adds the src operand with the dest operand (dest += src)
 Variants:
-* addr - first operand is a register (signed addition)
-* addm - first operand is a memory address (signed addition)
-* uaddr - first operand is a register (unsigned addition)
-* uaddm - first operand is a memory address (unsigned addition)
-* faddr - first operand is a register (float64 addition)
-* faddm - first operand is a memory address (float64 addition)
+* addf
 
 ## Sub
 Info: arithmetic op that subtracts the src operand with the dest operand (dest -= src)
 Variants:
-* subr - first operand is a register (signed subtraction)
-* subm - first operand is a memory address (signed subtraction)
-* usubr - first operand is a register (unsigned subtraction)
-* usubm - first operand is a memory address (unsigned subtraction)
-* fsubr - first operand is a register (float64 subtraction)
-* fsubm - first operand is a memory address (float64 subtraction)
+* subf
 
 ## Mul
 Info: arithmetic op that multiplies the src operand with the dest operand (dest *= src)
 Variants:
-* mulr - first operand is a register (signed multiplication)
-* mulm - first operand is a memory address (signed multiplication)
-* umulr - first operand is a register (unsigned multiplication)
-* umulm - first operand is a memory address (unsigned multiplication)
-* fmulr - first operand is a register (float64 multiplication)
-* fmulm - first operand is a memory address (float64 multiplication)
+* mulf
 
-## Div
+## Divi
 Info: arithmetic op that divides the src operand with the dest operand (dest /= src)
 Variants:
-* divr - first operand is a register (signed division)
-* divm - first operand is a memory address (signed division)
-* udivr - first operand is a register (unsigned division)
-* udivm - first operand is a memory address (unsigned division)
-* fdivr - first operand is a register (float64 division)
-* fdivm - first operand is a memory address (float64 division)
-### Notes:
-divide by 0 errors are handled by changing the denominator value to 1 (1.0 for floating point).
+* divf
 
 ## Mod
 Info: arithmetic op that modulo's the src operand with the dest operand (dest %= src)
-Variants:
-* modr - first operand is a register (signed modulo)
-* modm - first operand is a memory address (signed modulo)
-* umodr - first operand is a register (unsigned modulo)
-* umodm - first operand is a memory address (unsigned modulo)
-### Notes:
-modulo by 0 errors are handled by changing the denominator value to 1 (1.0 for floating point).
 
 ## Inc
 Info: arithmetic op that increases the dest operand value by 1 (dest += 1)
+Variants:
+* incf
 
 ## Dec
 Info: arithmetic op that decreases the dest operand value by 1 (dest -= 1)
+Variants:
+* decf
 
 ## Neg
 Info: arithmetic op that negates the dest operand (dest = -dest)
 Variants:
-* neg
-* fneg
+* negf
 
-## And
+## Andb
 Info: arithmetic op that performs bitwise AND to the src operand with the dest operand (dest &= src)
-Variants:
-* andr - first operand is a register
-* andm - first operand is a memory address
 
-## Or
+## Orb
 Info: arithmetic op that performs bitwise OR to the src operand with the dest operand (dest |= src)
-Variants:
-* orr - first operand is a register
-* orm - first operand is a memory address
 
-## Xor
+## Xorb
 Info: arithmetic op that performs bitwise XOR to the src operand with the dest operand (dest ^= src)
-Variants:
-* xorr - first operand is a register
-* xorm - first operand is a memory address
 
 ## Shl
 Info: arithmetic op that performs a Leftward Bit Shift to the src operand with the dest operand (dest <<= src)
-Variants:
-* shlr - first operand is a register
-* shlm - first operand is a memory address
 
 ## Shr
 Info: arithmetic op that performs a Rightward Bit Shift to the src operand with the dest operand (dest >>= src)
-Variants:
-* shrr - first operand is a register
-* shrm - first operand is a memory address
 
-## Not
+## Notb
 Info: arithmetic op that sets the complement of the dest operand (dest = ~dest)
 
 ## Gt
-Info: comparison op that the dest operand is greater than the src operand (dest > src) and sets the zero flag to 1 if 0 and 0 if 1.
+Info: comparison op that the dest operand is greater than the src operand (dest > src).
 Variants:
-* gtr - first operand is a register
-* gtm - first operand is a memory address
-* fgtr - first operand is a register (floats)
-* fgtm - first operand is a memory address (floats)
+* gtf
 
 ## Lt
-Info: comparison op that the dest operand is less than the src operand (dest < src) and sets the zero flag to 1 if 0 and 0 if 1.
+Info: comparison op that the dest operand is less than the src operand (dest < src).
 Variants:
-* ltr - first operand is a register
-* ltm - first operand is a memory address
-* fltr - first operand is a register (floats)
-* fltm - first operand is a memory address (floats)
+* ltf
 
 ## Neq
-Info: comparison op that the dest operand is less than the src operand (dest != src) and sets the zero flag to 1 if 0 and 0 if 1.
+Info: comparison op that the dest operand is less than the src operand (dest != src).
 Variants:
-* neqr - first operand is a register
-* neqm - first operand is a memory address
-* fneqr - first operand is a register (floats)
-* fneqm - first operand is a memory address (floats)
+* neqf
 
 ## Cmp
-Info: comparison op that the dest operand is less than the src operand (dest == src) and sets the zero flag to 1 if 0 and 0 if 1.
+Info: comparison op that the dest operand is less than the src operand (dest == src).
 Variants:
-* cmpr - first operand is a register
-* cmpm - first operand is a memory address
-* fcmpr - first operand is a register (floats)
-* fcmpm - first operand is a memory address (floats)
+* cmpf
 
 ## Jumps
 Info: conditional and unconditional jump ops that help control program flow.
@@ -208,22 +152,19 @@ Info: conditional and unconditional jump ops that help control program flow.
 obviously, these jump opcodes are a requirement for control flow constructs like if-statements, switches, and loops.
 Variants:
 * jmp - unconditional jump, all operands are used as instruction offsets rather than direct addressing to an instruction.
-* jz - jumps to instruction offset if the zero flag is 1.
-* jnz - jumps to instruction offset if the zero flag is 0.
+* jz - jumps to instruction offset if the cond flag is 0.
+* jnz - jumps to instruction offset if the cond flag is 1.
 
 ## Call
-Info: to support subroutines, saves the instruction pointer (IP) and the value of the base pointer, then jumps to an instruction address. To stay in line with C standards, call opcodes assume all function arguments are on the stack (cdecl convention).
+Info: to support subroutines, saves the instruction pointer (IP) and the value of the base pointer, then jumps to an instruction address.
 Variants:
 * call - jumps to an instruction offset, pushes rbp, and sets rbp to rsp.
-* callnat - system call, calls a C/C++ native function that's available from the host application. operand is resolved as a number to the native string table. All natives return values end up in `ras` register.
+* syscall - system call, calls a C/C++ native function that's available from the host application. operand is resolved by addressing mode of datum. All native return values end up in `Alaf` register.
 ### Notes:
 These opcodes are needed to implement functions.
 
 ## Ret
 Info: the antithesis to a call opcode, ret returns back to the original instruction address and cleans up the stack frame, restoring the stack and base pointer.
-
-## Reset
-Info: zeroes out the stack memory, stack pointer, and base pointer. Useful in the event your script has a problem. Takes no arguments, just use as `reset` and you're set!
 
 ## Nop
 Info: self explanatory, does absolutely nothing and just increments the instruction pointer.
