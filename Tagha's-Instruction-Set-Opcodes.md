@@ -7,13 +7,13 @@ P.S.: *(**TOS**) is '_top of stack_'*
 
 ## Addressing Modes
 Tagha has a small number of addressing modes. Addressing modes are very useful for expanding the usage of a single opcode across multiple iterations of data. The available addressing modes are:
-* Immediate - uses the data as an immediate, constant value.
-* Register - uses the data as a register ID and that the data to use is in the register.
-* RegIndirect - uses the data as a register ID and obtains a 4-byte int as an offset, the register id is added with the offset and dereferenced as a pointer to retrieve the data.
-* Byte - dereferencing a memory address as a `char*`
-* TwoBytes - dereferencing a memory address as a `short*`
-* FourBytes - dereferencing a memory address as a `int*`
-* EightBytes - dereferencing a memory address as a `long long*`
+* Immediate - interprets the data as an immediate, constant value.
+* Register - interprets the data as a register ID and that the data to use is in the register.
+* RegIndirect - interprets the data as a register ID and obtains a 4-byte signed integer as an offset, the register id is added with the offset and dereferenced as a pointer to retrieve the data.
+* Byte - data is interpreted as a `char`
+* TwoBytes - data is interpreted as a `short`
+* FourBytes - data is interpreted as a `int`
+* EightBytes - data is interpreted as a `long long`
 
 
 Article 'Jump' Table ;)
@@ -52,8 +52,13 @@ Info: Takes no arguments; marks the end of the instruction stream, and stops all
 Realistically, every script should have `halt`.
 
 ## Push
-Info: Pushes a specific value to the TOS and increments the stack by 8 bytes.
-### Notes: This opcode requires the values be 8 bytes.
+Info: Pushes a specific value to the TOS which increments the stack by 8 bytes.
+### Possible Usages:
+```asm
+push imm
+push reg
+push [reg + offset]
+```
 
 ## Pop
 Info: Retrieves an 8 byte value to a specific VM location and reduces the stack pointer by 8 bytes.
