@@ -52,6 +52,7 @@ Realistically, every script should have `halt`.
 
 ## Push
 Pushes a specific value to the TOS which increments the stack by 8 bytes.
+Opcode: 0x01
 ### Possible Usages:
 ```asm
 push imm    ; example: 'push 5' would push an immediate value of 5 as uint64_t
