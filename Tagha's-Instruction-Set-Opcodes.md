@@ -56,7 +56,7 @@ Info: Pushes a specific value to the TOS which increments the stack by 8 bytes.
 ```asm
 push imm    ; example: 'push 5' would push an immediate value of 5 as uint64_t
 push reg    ; example: 'push alaf' would push whatever value was in register Alaf
-push [reg + offset]    ; example: 'push DWORD PTR [alaf + 8]' would push whatever value was in register Alaf, adds 8 to it, and dereferences it as a 4 byte integer.
+push [size reg + offset]    ; example: 'push [word ralaf + 8]' would push whatever value was in register Alaf, adds 8 to it, and dereferences it as an 8 byte integer.
 ```
 
 The rest of the article is still under construction!
