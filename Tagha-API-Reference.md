@@ -14,12 +14,7 @@ struct NativeInfo {
 
 struct Tagha {
 	union Value Regs[regsize];
-	struct Hashmap Natives;
-	union Value
-		ScriptHdr,
-		FuncTable,
-		GVarTable
-	;
+	union Value CurrScript;
 	bool CondFlag : 1; // conditional flag for conditional jumps!
 };
 ```
@@ -35,24 +30,11 @@ enum ScriptFlags {
 	FlagAllocMem =0x04, // allows malloc calls (for systems with healthy amounts of memory.)
 };
 
-enum RegID {
-	regAlaf, regBeth, regVeth, regGamal, regGhamal,
-	regDalath, regDhalath, regHeh, regWaw, regZain,
-	regHeth, regTeth, regYodh, regKaf, regKhaf, regLamad,
-	regMeem, regNoon, regSemkath, reg_Eh,
-	// Peh is start of first reg param, Thaw is last.
-	regPeh, regFeh, regSade, regQof, regReesh,
-	regSheen, regTaw, regThaw,
-	// Syriac alphabet makes great register names!
-	regStk, regBase, regInstr,
-	regsize
-};
-
 enum AddrMode {
 	Immediate	= 1, /* interpret as immediate/constant value */
 	Register	= 2, /* interpret as register id */
 	RegIndirect	= 4, /* interpret register id's contents as a memory address. */
-	Unsign = 8, /* interpret as unsigned data. */
+	Reserved = 8, /* reserved. */
 	Byte		= 16, /* use data as (u)int8_t * */
 	TwoBytes	= 32, /* use data as (u)int16_t * */
 	FourBytes	= 64, /* use data as (u)int32_t * */
@@ -67,18 +49,9 @@ void Tagha_Init(struct Tagha *vm, void *script);
 - intializes the Tagha VM with a script pointer.
 
 ```c
-void Tagha_Del(struct Tagha *vm);
-```
-- frees the native's hashmap of the tagha vm and zeroes out its data.
-
-```c
 struct Tagha *Tagha_New(void *script);
 ```
 - allocates, inits, and returns a pointer to a new Tagha system instance. Automatically calls `Tagha_Init` if the instance isn't NULL.
-```c
-void Tagha_Free(struct Tagha **vmref);
-```
-- takes a reference to a Tagha VM pointer and frees the entire Tagha vm and sets the vm reference to NULL.
 ```c
 void Tagha_RunScript(struct Tagha *vm, int32_t args, char *argvector[]);
 ```
