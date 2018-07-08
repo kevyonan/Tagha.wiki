@@ -49,3 +49,8 @@ The goal for Tagha is to...
 [How to Embed Tagha](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!)
 
 [Tagha API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference)
+
+Documentation ToDo List: (Don't forget pictures!)
+* Internals of the VM.
+* TBC Script Format.
+* General rundown how a script gets made and then executed.
