@@ -31,14 +31,14 @@ The goal for Tagha is to...
 
 ### Features
 * register-based virtual machine with 3 different addressing modes to tackle any kind of operation.
-* 28 **general purpose registers** + 3 reserved-use (stack pointers and instruction pointer) registers.
+* 22 **general purpose registers** + 3 reserved-use (stack pointers and instruction pointer) registers.
 * floats and doubles are supported on the same floating point opcodes through addressing modes.
 * uses computed gotos (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
 * Tagha is "64-bit" as the registers and memory addresses are 64-bit.
 * Embeddable into host applications.
-* scripts can call host functions (Native Interface).
+* scripts can call host-defined functions (Native Interface).
 * host can give arguments and call script functions and retrieve return values, thus you can set up function event handling to scripts.
-* host can bind its own global variables to script-side global variables by name.
+* host can bind its own global variables to script-side global variables by name (the script-side global variable must be a pointer).
 * integer and float arithmetic, (un)conditional jumps, comparison operations, and stack and memory manipulations.
 * function call and return opcodes automatically execute function prologues and epilogues.
 * little-endian format architecture.
