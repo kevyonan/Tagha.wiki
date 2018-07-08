@@ -27,10 +27,6 @@ int main(int argc, char **argv)
 
 	// Execute our script!
 	Tagha_RunScript(&vm, 0, NULL);
-
-	// script finished running, clean up everything!
-	Tagha_Del(&vm);
-	script = NULL;
 }
 ```
 As you can see, all you do is instantiate, initialize, load, execute, then free! If you need to know what API is wholly available to use, check out the [API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference).
@@ -90,10 +86,6 @@ int main(int argc, char **argv)
 
 	// Execute our script!
 	Tagha_RunScript(&vm, 0, NULL);
-
-	// script finished running, clean up everything!
-	Tagha_Del(&vm);
-	script = NULL;
 }
 ```
 As you can see in the example, to properly register your host application's natives, you bind them to a string literal which will be used as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name that scripts must use to invoke "`Native_give_hundred`" itself. the end of the registration array must **always** be `NULL` so the registrar function can know when to stop iterating through the array.
@@ -249,10 +241,6 @@ int main()
 		NULL // end the array with a NULL ptr.
 	};
 	Tagha_RunScript(&vm, 3, args);
-
-	// script finished running, clean up everything!
-	Tagha_Del(&vm);
-	script = NULL;
 }
 ```
 As you see in the example, we create an array of strings which will be passed to `Tagha_RunScript`. `Tagha_RunScript` will copy the contents of the strings and resize the `argv` vector as necessary. Note that you MUST end the array with `NULL` just like with registering natives. This is *required* as part of the C standards.
