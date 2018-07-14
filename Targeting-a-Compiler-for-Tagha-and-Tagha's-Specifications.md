@@ -42,3 +42,6 @@ int main()
 ```
 * Calling convention for exported C natives is the same as normal bytecode functions, registers `semkath` to `taw` will contain the first 8 arguments, remaining arguments are dumped to the stack.
 * `argc` and `argv` are implemented in scripts but `env` variable is not implemented (I see no reason to implement as of currently).
+
+# Tagha Script File Format
+![TBC Script Format](http://fav.me/dbrxf28)
