@@ -45,5 +45,5 @@ The goal for Tagha is to...
 * very small. The runtime environment static library is only ~30kb.
 
 
-![VM Internals and Interaction](https://orig00.deviantart.net/17d4/f/2018/195/5/f/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
+![VM Internals and Interaction](https://orig00.deviantart.net/dd80/f/2018/195/2/9/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
 * General rundown how a script gets made and then executed.
