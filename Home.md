@@ -29,6 +29,10 @@ The goal for Tagha is to...
 + 4. be an example of how to create and design a minimal scripting system.
 + 5. be portable and embeddable for any program and platform.
 
+## Requirements:
+* C99 compliant C compiler.
+
+
 ### Features
 * register-based virtual machine with 3 different addressing modes to tackle any kind of operation.
 * 22 **general purpose registers** + 3 reserved-use (stack pointers and instruction pointer) registers.
