@@ -44,11 +44,6 @@ The goal for Tagha is to...
 * VM is little-endian format architecture.
 * very small. The runtime environment static library is only ~30kb.
 
-[Tagha Opcodes Article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)
-
-[How to Embed Tagha](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!)
-
-[Tagha API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference)
 
 ![VM Internals and Interaction](https://orig00.deviantart.net/17d4/f/2018/195/5/f/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
 * General rundown how a script gets made and then executed.
