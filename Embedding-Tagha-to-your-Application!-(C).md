@@ -78,7 +78,7 @@ int main(int argc, char **argv)
 	Tagha_Init(&vm, script);
 
 	// before execution, register our natives!
-	struct NativeInfo myapp_natives[] = {
+	const struct NativeInfo myapp_natives[] = {
 		{"give_hundred", Native_give_hundred},
 		{NULL, NULL}
 	};
