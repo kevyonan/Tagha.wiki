@@ -50,7 +50,5 @@ The goal for Tagha is to...
 
 [Tagha API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference)
 
-Documentation ToDo List: (Don't forget pictures!)
-* Internals of the VM.
-* TBC Script Format.
+![VM Internals and Interaction](https://orig00.deviantart.net/17d4/f/2018/195/5/f/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
 * General rundown how a script gets made and then executed.
