@@ -1,47 +1,3 @@
-# Contents
-* [Structs](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#structs)
-* [Unions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#unions)
-* [Enums](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#enums)
-* [Functions](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference#api-functionsmethods)
-
-
-# Structs
-```c
-struct NativeInfo {
-	const char *Name;
-	void (*NativeCFunc)(struct Tagha *, union Value *, size_t, union Value []);
-};
-
-struct Tagha {
-	union Value Regs[regsize];
-	union Value CurrScript;
-	bool CondFlag : 1; // conditional flag for conditional jumps!
-};
-```
-
-# Unions
-Unions in `dsc.h`
-
-# Enums
-```c
-enum ScriptFlags {
-	FlagSafeMode =0x01,
-	FlagDebug =0x02,
-	FlagAllocMem =0x04, // allows malloc calls (for systems with healthy amounts of memory.)
-};
-
-enum AddrMode {
-	Immediate	= 1, /* interpret as immediate/constant value */
-	Register	= 2, /* interpret as register id */
-	RegIndirect	= 4, /* interpret register id's contents as a memory address. */
-	Reserved = 8, /* reserved. */
-	Byte		= 16, /* use data as (u)int8_t * */
-	TwoBytes	= 32, /* use data as (u)int16_t * */
-	FourBytes	= 64, /* use data as (u)int32_t * */
-	EightBytes	= 128, /* use data as (u)int64_t * */
-};
-```
-
 # API Functions/Methods
 ```c
 void Tagha_Init(struct Tagha *vm, void *script);
@@ -49,11 +5,7 @@ void Tagha_Init(struct Tagha *vm, void *script);
 - intializes the Tagha VM with a script pointer.
 
 ```c
-struct Tagha *Tagha_New(void *script);
-```
-- allocates, inits, and returns a pointer to a new Tagha system instance. Automatically calls `Tagha_Init` if the instance isn't NULL.
-```c
-void Tagha_RunScript(struct Tagha *vm, int32_t args, char *argvector[]);
+int32_t Tagha_RunScript(struct Tagha *vm, int32_t args, char *argvector[]);
 ```
 - executes a script loaded on the vm until the script halts, returns on empty stack, or an error occurs.
 
@@ -67,14 +19,10 @@ int32_t Tagha_CallFunc(struct Tagha *vm, const char *funcname, size_t args, unio
 - matches `strFunc` in a script's function table to invoke the function's instructions.
 
 ```c
-void TaghaDebug_PrintRegisters(const struct Tagha *vm);
-```
-- prints all the data in the VM's registers.
-```c
 void *Tagha_GetGlobalVarByName(struct Tagha *vm, const char *varname);
 ```
 - matches `varname` in a script's var table to retrieve the address of the global variable and returns it as a `void *` pointer. Returns NULL if the variable doesn't exist.
 ```c
 union Value Tagha_GetReturnValue(struct Tagha *vm);
 ```
-- pops the value of the VM's `Alaf` register.
+- gets the value of the VM's `Alaf` register.
