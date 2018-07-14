@@ -62,7 +62,7 @@ static void native_give_hundred(CTagha *pSys, union Value *pRetval, const size_t
 int main(int argc, char **argv)
 {
 	// before execution, register our natives!
-	NativeInfo_ myapp_natives[] = {
+	const NativeInfo_ myapp_natives[] = {
 		{"give_hundred", native_give_hundred},
 		{nullptr, nullptr}
 	};
