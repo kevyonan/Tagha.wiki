@@ -164,3 +164,5 @@ Opcode: 0x20
 ## nop
 if floating point opcodes are NOT enabled: Opcode: 0x1D
 if floating point opcodes are enabled: Opcode: 0x2C
+
+![Tagha Opcode Encoding](https://img00.deviantart.net/8040/i/2018/195/5/c/taghavm_opcode_encodings_by_assyrianic-dch8gfu.png)
