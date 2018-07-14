@@ -1,7 +1,7 @@
 # Introduction
-Tagha itself, though I wish to have an official compiler for it, is not meant to be tied down to a single compiler. Similar to how C itself has many compilers for it. Tagha is only meant to be a minimal runtime that has the bare minimum computation necessary to run C code and to use such C code in an abstracted way.
+Tagha itself, though I wish to have an official compiler for it, is not meant to be tied down to a single compiler. Similar to how C itself has many compilers for it. Tagha is only meant to be a minimal runtime that has the bare bones environment necessary to run C code and to use such C code in an abstracted way.
 
-To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a hard requirement.
+To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a hard requirement and has the following specifications needed to accommodate it.
 
 # Tagha C specification
 
