@@ -5,12 +5,17 @@ void Tagha_Init(struct Tagha *vm, void *script);
 - intializes the Tagha VM with a script pointer.
 
 ```c
+void Tagha_InitN(struct Tagha *vm, void *script, const struct NativeInfo natives[]);
+```
+- intializes the Tagha VM with a script pointer and registers a set array of natives in one go.
+
+```c
 int32_t Tagha_RunScript(struct Tagha *vm, int32_t args, char *argvector[]);
 ```
 - executes a script loaded on the vm until the script halts, returns on empty stack, or an error occurs.
 
 ```c
-bool Tagha_RegisterNatives(struct Tagha *vm, struct NativeInfo natives[]);
+bool Tagha_RegisterNatives(struct Tagha *vm, const struct NativeInfo natives[]);
 ```
 - registers an array of natives to Tagha's native map. returns `true` on success, `false` on failure. `false` can occur if `vm` or `natives` is `NULL`, or `Natives` Hashmap methods returns false.
 ```c
