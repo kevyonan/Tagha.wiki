@@ -12,9 +12,9 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 * Local function data should be aligned by a 16 byte boundary.
 * `long`, `size_t`, and `long long` should be 8 bytes in size.
 * all binary math operations assume both operands are the same size.
-* Function calling convention is through the registers first and then stack, calling convention uses registers `semkath` to `taw` for the first 8 arguments, the remaining arguments can then be pushed to the stack. `semkath` will contain the 1st argument up to `taw` which will contain the 8th argument.
+* Function calling convention is through the registers first and then stack, calling convention uses registers `semkath` to `taw` for the first 8 arguments, the remaining arguments are then pushed to the stack. `semkath` will contain the 1st argument up to `taw` which will contain the 8th argument.
 * Function return values always return in the `alaf` register (`alaf` is the accumulator though it's general purpose). This includes return values for natives. If the return data is larger than 64-bits, then optimize the function to take a hidden pointer.
-* For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead, even if the struct is small enough to fit in a register.
+* For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead, unless the struct is small enough to fit in a register. If the struct is 8 bytes or less, you may have a register store the entire struct scalar.
 * In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented syscall opcodes.
 Example would be such as:
 ```c
