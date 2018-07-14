@@ -11,10 +11,10 @@ Tagha has a small number of addressing modes. Addressing modes are very useful f
 * Register - interprets the data as a register ID and that the data to use is in the register.
 * RegIndirect - interprets the data as a register ID and obtains a 4-byte signed integer as an offset, the register id is added with the offset and dereferenced as a pointer to retrieve the data.
 * Reserved - used only in two-operand opcodes, asserts whether the first operand is a register or register memory.
-* Byte - data is interpreted as a `char`
-* TwoBytes - data is interpreted as a `short`
-* FourBytes - data is interpreted as a `int`
-* EightBytes - data is interpreted as a `long long`
+* Byte - data is interpreted as a `char` aka `int8_t`
+* TwoBytes - data is interpreted as a `short` aka `int16_t`
+* FourBytes - data is interpreted as a `int` aka `int32_t`
+* EightBytes - data is interpreted as a `long long` aka `int64_t`
 
 
 ## halt
