@@ -12,7 +12,7 @@ void Tagha_InitN(struct Tagha *vm, void *script, const struct NativeInfo natives
 ```c
 int32_t Tagha_RunScript(struct Tagha *vm, int32_t args, char *argvector[]);
 ```
-- executes a script loaded on the vm until the script halts, returns on empty stack, or an error occurs.
+- executes a script loaded on the vm by calling it's `main` function until the script halts, returns on empty stack, or an error occurs. Returns an error if `main` doesn't exist.
 
 ```c
 bool Tagha_RegisterNatives(struct Tagha *vm, const struct NativeInfo natives[]);
@@ -21,7 +21,7 @@ bool Tagha_RegisterNatives(struct Tagha *vm, const struct NativeInfo natives[]);
 ```c
 int32_t Tagha_CallFunc(struct Tagha *vm, const char *funcname, size_t args, union Value values[]);
 ```
-- matches `strFunc` in a script's function table to invoke the function's instructions.
+- matches `strFunc` in a script's function table to invoke the function. Returns an error if the function's name doesn't exist.
 
 ```c
 void *Tagha_GetGlobalVarByName(struct Tagha *vm, const char *varname);
