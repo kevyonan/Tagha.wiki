@@ -232,7 +232,7 @@ So now let's implement that in our TASM assembly language!
 .continue:
 ; return i * factorial(i-1);
     mov ralaf, [long rbp-4]
-    sub ralaf, 1
+    sub ralaf, 1 ; i-1
     mov rsemkath, ralaf
     call %factorial
     mul ralaf, [long rbp-4] ; multiply alaf with the local value, alaf contains the return value.
