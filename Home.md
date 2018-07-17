@@ -47,6 +47,7 @@ The goal for Tagha is to...
 * function call and return opcodes automatically execute function prologues and epilogues.
 * VM is little-endian format architecture.
 * very small. The runtime environment static library is only ~30kb.
+* Tagha is not natively threaded, this is by design, you can thread Tagha in anyway you wish whether by having a single VM instance run multiple scripts in a multi-threaded, managed way OR have an array of Tagha VM instances each running their own scripts in a threaded manner.
 
 
 ![VM Internals and Interaction](https://orig00.deviantart.net/dd80/f/2018/195/2/9/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
