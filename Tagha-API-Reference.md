@@ -26,7 +26,7 @@ int32_t Tagha_CallFunc(struct Tagha *vm, const char *funcname, size_t args, unio
 ```c
 void *Tagha_GetGlobalVarByName(struct Tagha *vm, const char *varname);
 ```
-- matches `varname` in a script's var table to retrieve the address of the global variable and returns it as a `void *` pointer. Returns NULL if the variable doesn't exist.
+- matches `varname` in a script's var table to retrieve the address of the global variable and returns it as a `void *` pointer. Returns `NULL` if the variable doesn't exist.
 ```c
 union Value Tagha_GetReturnValue(struct Tagha *vm);
 ```
