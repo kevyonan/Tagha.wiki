@@ -71,6 +71,8 @@ Before we start writing code, let me introduce you to a few more information beg
 ### Registers
 Registers are special locations in a CPU that store data. All registers in Tagha are 64-bit and can be used for both integer, floating point, and memory based operations. Registers are vital is much of tagha's operations as they're useful in many optimization cases.
 
+**Note**: all the register names start with an `r` to denote that it's a register! The Register names are all derived from the Aramaic/Syriac alphabet.
+
 * **_ralaf_** - general-purpose/accumulator register, meaning that return values from functions & natives go here.
 * **_rbeth_**
 * **_rgamal_**
@@ -103,7 +105,7 @@ One of the most common ways to input data is through constants or immediate valu
 As mentioned in the registers portion, registers data can be used as memory addresses.
 Dereferencing a register as a memory address has the following format:
 ```asm
-[size register_name + constant_offset]
+[size register_name +/- constant_offset]
 ```
 In TASM Assembly, since Tagha is byte addressable, you can dereference a memory address in four different sizes!
 * byte - dereferences as a char aka int8
@@ -113,7 +115,7 @@ In TASM Assembly, since Tagha is byte addressable, you can dereference a memory 
 
 Register-Memory operations also gives you the ability to add (or subtract) an offset to the address you're dereferencing. The offset is calculated in terms of bytes (again Tagha is byte-addressable).
 
-Here's an example where we assume `ralaf` contains a memory address and we want to dereference it as an int16:
+Here's an example where we assume `alaf` contains a memory address and we want to dereference it as an int16:
 ```asm
 [half ralaf + 0]
 ```
@@ -134,9 +136,121 @@ Now that we've gotten the 3 data operations covered, we can go back to our `main
 ```asm
 ; create "main" and its code block!
 %main: {
-    mov ralaf, 2 ; set ralaf's value to 2
-    mov rbeth, 1 ; set rbeth's value to 1
-    add ralaf, rbeth ; add rbeth to ralaf, modifying ralaf. ralaf is now "3"
+    mov ralaf, 2 ; set alaf's value to 2
+    mov rbeth, 1 ; set beth's value to 1
+    add ralaf, rbeth ; add beth to alaf, modifying alaf. alaf is now "3"
     ret
 }
 ```
+
+In the example above, we show how we can work directly with immediate values and registers. How about we use the same example with register-memory?
+
+```asm
+; create "main" and its code block!
+%main: {
+    mov ralaf, 2 ; set alaf's value to 2
+    mov [byte rbp-1], 1 ; set a byte value within main's stack frame.
+    add ralaf, [byte rbp-1] ; add the byte value to alaf, modifying alaf. alaf is now "3"
+    ret
+}
+```
+As you see in the example, we dereference a byte address in main's stack frame and set a value of 1 in that address; we then add the value of that address with the value contained in `alaf`.
+
+We could also `add` the values the other way around!
+```asm
+; create "main" and its code block!
+%main: {
+    mov ralaf, 2 ; set alaf's value to 2
+    mov [byte rbp-1], 1 ; set a byte value within main's stack frame.
+    add [byte rbp-1], ralaf ; add alaf to the byte value, modifying the address location. the address now contains "3"
+    ret
+}
+```
+Since `alaf` and many of the other registers are used to store temporary values, persistent data like locals are usually stored in the stack.
+
+### Jump Labels
+So far the only type of label you've been exposed to is the `%function` label but that's only for defining functions.
+One of the most prized and valuable constructs in any programming language is the control flow controls like `if-else` statements, `switch`, and `while` or `for` loops.
+
+In order to implement these control flow tools, we need the ability to label areas of flow!
+
+In TASM assembly, jump labels are defined similar to function labels but instead of using a `%` percent sign, jump labels use a `.` dot sign!
+
+Here's an example:
+```asm
+%main: {
+.exitmain:
+    ret
+}
+```
+the jump label so far is pretty useless, all it does is point to where the `ret` opcode is.
+Let's take all that we've learned and create real, usable code!
+
+Let's create a `main` function in our script so the script can have a direct entry point and we'll have a secondary function called factorial:
+
+```asm
+%main: {
+    ret
+}
+
+%factorial: {
+    ret
+}
+```
+
+So far both functions do nothing. We'll implement factorial as a function that takes a single int32 parameter and returns an int32 as well.
+
+the implementation of the factorial looks like this in C and Python respectively:
+```c
+uint32_t factorial(const uint32_t i) {
+     if( i<=1 )
+         return 1;
+     return i * factorial(i-1);
+}
+```
+```python
+def factorial(i:int) -> int:
+    if i<=1:
+        return i
+    return i * factorial(i-1)
+```
+
+So now let's implement that in our TASM assembly language!
+```asm
+%factorial: {
+    sub	rsp, 16 ; increase factorial's stack frame by 16 bytes
+    mov	[long rbp-4], rsemkath ; semkath contains the 1st parameter to the function, copy it to stack frame.
+	
+; if( i<=1 )
+    cmp	[long rbp-4], 1 ; compare the value
+    jz	.continue ; if the comparison operation is false, jump to the .continue label!
+
+; return 1;
+    mov ralaf, 1 ; if control flow ends up here, it's because the comparison operation was true!
+    ret ; return with the return value as 1
+
+.continue:
+; return i * factorial(i-1);
+    mov ralaf, [long rbp-4]
+    sub ralaf, 1
+    mov rsemkath, ralaf
+    call %factorial
+    mul ralaf, [long rbp-4] ; multiply alaf with the local value, alaf contains the return value.
+    ret
+}
+```
+
+Alright, we have a defined and working function in tasm asm, how can we call it within our script's asm code?
+This is where we talk about Calling Convention.
+
+Tagha's calling convention requires the first 8 arguments be put in registers `semkath` to `taw` with `taw` holding the 8th parameter. Any further parameters must be pushed and accessed from the stack! All return values that are 8 bytes or less must be returned in register `alaf`, otherwise the function must be optimized to take a hidden pointer!
+
+To actually give `factorial` arguments and call it from tasm asm code, we must set the `semkath` register to a numeric value and then call `factorial`, here's an example.
+```asm
+%main: {
+    mov rsemkath, 5
+    call %factorial
+    ret
+}
+```
+when `factorial` is finished execution and its final stack frame has been popped, the final return value will be in `alaf`. The factorial of 5 is 120, so register `alaf` data should contain 120.
