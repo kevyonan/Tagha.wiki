@@ -108,10 +108,10 @@ Dereferencing a register as a memory address has the following format:
 [size register_name +/- constant_offset]
 ```
 In TASM Assembly, since Tagha is byte addressable, you can dereference a memory address in four different sizes!
-* byte - dereferences as a char aka int8
-* half - dereferences as a short aka int16
-* long - dereferences as an int aka int32
-* word - dereferences as a long long aka int64
+* **byte** - size as a char aka int8
+* **half** - size as a short aka int16
+* **long** - size as an int aka int32
+* **word** - size as a long long aka int64
 
 Register-Memory operations also gives you the ability to add (or subtract) an offset to the address you're dereferencing. The offset is calculated in terms of bytes (again Tagha is byte-addressable).
 
@@ -203,9 +203,7 @@ So far both functions do nothing. We'll implement factorial as a function that t
 the implementation of the factorial looks like this in C and Python respectively:
 ```c
 uint32_t factorial(const uint32_t i) {
-     if( i<=1 )
-         return 1;
-     return i * factorial(i-1);
+  return i<=1 ? 1 : i * factorial(i-1);
 }
 ```
 ```python
