@@ -71,7 +71,7 @@ Before we start writing code, let me introduce you to a few more information beg
 ### Registers
 Registers are special locations in a CPU that store data. All registers in Tagha are 64-bit and can be used for both integer, floating point, and memory based operations. Registers are vital is much of tagha's operations as they're useful in many optimization cases.
 
-**Note**: all the register names start with an `r` to denote that it's a register! The Register names are all derived from the Aramaic/Syriac alphabet.
+**Note**: all the register names start with an `r` to denote that it's a register! The Register names are all derived from the Syriac alphabet.
 
 * **_ralaf_** - general-purpose/accumulator register, meaning that return values from functions & natives go here.
 * **_rbeth_**
