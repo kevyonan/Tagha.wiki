@@ -8,20 +8,20 @@ Tagha was designed to be used as a viable alternative to a C plugin architecture
 Having C as a scripting language can also be useful as most programmers have knowledge of C-like languages, so there would be no need to learn a new language or syntax style. As a language, C is very minimal and has enough programmatic control to indirectly extend any sort of program with as much control as given to the scripter as possible.
 
 ## Rationale:
-You might be thinking, why not just pick a scripting language? You're correct. One could simply choose a scripting language but not all developers want to use a scripting language and they could have various reasons like performance, syntax, maybe the runtime is too bloated.
+You might be thinking, why not just pick a scripting language? You're correct. Any developer could simply choose a scripting language. If one wants a scripting language, one is free to embed it but not all developers want to use a scripting language and they could have various reasons like performance, syntax, maybe the runtime is too bloated. Secondly, not all developers might know the language or are comfortable with it.
 
 Another idea you might think is that one could use a C interpreter and embed that but so far, the only C interpreters (that I currently know of) are **CINT**, **PicoC**, **TCC [1]**, **Cling** and **Ch**:
 - The problems with CINT is that it's old, clunky to use, outdated, and deprecated.
 - PicoC is ok but its problem is that it uses old-school interpreting (just runs literal code) instead of compiling to bytecode which would allow it to execute faster.
-- Cling (developed by CERN ROOT) is very good in what it does but it creates a massive dependency called LLVM and Clang. Secondly, not all the features of Cling are sometimes necessary in a project.
-- The problem with Ch is that, though it's embeddable and updated, it's proprietary and it's unknown how it interprets code; as the usual problem with proprietary code, you don't know what code it could contain and there's no telling what security issues Ch could possibly have; not to mention that proprietary code shuts out enthusiastic individuals or groups from contributing to the software. **UPDATE**: I read on the Ch's developers website that Ch also interprets source code directly, doesn't use a bytecode machine! Specifically, Ch uses an AST-walking interpreter that's combined with a JIT Compiler **[2]**, that'll speed up things alot but reduces portability significantly. **[3]**
+- Cling (developed by ROOT CERN) is very good in what it does but it creates a massive dependency called LLVM and Clang which can massively bloat your project's memory requirements and/or size.
+- The problem with Ch is that, though it's embeddable and updated, it's proprietary and it's unknown how it interprets code; as the usual problem with proprietary code, you don't know what code it could contain and there's no telling what security issues Ch could possibly have; not to mention that proprietary code shuts out enthusiastic individuals or groups from contributing to the software. **UPDATE**: I read on the Ch's developers website that Ch also interprets source code directly, doesn't use a bytecode machine! Specifically, Ch uses an AST-walking interpreter that's combined with a JIT Compiler **[2]**, that'll speed up code but reduces significantly portability. **[3]**
 - **[1]** - Tiny C Compiler, it can compile and run scripts for testing but it can't be embedded the same way a scripting system can be.
 - **[2]** - [citation from Ch dev website](https://www.softintegration.com/support/faq/embed.html#bytecode)
 - **[3]** - Embeddable Ch is **NOT** free, you must get a price quote for it and purchase it.
 
 The Rationale for Tagha is...
 + 1. give C (and by extension C++) binary portability.
-+ 2. have the clear execution speed advantage bytecode interpreters have over more traditional interpreters.
++ 2. have the execution speed advantage that bytecode interpreters have over more traditional interpreters.
 + 3. be open-source.
 + 4. have a runtime environment without having dependencies (beyond libc of course)
 + 5. be portable and embeddable for any program and platform.
