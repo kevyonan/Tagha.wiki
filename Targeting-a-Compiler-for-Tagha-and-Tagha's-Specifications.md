@@ -44,4 +44,4 @@ int main()
 * `argc` and `argv` are implemented in scripts but `env` variable is not implemented (I see no reason to implement as of currently).
 
 # Tagha Script File Format
-![TBC Script Format](https://orig00.deviantart.net/267c/f/2018/195/4/1/tagha_script_file_structure_by_assyrianic-dbrxf28.png)
+![TBC Script Format](https://pre00.deviantart.net/c0a0/th/pre/f/2018/278/9/b/tagha_script_file_structure_by_assyrianic-dbrxf28.png)
