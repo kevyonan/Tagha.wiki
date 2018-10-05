@@ -37,7 +37,7 @@ After you've compiled the example code above, your app will run whatever script 
 # Exporting Host Functionality to Scripts
 What good is embedding a scripting system if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking/binding" a function from the host to scripts. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void Native_FuncName(struct Tagha *vm, union Value *restrict retval, const size_t args, union Value params[static args]);
+void Native_FuncName(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args]);
 ```
 A little hard to work with at first but here's some explanation: `vm` is a pointer to the VM environment that's calling the native function, `params` is an `args`-sized array that contains each argument, the first argument starts at 0, `retval` is a pointer for returning data back to the script, and `args` is the amount of arguments given to the native function when it's called.
 
@@ -45,7 +45,7 @@ If you're wondering how would `retval` return data, returning only requires you 
 ```c
 /* float give_hundred(void); */
 static void
-Native_give_hundred(struct Tagha *vm, union Value *restrict retval, const size_t args, union Value params[static args])
+Native_give_hundred(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	retval->Float = 100.f;
 }
@@ -62,7 +62,7 @@ Of course, how could any script use your natives if Tagha's runtime system doesn
 
 /* float give_hundred(void); */
 static void
-Native_give_hundred(struct Tagha *vm, union Value *restrict retval, const size_t args, union Value params[static args])
+Native_give_hundred(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[static args])
 {
 	retval->Float = 100.f;
 }
@@ -103,7 +103,7 @@ struct Player {
 };
 /* void f(struct player *p); */
 static void native_f
-(struct Tagha *vm, union Value *restrict retval, const size_t args, union Value params[static args])
+(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	// get first arg which is the address to our data.
 	// cast the void* to a struct Player*, done implicitly in C.
@@ -127,7 +127,7 @@ struct Player {
 };
 /* int *ip(struct player *p); */
 static void native_ip
-(struct Tagha *vm, union Value *restrict retval, const size_t args, union Value params[static args])
+(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	struct Player *player = params[0].Ptr;
 	if( !player )
@@ -145,7 +145,7 @@ By using `malloc` and making a native around it, I can demonstrate to you how to
 ```c
 /* void *malloc(size_t size); */
 static void native_malloc
-(struct Tagha *vm, union Value *restrict retval, const size_t args, union Value params[static args])
+(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	// size_t is 8 bytes on 64-bit systems
 	retval->Ptr = malloc(params[0].UInt64);
@@ -159,7 +159,7 @@ A good and last example would be `free` implemented as a native which takes a po
 ```c
 /* void free(void *ptr); */
 static void native_free
-(struct Tagha *vm, union Value *restrict retval, const size_t args, union Value params[static args])
+(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	void *ptr = params[0].Ptr;
 	free(ptr), ptr=NULL;
@@ -188,14 +188,14 @@ uint32_t factorialOfTen(struct Tagha *vm)
 {
 	// factorial takes a single, unsigned 4-byte int.
 	// push a single argument (hence first arg is 1).
-	// union Value argument must be an array but a pointer can be used as array.
-	Tagha_CallFunc(vm, "factorial", 1, &(union Value){.UInt32=10});
+	// union TaghaVal argument must be an array but a pointer can be used as array.
+	Tagha_CallFunc(vm, "factorial", 1, &(union TaghaVal){.UInt32=10});
 	return Tagha_GetReturnValue(vm).UInt32;
 }
 ```
-From the example above, we call a recursive function called "factorial" and pass a single argument to it. In order to be able to push ANY type of data, we have to pass our data as an array of `union Value`.
+From the example above, we call a recursive function called "factorial" and pass a single argument to it. In order to be able to push ANY type of data, we have to pass our data as an array of `union TaghaVal`.
 
-After passing data and running the code, our result is in the accumulator register, ready to be popped which is always returned as `union Value` so we can retrieve any type of data from it, in our example, it's an unsigned 32-bit int. If you need to know what types `union Value` let's you type-pun, please look at Tagha's API reference.
+After passing data and running the code, our result is in the accumulator register, ready to be popped which is always returned as `union TaghaVal` so we can retrieve any type of data from it, in our example, it's an unsigned 32-bit int. If you need to know what types `union TaghaVal` let's you type-pun, please look at Tagha's API reference.
 
 Calling a script function is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data in the correct order**.
 
@@ -204,12 +204,12 @@ There are certain cases where we have data that needs to be tracked globally, es
 ```c
 void ResetScriptGlobals(struct Tagha *vm)
 {
-	int *iWindowsOpen = Tagha_GetGlobalVarByName(pSys, "g_iWindowsOpen");
+	int *restrict iWindowsOpen = Tagha_GetGlobalVarByName(pSys, "g_iWindowsOpen");
 	if( !iWindowsOpen )
 		return;
 	*iWindowsOpen = 0;
 
-	int *iWindowColors = Tagha_GetGlobalVarByName(pSys, "g_iWindowColors");
+	int *restrict iWindowColors = Tagha_GetGlobalVarByName(pSys, "g_iWindowColors");
 	iWindowColors[0] = 0; iWindowColors[1] = 0; iWindowColors[2] = 0; iWindowColors[3] = 0;
 }
 ```
