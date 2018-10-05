@@ -5,7 +5,7 @@ void Tagha_Init(struct Tagha *vm, void *script);
 - intializes the Tagha VM with a script pointer.
 
 ```c
-void Tagha_InitN(struct Tagha *vm, void *script, const struct NativeInfo natives[]);
+void Tagha_InitNatives(struct Tagha *vm, void *script, const struct NativeInfo natives[]);
 ```
 - intializes the Tagha VM with a script pointer and registers a set array of natives in one go.
 
