@@ -10,7 +10,7 @@ Tagha has a small number of addressing modes. Addressing modes are very useful f
 * Immediate - interprets the data as an immediate, constant value.
 * Register - interprets the data as a register ID and that the data to use is in the register.
 * RegIndirect - interprets the data as a register ID and obtains a 4-byte signed integer as an offset, the register id is added with the offset and dereferenced as a pointer to retrieve the data.
-* Reserved - used only in two-operand opcodes, asserts whether the first operand is a register or register memory.
+* UseReg - used only in two-operand opcodes, asserts whether the first operand is a register or register memory.
 * Byte - data is interpreted as a `char` aka `int8_t`
 * TwoBytes - data is interpreted as a `short` aka `int16_t`
 * FourBytes - data is interpreted as a `int` aka `int32_t`
@@ -63,7 +63,7 @@ Possible formats:
 ## add
 Adds the integer values of two operands.
 * Opcode: 0x05
-* Float Opcode: 0x21
+* Float Opcode: 0x23
 
 Possible formats:
 * `add(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (addf)
@@ -75,7 +75,7 @@ Possible formats:
 ## sub
 Subtracts the integer values of two operands.
 * Opcode: 0x06
-* Float Opcode: 0x22
+* Float Opcode: 0x24
 
 Possible formats:
 * `sub(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (subf)
@@ -87,7 +87,7 @@ Possible formats:
 ## mul
 Multiplies the integer values of two operands.
 * Opcode: 0x07
-* Float Opcode: 0x23
+* Float Opcode: 0x25
 
 Possible formats:
 * `mul(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (mulf)
@@ -99,7 +99,7 @@ Possible formats:
 ## divi
 Divides the integer values of two operands.
 * Opcode: 0x08
-* Float Opcode: 0x24
+* Float Opcode: 0x26
 
 Possible formats:
 * `div(i|f) (size) register, immvalue` - size is only needed for floating-point version of opcode (divf)
@@ -185,7 +185,7 @@ Possible formats:
 ## inc
 Increments the integer value of an operand.
 * Opcode: 0x10
-* Float Opcode: 0x25
+* Float Opcode: 0x27
 
 Possible formats:
 * `inc(f) (size) register` - size is only needed for floating-point version of opcode (incf)
@@ -194,7 +194,7 @@ Possible formats:
 ## dec
 Decrements the integer value of an operand.
 * Opcode: 0x11
-* Float Opcode: 0x26
+* Float Opcode: 0x28
 
 Possible formats:
 * `dec(f) (size) register` - size is only needed for floating-point version of opcode (decf)
@@ -203,40 +203,42 @@ Possible formats:
 ## neg
 Negates the integer value of an operand.
 * Opcode: 0x12
-* Float Opcode: 0x27
+* Float Opcode: 0x29
 
 Possible formats:
 * `neg(f) (size) register` - size is only needed for floating-point version of opcode (negf)
 * `neg(f) [size register + offset]`
 
-## lt
+## (i/u)lt
 Comparison of whether the 1st operand is less than the 2nd operand. Sets the condition flag to true or false accordingly.
-* Opcode: 0x13
-* Float Opcode: 0x28
+* Signed Opcode: 0x13
+* Unsigned Opcode: 0x14
+* Float Opcode: 0x2A
 
 Possible formats:
-* `lt(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (ltf)
-* `lt(f) (size) register, register` - size is only needed for floating-point version of opcode (ltf)
-* `lt(f) register, [size register + offset]`
-* `lt(f) [size register + offset], immvalue`
-* `lt(f) [size register + offset], register`
+* `(i/u)lt(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (ltf)
+* `(i/u)lt(f) (size) register, register` - size is only needed for floating-point version of opcode (ltf)
+* `(i/u)lt(f) register, [size register + offset]`
+* `(i/u)lt(f) [size register + offset], immvalue`
+* `(i/u)lt(f) [size register + offset], register`
 
 ## gt
 Comparison of whether the 1st operand is greater than the 2nd operand. Sets the condition flag to true or false accordingly.
-* Opcode: 0x14
-* Float Opcode: 0x29
+* Signed Opcode: 0x15
+* Unsigned Opcode: 0x16
+* Float Opcode: 0x2B
 
 Possible formats:
-* `gt(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (gtf)
-* `gt(f) (size) register, register` - size is only needed for floating-point version of opcode (gtf)
-* `gt(f) register, [size register + offset]`
-* `gt(f) [size register + offset], immvalue`
-* `gt(f) [size register + offset], register`
+* `(i/u)gt(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (gtf)
+* `(i/u)gt(f) (size) register, register` - size is only needed for floating-point version of opcode (gtf)
+* `(i/u)gt(f) register, [size register + offset]`
+* `(i/u)gt(f) [size register + offset], immvalue`
+* `(i/u)gt(f) [size register + offset], register`
 
 ## cmp
 Comparison of whether the 1st operand is equal to the 2nd operand. Sets the condition flag to true or false accordingly.
-* Opcode: 0x15
-* Float Opcode: 0x2A
+* Opcode: 0x17
+* Float Opcode: 0x2C
 
 Possible formats:
 * `cmp(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (cmpf)
@@ -247,19 +249,19 @@ Possible formats:
 
 ## neq
 Comparison of whether the 1st operand is not equal to the 2nd operand. Sets the condition flag to true or false accordingly.
-* Opcode: 0x16
-* Float Opcode: 0x2B
+* Opcode: 0x18
+* Float Opcode: 0x2D
 
 Possible formats:
-* `cmp(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (cmpf)
-* `cmp(f) (size) register, register` - size is only needed for floating-point version of opcode (cmpf)
-* `cmp(f) register, [size register + offset]`
-* `cmp(f) [size register + offset], immvalue`
-* `cmp(f) [size register + offset], register`
+* `neq(f) (size) register, immvalue` - size is only needed for floating-point version of opcode (cmpf)
+* `neq(f) (size) register, register` - size is only needed for floating-point version of opcode (cmpf)
+* `neq(f) register, [size register + offset]`
+* `neq(f) [size register + offset], immvalue`
+* `neq(f) [size register + offset], register`
 
 ## jmp
 Jumps the instruction pointer to a different instruction using a signed 64-bit integer as an offset.
-* Opcode: 0x17
+* Opcode: 0x19
 
 Possible formats:
 * `jmp .jmplabel`
@@ -268,7 +270,7 @@ Possible formats:
 
 ## jz
 Jumps the instruction pointer to a different instruction using a signed 64-bit integer as an offset IF the condition flag is False.
-* Opcode: 0x18
+* Opcode: 0x1A
 
 Possible formats:
 * `jz .jmplabel`
@@ -277,7 +279,7 @@ Possible formats:
 
 ## jnz
 Jumps the instruction pointer to a different instruction using a signed 64-bit integer as an offset IF the condition flag is True.
-* Opcode: 0x19
+* Opcode: 0x1B
 
 Possible formats:
 * `jnz .jmplabel`
@@ -286,7 +288,7 @@ Possible formats:
 
 ## call
 Calls a function in the script's function table using a single operand as a special index. Pushes the instruction pointer value to the stack, pushes the base pointer to the stack, copies the stack pointer to the base pointer, then jumps to the function.
-* Opcode: 0x1A
+* Opcode: 0x1C
 
 Possible formats:
 * `call %funclabel`
@@ -295,7 +297,7 @@ Possible formats:
 
 ## syscall
 Calls a native C or C++ function in the script's function table using a single operand as a special index. Takes a secondary operand as the number of arguments to push to the function.
-* Opcode: 0x1B
+* Opcode: 0x1D
 
 Possible formats:
 * `call %funclabel, numberofarguments` - label must be defined in a `$native` directive, see [the native directive tasm reference to do this](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/TASM-Assembly-Reference#native)
@@ -304,42 +306,42 @@ Possible formats:
 
 ## ret
 Returns from a function call frame, copies the base pointer to the stack pointer, pops data to the base pointer, then pops the return address to the instruction pointer.
-* Opcode: 0x1C
+* Opcode: 0x1E
 
 Possible formats:
 * `ret`
 
 ## flt2dbl
 converts a register's float (32-bit) value to double (float 64-bit).
-* Opcode: 0x1D
+* Opcode: 0x1F
 
 Possible formats:
 * `flt2dbl register`
 
 ## dbl2flt
 converts a register's double (float 64-bit) to float (32-bit) value.
-* Opcode: 0x1E
+* Opcode: 0x20
 
 Possible formats:
 * `dbl2flt register`
 
 ## int2flt
 converts a register or register-memory's 64-bit integer value to float (32-bit) value.
-* Opcode: 0x1F
+* Opcode: 0x22
 
 Possible formats:
 * `int2flt register`
 
 ## int2dbl
 converts a register or register-memory's 64-bit integer value to double (float 64-bit).
-* Opcode: 0x20
+* Opcode: 0x21
 
 Possible formats:
 * `int2dbl register`
 
 ## nop
-* if floating point opcodes are NOT enabled: Opcode: 0x1D
-* if floating point opcodes are enabled: Opcode: 0x2C
+* if floating point opcodes are NOT enabled: Opcode: 0x1F
+* if floating point opcodes are enabled: Opcode: 0x2E
 
 Possible formats:
 * `nop`
