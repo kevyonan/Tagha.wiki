@@ -31,14 +31,14 @@ As you can see, all you do is instantiate, initialize, load, execute, then free!
 # Exporting Host Functionality to Scripts
 What good is embedding a scripting system if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking/binding" a function from the host to scripts. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void Native_FuncName(CTagha *pSys, union Value *pRetval, const size_t args, union Value params[]);
+void Native_FuncName(CTagha *pSys, union TaghaVal *pRetval, const size_t args, union TaghaVal params[]);
 ```
 A little hard to work with at first but here's some explanation: `pSys` is the pointer to the VM environment that's calling the native function, `params` is an `args`-sized array that contains each argument, the first argument starts at 0, `pRetval` is a pointer for returning data back to the script, and `args` is the amount of arguments given to the native function when it's called.
 
 If you're wondering how you would use `pRetval` to return data, returning data only requires you pick the data type you want to return, here's an example:
 ```cpp
 /* float give_hundred(void); */
-static void native_give_hundred(CTagha *pSys, union Value *pRetval, const size_t args, union Value params[])
+static void native_give_hundred(CTagha *pSys, union TaghaVal *pRetval, const size_t args, union TaghaVal params[])
 {
 	pRetval->Float = 100.f;
 }
@@ -54,7 +54,7 @@ How could any script use your natives if Tagha's runtime system doesn't know the
 #include "tagha.h"
 
 /* float give_hundred(void); */
-static void native_give_hundred(CTagha *pSys, union Value *pRetval, const size_t args, union Value params[])
+static void native_give_hundred(CTagha *pSys, union TaghaVal *pRetval, const size_t args, union TaghaVal params[])
 {
 	pRetval->Float = 100.f;
 }
@@ -91,7 +91,7 @@ struct Player {
 	uint32_t ammo;
 };
 /* void f(struct player *p); */
-static void native_f(CTagha *pSys, union Value *pRetval, const size_t args, union Value params[])
+static void native_f(CTagha *pSys, union TaghaVal *pRetval, const size_t args, union TaghaVal params[])
 {
 	// get first arg which is the address to our data.
 	// cast the void* to a struct Player*.
@@ -114,7 +114,7 @@ struct Player {
 	uint32_t ammo;
 };
 /* int *ip(struct player *p); */
-static void native_ip(CTagha *pSys, union Value *pRetval, const size_t args, union Value params[])
+static void native_ip(CTagha *pSys, union TaghaVal *pRetval, const size_t args, union TaghaVal params[])
 {
 	Player *player = (Player *)params[0].Ptr;
 	if( !player )
@@ -129,7 +129,7 @@ static void native_ip(CTagha *pSys, union Value *pRetval, const size_t args, uni
 Now for some **advanced** pointer action! You're probably thinking, what if the pointer I need is allocated from the host application and I need to store it to the script side? Easy to mess up but still simple! I'll demonstrate this by using native versions of `free` and `malloc` for the script to use!
 ```cpp
 /* void *malloc(size_t size); */
-static void native_malloc(CTagha *pSys, union Value *pRetval, const size_t args, union Value params[])
+static void native_malloc(CTagha *pSys, union TaghaVal *pRetval, const size_t args, union TaghaVal params[])
 {
 	// size_t is 8 bytes on 64-bit systems
 	pRetval->Ptr = malloc(params[0].UInt64);
@@ -142,7 +142,7 @@ Unfortunately, script's cannot use it directly in a clean way because the pointe
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c++
 /* void free(void *ptr); */
-static void native_free(CTagha *pSys, union Value *pRetval, const size_t args, union Value params[])
+static void native_free(CTagha *pSys, union TaghaVal *pRetval, const size_t args, union TaghaVal params[])
 {
 	void *ptr = params[0].Ptr;
 	free(ptr), ptr=nullptr;
@@ -171,18 +171,18 @@ Here's an example showing WITH passing arguments AND retrieving a return value. 
 uint32_t factorialOfTen(CTagha *vm)
 {
 	// factorial takes a single, unsigned 4-byte int.
-	union Value arg1;
+	union TaghaVal arg1;
 	arg1.UInt32 = 10;
 
 	// push a single argument (hence first arg is 1).
-	// union Value argument must be an array but a pointer can be used as array.
+	// union TaghaVal argument must be an array but a pointer can be used as array.
 	vm->CallFunc("factorial", 1, &arg1);
 	return vm->GetReturnValue().UInt32;
 }
 ```
-From the example above, we call a recursive function called "factorial" and pass a single argument to it. In order to be able to push ANY type of data, we have to pass our data as an array of `union Value`.
+From the example above, we call a recursive function called "factorial" and pass a single argument to it. In order to be able to push ANY type of data, we have to pass our data as an array of `union TaghaVal`.
 
-After passing the data and calling the function, our result is in the accumulator register, ready to be popped which is always returned as `union Value` so we can retrieve any type of data from it. In our example, the return data is an unsigned 4-byte int. If you need to know what types `union Value` let's you type-pun, please look at Tagha's API reference.
+After passing the data and calling the function, our result is in the accumulator register, ready to be popped which is always returned as `union TaghaVal` so we can retrieve any type of data from it. In our example, the return data is an unsigned 4-byte int. If you need to know what types `union TaghaVal` let's you type-pun, please look at Tagha's API reference.
 
 Calling a script function is a relatively cheap process **BUT, you (the programmer) are responsible for making sure you pushed the correct data in the correct order**.
 
