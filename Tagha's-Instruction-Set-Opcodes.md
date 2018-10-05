@@ -346,4 +346,4 @@ Possible formats:
 Possible formats:
 * `nop`
 
-![Tagha Opcode Encoding](https://img00.deviantart.net/8040/i/2018/195/5/c/taghavm_opcode_encodings_by_assyrianic-dch8gfu.png)
+![Tagha Opcode Encoding](https://pre00.deviantart.net/5bb5/th/pre/f/2018/278/a/e/taghavm_opcode_encodings_by_assyrianic-dch8gfu.png)
