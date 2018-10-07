@@ -17,11 +17,11 @@ int32_t Tagha_RunScript(struct Tagha *vm, int32_t args, char *argvector[]);
 ```c
 bool Tagha_RegisterNatives(struct Tagha *vm, const struct NativeInfo natives[]);
 ```
-- registers an array of natives to Tagha's native map. returns `true` on success, `false` on failure. `false` can occur if `vm` or `natives` is `NULL`, or `Natives` Hashmap methods returns false.
+- registers an array of natives to Tagha's native map. returns `true` on success, `false` on failure. `false` can occur if `vm` or `natives` is `NULL`.
 ```c
 int32_t Tagha_CallFunc(struct Tagha *vm, const char *funcname, size_t args, union Value values[]);
 ```
-- matches `strFunc` in a script's function table to invoke the function. Returns an error if the function's name doesn't exist.
+- matches `funcname` in the script's function table to invoke the function. Returns an error if the function's name doesn't exist.
 
 ```c
 void *Tagha_GetGlobalVarByName(struct Tagha *vm, const char *varname);
