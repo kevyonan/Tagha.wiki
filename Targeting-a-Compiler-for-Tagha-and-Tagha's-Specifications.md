@@ -14,7 +14,7 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 * all binary math operations assume both operands are the same size.
 * Function calling convention is through the registers first and then stack, calling convention uses registers `semkath` to `taw` for the first 8 arguments, the remaining arguments are then pushed to the stack. `semkath` will contain the 1st argument up to `taw` which will contain the 8th argument.
 * Function return values always return in the `alaf` register (`alaf` is the accumulator though it's general purpose). This includes return values for natives. If the return data is larger than 64-bits, then optimize the function to take a hidden pointer.
-* For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead, unless the struct is small enough to fit in a register. If the struct is 8 bytes or less, you may have a register store the entire struct scalar.
+* For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead, regardless whether the struct is small enough to fit in a register.
 * In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented syscall opcodes.
 Example would be such as:
 ```c
@@ -44,4 +44,4 @@ int main()
 * `argc` and `argv` are implemented in scripts but `env` variable is not implemented (I see no reason to implement as of currently).
 
 # Tagha Script File Format
-![TBC Script Format](https://pre00.deviantart.net/c0a0/th/pre/f/2018/278/9/b/tagha_script_file_structure_by_assyrianic-dbrxf28.png)
+![TBC Script Format](https://pre00.deviantart.net/613c/th/pre/f/2018/280/d/9/tagha_script_file_structure_by_assyrianic-dbrxf28.png)
