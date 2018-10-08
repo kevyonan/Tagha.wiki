@@ -15,31 +15,12 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 * Function calling convention is through the registers first and then stack, calling convention uses registers `semkath` to `taw` for the first 8 arguments, the remaining arguments are then pushed to the stack. `semkath` will contain the 1st argument up to `taw` which will contain the 8th argument.
 * Function return values always return in the `alaf` register (`alaf` is the accumulator though it's general purpose). This includes return values for natives. If the return data is larger than 64-bits, then optimize the function to take a hidden pointer.
 * For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead, regardless whether the struct is small enough to fit in a register.
-* In order to accommodate for natives, Tagha might require a `native` or `host` keyword in order to make it easier for the compiler to generate the native information in the header and/or emit native-oriented syscall opcodes.
-Example would be such as:
+* In order to accommodate for natives, Tagha requires that explicitly `extern`'d functions must emit native-oriented syscall opcodes.
+Example:
 ```c
-// example.h
-native int puts(const char *);
+extern int puts(const char *);
 ```
 
-If the compiler is smart enough, you may not need this; my original idea was the compiler would differentiate between native and regular functions based on whether the function has a compiled implementation and is used, if there's no function implementation then the compiler could assume the function is a native.
-Here's a code example explaining this:
-```c
-// example.h again
-void func1();    // func1 declared, extern scope
-void func2();    // func2 declared, extern scope
-
-// example.c
-void func1()    // func1 is implemented
-{
-}
-
-int main()
-{
-    func1();    // func1 is declared, implemented, and invoked, compiles into function call bytecode.
-    func2();    // func2 is declared, extern scope, and invoked but not implemented, compiles into syscall bytecode
-}
-```
 * Calling convention for exported C natives is the same as normal bytecode functions, registers `semkath` to `taw` will contain the first 8 arguments, remaining arguments are dumped to the stack.
 * `argc` and `argv` are implemented in scripts but `env` variable is not implemented (I see no reason to implement as of currently).
 
