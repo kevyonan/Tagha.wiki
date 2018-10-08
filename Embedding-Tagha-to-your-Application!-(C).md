@@ -240,7 +240,7 @@ int main()
 		force, // pass custom argument.
 		NULL // end the array with a NULL ptr.
 	};
-	Tagha_RunScript(&vm, 3, args);
+	Tagha_RunScript(&vm, 2, args);
 }
 ```
 As you see in the example, we create an array of strings which will be passed to `Tagha_RunScript`. `Tagha_RunScript` will copy the contents of the strings and resize the `argv` vector as necessary. Note that you MUST end the array with `NULL` just like with registering natives. This is *required* as part of the C standards.
