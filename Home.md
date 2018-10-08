@@ -34,7 +34,7 @@ The Rationale for Tagha is...
 * has its own implementation of libc specially for TaghaVM.
 * floats and doubles are supported on the same floating point opcodes through addressing modes.
 * uses computed goto dispatches (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
-* Tagha is "64-bit" as the registers and memory addresses are 64-bit. (will run slower on 32-bit systems/OSes)
+* Tagha is "64-bit" as the registers and memory addresses are 64-bit. (may run slower on 32-bit systems/OSes)
 * Embeddable into host applications.
 * scripts can call host-defined functions (Native Interface).
 * host can give arguments and call script functions and retrieve return values, thus you can set up function event handling to scripts.
@@ -42,7 +42,7 @@ The Rationale for Tagha is...
 * integer and float arithmetic, (un)conditional jumps, comparison operations, and stack and memory manipulations.
 * function call and return opcodes automatically execute function prologues and epilogues.
 * VM is little-endian format architecture.
-* very small. The runtime environment static library is only ~30kb.
+* very small. The tagha runtime environment static library is typically under 50kb in size.
 * Tagha is not natively threaded, this is by design, this is so any developer can thread Tagha in anyway you wish whether by having a single VM instance run multiple scripts in a multi-threaded, managed way OR have an array of Tagha VM instances each running their own scripts in a threaded manner.
 * Speed, tagha is very fast for a virtual machine that does not use a JIT.
 
