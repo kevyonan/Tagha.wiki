@@ -223,7 +223,7 @@ int main()
 		nullptr // end the array with a NULL ptr.
 	};
 	// Execute our script!
-	vm.RunScript(3, args);
+	vm.RunScript(2, args);
 }
 ```
 As you see in the example above, we create an array of strings which will be passed to the `RunScript` method. `RunScript` will copy the contents of the strings and resize the `argv` vector as necessary. Note that you MUST end the array with a `nullptr` just like with registering natives. This is *required* as part of the C standards.
