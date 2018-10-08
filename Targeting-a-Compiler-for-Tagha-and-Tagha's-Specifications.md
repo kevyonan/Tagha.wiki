@@ -1,20 +1,20 @@
 # Introduction
-Tagha itself, though I wish to have an official compiler for it, is not meant to be tied down to a single compiler. Similar to how C itself has many compilers for it. Tagha is only meant to be a minimal runtime that has the bare bones environment necessary to run C code and to use such C code in an abstracted way.
+Tagha itself, though I wish to have an official compiler for it, is not meant to be tied down to a single compiler. Similar to how C and C++ itself has many compilers for it. Tagha is only meant to be a minimal runtime that has the bare bones environment necessary to run C code and to use such C code in an abstracted way.
 
 To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a hard requirement and has the following specifications needed to accommodate it.
 
 # Tagha C specification
 
-* A compiler targeting Tagha must be able to support all or most of the C11 standard concerning runtime. (Tagha cannot do multithreading as C11 demands given its implementation and purpose unless the multithreading is through natives).
-* `double` and `long double` should always be 8 bytes.
-* `float` is defined as 32-bit single precision as defined by the IEEE.
+* `double` and `long double` should always be 8 bytes in data size.
+* `float` as defined by the IEEE.
 * Tagha's push and pop operations manipulates the stack by 8 bytes.
 * Local function data should be aligned by a 16 byte boundary.
-* `long`, `size_t`, and `long long` should be 8 bytes in size.
+* `long`, `size_t`, and `long long` should be 8 bytes in data size.
 * all binary math operations assume both operands are the same size.
-* Function calling convention is through the registers first and then stack, calling convention uses registers `semkath` to `taw` for the first 8 arguments, the remaining arguments are then pushed to the stack. `semkath` will contain the 1st argument up to `taw` which will contain the 8th argument.
-* Function return values always return in the `alaf` register (`alaf` is the accumulator though it's general purpose). This includes return values for natives. If the return data is larger than 64-bits, then optimize the function to take a hidden pointer.
-* For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead, regardless whether the struct is small enough to fit in a register.
+* Function calling convention is through the registers first and then stack, calling convention uses registers `rsemkath` to `rtaw` for the first 8 arguments, the remaining arguments are then pushed to the stack. `semkath` will contain the 1st argument up to `rtaw` which will contain the 8th argument.
+* for C++, `rsemkath` will contain the `this` pointer.
+* Function return values always return in the `ralaf` register (`ralaf` is the accumulator though it's general purpose). This includes return values for natives. If the return data is larger than 64-bits, then optimize the function to take a hidden pointer obviously.
+* For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead if the struct scalar is not small enough to fit in a register.
 * In order to accommodate for natives, Tagha requires that explicitly `extern`'d functions must emit native-oriented syscall opcodes.
 Example:
 ```c
