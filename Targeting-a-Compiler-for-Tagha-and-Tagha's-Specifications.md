@@ -3,7 +3,7 @@ Tagha itself, though I wish to have an official compiler for it, is not meant to
 
 To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a hard requirement and has the following specifications needed to accommodate it.
 
-# Tagha C specification
+# Tagha specification
 
 * `double` and `long double` should always be 8 bytes in data size.
 * `float` as defined by the IEEE.
