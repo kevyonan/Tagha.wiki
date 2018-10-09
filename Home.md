@@ -4,8 +4,9 @@ Welcome to the Tagha Virtual Machine wiki! the _Wiki is always **being updated t
 The purpose for Tagha's existence is to utilize C as an embeddable scripting language or, for better words, Tagha is an embeddable runtime environment meant to execute C code that's compiled to Tagha bytecode. Tagha was designed to be used as a viable alternative to a C plugin architecture via dynamically loaded dll's, especially with the advantage of being able to run C code without having to recompile the dll's for different operating systems and ABIs at the cost of native machine code performance.
 
 ## Rationale:
-You might be thinking, why not just pick a scripting language? You're correct. Any developer could simply choose a scripting language. If one wants a scripting language, one is free to embed it but not all developers want to use a scripting language and they could have various reasons like performance, syntax, maybe the runtime is too bloated. Secondly, not all developers might know the language or are comfortable with it.
+You might be thinking, why not just pick a scripting language? You're correct. Any developer could simply choose a scripting language. If one wants a scripting language, one is free to embed it but not all developers want to use a scripting language and they could have various reasons like performance, syntax, maybe the runtime is too bloated. Secondly, not all developers might know the language or are comfortable with it. Perhaps for the sake of consistency with the code base, they want the entire code to be in one language.
 
+Whatever the reasons may be, the usual options are to use a scripting language, whether it uses a JIT or not, or use native machine code shared libraries/modules plugin system. Tagha works similar to the Quake III virtual machine by combining the best of both worlds, using x86 like ISA that is bytecode interpreted. Unlike the Quake III VM, Tagha does NOT use a JIT, it's meant to be fast on its own.
 
 The Rationale for Tagha is...
 + 1. give C (and by extension C++) binary portability.
