@@ -1,7 +1,7 @@
 Welcome to the Tagha Virtual Machine wiki! the _Wiki is always **being updated to account for iterative changes.**_
 
 ## Purpose:
-The purpose for Tagha's existence is to utilize C as an embeddable scripting language or, for better words, Tagha is an embeddable runtime environment meant to execute C code that's compiled to Tagha bytecode. Tagha was designed to be used as a viable alternative to a C plugin architecture via dynamically loaded dll's, especially with the advantage of being able to run C code without having to recompile the dll's for different operating systems and ABIs at the cost of native machine code performance.
+The purpose for Tagha's existence is to utilize C as an embeddable scripting language or, for better words, Tagha is an embeddable runtime environment meant to execute C code that's been compiled to Tagha bytecode via compiler. Tagha was designed to be used as a viable alternative to a C plugin architecture via dynamically loaded dll's, especially with the advantage of being able to run C code without having to recompile the dll's for different operating systems and ABIs at the cost of native machine code performance.
 
 ## Rationale:
 You might be thinking, why not just pick a scripting language? You're correct. Any developer could simply choose a scripting language. If one wants a scripting language, one is free to embed it but not all developers want to use a scripting language and they could have various reasons like performance, syntax, maybe the runtime is too bloated. Secondly, not all developers might know the language or are comfortable with it. Perhaps for the sake of consistency with the code base, they want the entire code to be in one language.
@@ -15,10 +15,10 @@ The Rationale for Tagha is...
 + 4. have a runtime environment without having dependencies (beyond libc of course)
 + 5. be portable and embeddable for any program and platform.
 + 6. be small and minimal.
++ 7. be memory safe.
 
 ## Requirements:
 * C99 compliant C compiler.
-
 
 ### Features
 * register-based virtual machine with 3 different addressing modes to tackle any kind of operation.
@@ -38,6 +38,7 @@ The Rationale for Tagha is...
 * very small. The tagha runtime environment static library is typically under 50kb in size.
 * Tagha is not natively threaded, this is by design, this is so any developer can thread Tagha in anyway you wish whether by having a single VM instance run multiple scripts in a multi-threaded, managed way OR have an array of Tagha VM instances each running their own scripts in a threaded manner.
 * Speed, tagha is very fast for a virtual machine that does not use a JIT.
+* Memory safety. Tagha is memory safe by bounds checking memory to make sure memory isn't from outside a script's data. Memory safety does have the cost of some speed and prevents script's from directly using memory that doesn't belong to it.
 
 
 ![VM Internals and Interaction](https://orig00.deviantart.net/dd80/f/2018/195/2/9/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
