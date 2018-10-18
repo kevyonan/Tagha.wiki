@@ -222,16 +222,16 @@ So now let's implement that in our TASM assembly language!
 	movi	rbeth, 1
 	st4 [rbp-4], rsemkath ; store 1st param to local frame.
 	
-# if( i<=1 )
+; if( i<=1 )
 	cmp	rsemkath, rbeth ; n==1?
 	jz	.cont ; return 1;
 	
-# return 1;
+; return 1;
 	mov ralaf, rbeth ; set return value to 1.
-	ret ; 1 bytes
+	ret
 	
 .cont:
-# return i * factorial(i-1);
+; return i * factorial(i-1);
 	ld4 ralaf, [rbp-4] ; load 1st param that was previously stored to frame.
 	sub ralaf, rbeth ; subtract by 1
 	mov rsemkath, ralaf ; set semkath to new value in alaf.
