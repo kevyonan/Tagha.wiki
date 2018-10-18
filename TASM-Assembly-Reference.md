@@ -52,6 +52,11 @@ the `$native` directive exists to expose the the C or C++ native to the script. 
 $native %malloc
 ```
 
+#### safe(mode)
+Given that tagha was made as a VM to run C compiled bytecode, memory safety can sometimes be a necessary feature. For the sake of performance, safety mode is turned OFF for scripts. To enable safety mode, tasm scripts need the "safe" or "safemode" directive (both do the same thing).
+
+Safety mode ONLY does memory bounds checking, which will effectively sandbox scripts from directly using any outside memory!
+
 # Code Syntax
 ### Functions
 In TASM Assembly, operations can _only_ exist within function blocks. Function names must **ALWAYS** start with a `%` percent sign character so that we can separate the name from jump labels. After defining the function name, you must follow the name with a colon `:` and a beginning curly brace `{`. Once a function's code is finished, you must end the block with, you guessed it, an ending curly brace `}`.
@@ -105,28 +110,23 @@ One of the most common ways to input data is through constants or immediate valu
 As mentioned in the registers portion, registers data can be used as memory addresses.
 Dereferencing a register as a memory address has the following format:
 ```asm
-[size register_name +/- constant_offset]
+[register_name +/- constant_offset]
 ```
-In TASM Assembly, since Tagha is byte addressable, you can dereference a memory address in four different sizes!
-* **byte** - size as a char aka int8
-* **half** - size as a short aka int16
-* **long** - size as an int aka int32
-* **word** - size as a long long aka int64
 
 Register-Memory operations also gives you the ability to add (or subtract) an offset to the address you're dereferencing. The offset is calculated in terms of bytes (again Tagha is byte-addressable).
 
 Here's an example where we assume `alaf` contains a memory address and we want to dereference it as an int16:
 ```asm
-[half ralaf + 0]
+st2 [ralaf + 0] ; store 2 bytes
 ```
 
 Conveniently, you don't need the zero since it will not change the address given
 ```asm
-[half ralaf]
+st2 [ralaf] ; store 2 bytes
 ```
 but you do need to do arithmetic for any number higher than 0:
 ```asm
-[half ralaf+2]
+st2 [ralaf+2]
 ```
 which is necessary for cases such as arrays or structs.
 
@@ -136,8 +136,8 @@ Now that we've gotten the 3 data operations covered, we can go back to our `main
 ```asm
 ; create "main" and its code block!
 %main: {
-    mov ralaf, 2 ; set alaf's value to 2
-    mov rbeth, 1 ; set beth's value to 1
+    movi ralaf, 2 ; set alaf's value to 2
+    movi rbeth, 1 ; set beth's value to 1
     add ralaf, rbeth ; add beth to alaf, modifying alaf. alaf is now "3"
     ret
 }
@@ -148,9 +148,11 @@ In the example above, we show how we can work directly with immediate values and
 ```asm
 ; create "main" and its code block!
 %main: {
-    mov ralaf, 2 ; set alaf's value to 2
-    mov [byte rbp-1], 1 ; set a byte value within main's stack frame.
-    add ralaf, [byte rbp-1] ; add the byte value to alaf, modifying alaf. alaf is now "3"
+    movi ralaf, 2 ; set alaf's value to 2
+    movi rbeth, 1
+    st1 [rbp-1], rbeth ; set a byte value within main's stack frame.
+    ld1 rgamal, [rbp-1] ; load byte to register gamal.
+    add ralaf, rgamal ; add the byte value to alaf, modifying alaf. alaf is now "3"
     ret
 }
 ```
@@ -160,9 +162,10 @@ We could also `add` the values the other way around!
 ```asm
 ; create "main" and its code block!
 %main: {
-    mov ralaf, 2 ; set alaf's value to 2
-    mov [byte rbp-1], 1 ; set a byte value within main's stack frame.
-    add [byte rbp-1], ralaf ; add alaf to the byte value, modifying the address location. the address now contains "3"
+    movi ralaf, 2 ; set alaf's value to 2
+    movi rbeth, 1
+    add ralaf, rbeth ; add alaf to the byte value, 
+    st1 [rbp-1], ralaf ; modifying the address location. the address now contains "3"
     ret
 }
 ```
@@ -216,25 +219,26 @@ def factorial(i:int) -> int:
 So now let's implement that in our TASM assembly language!
 ```asm
 %factorial: {
-    sub	rsp, 16 ; increase factorial's stack frame by 16 bytes
-    mov	[long rbp-4], rsemkath ; semkath contains the 1st parameter to the function, copy it to stack frame.
+	movi	rbeth, 1
+	st4 [rbp-4], rsemkath ; store 1st param to local frame.
 	
-; if( i<=1 )
-    cmp	[long rbp-4], 1 ; compare the value
-    jz	.continue ; if the comparison operation is false, jump to the .continue label!
-
-; return 1;
-    mov ralaf, 1 ; if control flow ends up here, it's because the comparison operation was true!
-    ret ; return with the return value as 1
-
-.continue:
-; return i * factorial(i-1);
-    mov ralaf, [long rbp-4]
-    sub ralaf, 1 ; i-1
-    mov rsemkath, ralaf
-    call %factorial
-    mul ralaf, [long rbp-4] ; multiply alaf with the local value, alaf contains the return value.
-    ret
+# if( i<=1 )
+	cmp	rsemkath, rbeth ; n==1?
+	jz	.cont ; return 1;
+	
+# return 1;
+	mov ralaf, rbeth ; set return value to 1.
+	ret ; 1 bytes
+	
+.cont:
+# return i * factorial(i-1);
+	ld4 ralaf, [rbp-4] ; load 1st param that was previously stored to frame.
+	sub ralaf, rbeth ; subtract by 1
+	mov rsemkath, ralaf ; set semkath to new value in alaf.
+	call %factorial ; recursive call
+	ld4 rgamal, [rbp-4] ; load 1st param again but to gamal.
+	mul ralaf, rgamal ; multiply return value from recursive call with gamal.
+	ret
 }
 ```
 
@@ -246,7 +250,7 @@ Tagha's calling convention requires the first 8 arguments be put in registers `s
 To actually give `factorial` arguments and call it from tasm asm code, we must set the `semkath` register to a numeric value and then call `factorial`, here's an example.
 ```asm
 %main: {
-    mov rsemkath, 5
+    movi rsemkath, 5
     call %factorial
     ret
 }
