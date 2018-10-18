@@ -40,10 +40,10 @@ uintptr_t value.
 intptr_t value.
 
 ### Float
-32-bit float value. exists only if *__TAGHA_FLOAT32_DEFINED* is defined.
+32-bit float value. exists only if `__TAGHA_FLOAT32_DEFINED` is defined.
 
 ### Double
-64-bit float value. exists only if *__TAGHA_FLOAT64_DEFINED* is defined.
+64-bit float value. exists only if `__TAGHA_FLOAT64_DEFINED` is defined.
 
 ### PtrBool
 pointer to bool value.
