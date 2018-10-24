@@ -95,7 +95,14 @@ constant C string (pointer to const char) of the name of the native function.
 
 ### NativeCFunc
 pointer to native C function (C++ interface has it's own implementation).
-The native must have the signature: `void (*)(struct Tagha *vm, union TaghaVal *ret, size_t args, union TaghaVal params[]);`
+The native must have the signature:
+
+```c
+void (*)(struct Tagha *vm, union TaghaVal *ret, size_t args, union TaghaVal params[]);
+```
+
+`ret` should not alias `params` and vice versa.
+
 
 # Functions/Methods
 
@@ -332,7 +339,11 @@ constant C-style string (pointer to const char) of the name of the native functi
 
 ### NativeFunc
 pointer to native C++ function.
-The native must have the signature: `void (*)(class CTagha *, union TaghaVal *, size_t, union TaghaVal []);`
+The native must have the signature:
+
+```c
+void (*)(class CTagha *vm, union TaghaVal *ret, size_t args, union TaghaVal params[]);
+```
 
 
 ## Class CTagha
