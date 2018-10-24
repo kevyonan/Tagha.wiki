@@ -99,7 +99,7 @@ Registers are special locations in a CPU that store data. All registers in Tagha
 * **_rqof_** - in a function/native call, holds the 5th parameter.
 * **_rreesh_** - in a function/native call, holds the 6th parameter.
 * **_rsheen_** - in a function/native call, holds the 7th parameter.
-* **_rtaw_** - in a function/native call, holds the 8th parameter. any more parameters are dumped to the stack.
+* **_rtaw_** - in a function/native call, holds the 8th parameter. if more than 8 params, all params are dumped to the stack.
 * **_rsp -_** stack pointer, it's wise **NOT** to directly change the value of this register or you'll cause crashes.
 * **_rbp_** - base pointer aka the call frame pointer. Useful for referencing local function data.
 
