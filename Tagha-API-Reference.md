@@ -341,7 +341,7 @@ constant C-style string (pointer to const char) of the name of the native functi
 pointer to native C++ function.
 The native must have the signature:
 
-```c
+```c++
 void (*)(class CTagha *vm, union TaghaVal *ret, size_t args, union TaghaVal params[]);
 ```
 
