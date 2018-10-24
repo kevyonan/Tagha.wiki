@@ -11,17 +11,18 @@ To be a worthy abstracted C runtime environment, giving Tagha runtime speed is a
 * Local function data should be aligned by a 16 byte boundary.
 * `long`, `size_t`, and `long long` should be 8 bytes in data size.
 * all binary math operations assume both operands are the same size.
-* Function calling convention is through the registers first and then stack, calling convention uses registers `rsemkath` to `rtaw` for the first 8 arguments, the remaining arguments are then pushed to the stack. `semkath` will contain the 1st argument up to `rtaw` which will contain the 8th argument.
-* for C++, `rsemkath` will contain the `this` pointer.
+* Bytecode Function calling convention is through the registers first and then stack, calling convention uses registers `rsemkath` to `rtaw` for the first 8 arguments. `semkath` will contain the 1st argument up to `rtaw` which will contain the 8th argument, remaining params will be dumped to the stack.
+* for C++, the `this` pointer will be contained in `rsemkath`.
 * Function return values always return in the `ralaf` register (`ralaf` is the accumulator though it's general purpose). This includes return values for natives. If the return data is larger than 64-bits, then optimize the function to take a hidden pointer obviously.
 * For consistency with natives, all native functions returning a struct scalar must be optimized to pass a hidden pointer instead if the struct scalar is not small enough to fit in a register.
-* In order to accommodate for natives, Tagha requires that explicitly `extern`'d functions must emit native-oriented syscall opcodes.
+* In order to accommodate for natives, Tagha requires, if possible, that explicitly `extern`'d functions must emit native-oriented syscall opcodes.
 Example:
 ```c
 extern int puts(const char *);
 ```
 
-* Calling convention for exported C natives is the same as normal bytecode functions, registers `semkath` to `taw` will contain the first 8 arguments, remaining arguments are dumped to the stack.
+* Calling convention for exported C natives requires that if a native takes 8 or less parameters, then registers `semkath` to `taw` will contain the first 8 arguments.
+* If the exported native requires more than 8 parameters, then ALL parameters shall be dumped to the stack with the arguments pushed from right to left (cdecl).
 * `argc` and `argv` are implemented in scripts but `env` variable is not implemented (I see no reason to implement as of currently).
 
 # Tagha Script File Format
