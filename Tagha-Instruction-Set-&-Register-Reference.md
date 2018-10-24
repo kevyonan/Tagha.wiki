@@ -472,14 +472,13 @@ same as NEQ but for floating point values. Math is done for the largest data wid
 All opcodes take up a single byte and additional bytes depending on whether they operate on registers, immediate values, or doing memory operations.
 
 Here's a crude ASCII art of the instruction encodings for Tagha opcodes:
-
 -------------------------------------------------
-| byte: opcode                                                         |
-| byte: opcode | byte: register id                                   |
-| byte: opcode | byte: dest reg | byte: src reg                     |
-| byte: opcode | 8 bytes: imm (immediate) value                 |
-| byte: opcode | byte: register id | 8 bytes: imm value          |
-| byte: opcode | byte: dest reg | byte: src reg | 4 bytes: offset |
+* | byte: opcode                                                         |
+* | byte: opcode | byte: register id                                   |
+* | byte: opcode | byte: dest reg | byte: src reg                     |
+* | byte: opcode | 8 bytes: imm (immediate) value                 |
+* | byte: opcode | byte: register id | 8 bytes: imm value          |
+* | byte: opcode | byte: dest reg | byte: src reg | 4 bytes: offset |
 -------------------------------------------------
 
 # Calling Convention
