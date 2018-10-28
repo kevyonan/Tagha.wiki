@@ -16,10 +16,10 @@ The purpose for Tagha's existence is to utilize C as an embeddable scripting lan
 * C99 compliant C compiler.
 
 ### Features
-* register-based virtual machine with 3 different addressing modes to tackle any kind of operation.
-* 22 **general purpose registers** + 3 reserved-use (stack pointers and instruction pointer) registers.12
-* self-contained.
-* has its own implementation of libc specially for TaghaVM.
+
+* Self-contained, meaning that everything the code base needs is packaged together and there's no dependencies except for C standard lib obviously.
+* Has its own, open source implementation of libc.
+* Register-based virtual machine that handles immediate values, register, and memory operations.
 * floats and doubles are supported on the same floating point opcodes through addressing modes.
 * uses computed goto dispatches (the ones that use a void\*) which is 20%-25% faster than a switch {[citation](http://eli.thegreenplace.net/2012/07/12/computed-goto-for-efficient-dispatch-tables)}.
 * Tagha is "64-bit" as the registers and memory addresses are 64-bit. (may run slower on 32-bit systems/OSes)
