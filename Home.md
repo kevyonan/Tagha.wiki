@@ -42,8 +42,3 @@ The purpose for Tagha's existence is to utilize C as an embeddable scripting lan
 * A: The design choices I gave to TaghaVM was to be minimal, fast, and with little-to-no dependencies except for a few C standard library functions. To achieve this, I needed to use C which allowed me to manipulate memory as fast and seamless as possible. I'm aware C++ allows me to manipulate memory but it's not without trouble. Secondly, TaghaVM should be no bother to C++ programmers since a C++ interface is available from `tagha.h`.
 * Q: _**Can TaghaVM be used to implement any language?**_
 * A: Yes but not perfectly. If we take Lua's example, Lua values are entirely pointers to a tagged union type in which the types are either a float value, string, or table/hashmap. Since most of TaghaVMs registers are general-purpose (can hold/use memory locations), they can hold/use the Lua values themselves but Lua's high level opcodes would have to be broken up into lower level operations since Tagha is a low-level VM that operates upon the byte sizes of the data, regardless of their actual types. This could possibly result in worse performance than just running Lua's code on its respective VM.
-
-
-
-![VM Internals and Interaction](https://orig00.deviantart.net/dd80/f/2018/195/2/9/tagha_vm_internal_structure_by_assyrianic-dbn60gr.png)
-* General rundown how a script gets made and then executed.
