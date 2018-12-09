@@ -3,33 +3,31 @@
 * [Exporting Host Functionality](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!-(C)#exporting-host-functionality-to-scripts)
 * [Script - Native Communication](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!-(C)#script--native-communication)
 * [Script - Host Sharing](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!-(C)#script--host-sharing)
-
 # Intro
 Thank you for choosing Tagha as your runtime environment/scripting engine! Tagha has a wide range of API functions to help you get as much control as possible to data to and from scripts. Let's get started!
 
 # Baby Steps
+
 Let's first learn how to embed Tagha with this small, minimal as possible example of a host application:
 ```c
-// file: 'myapp.c'
 #include <stdio.h>
 #include <stdlib.h>
 #include "tagha.h"
 
-int main(int argc, char **argv)
+int main(int argc, char *argv[])
 {
-	// we first create our virtual machine instance
-	struct Tagha vm;
-
-	// initialize Tagha system with a pointer to a script.
-	// assume "GetScript" is a real function.
-	void *script = GetScript();
-	Tagha_Init(&vm, script);
-
-	// Execute our script!
-	Tagha_RunScript(&vm, 0, NULL);
+	/* make our script instance. */
+	struct TaghaModule *script = tagha_module_new_from_file("script.tbc");
+	
+	/* call 'main' with no command-line arguments. */
+	tagha_module_run(script, 0, NULL);
+	
+	/* clean up script, pointer will be set to NULL. */
+	tagha_module_free(&script);
 }
 ```
-As you can see, all you do is instantiate, initialize, load, execute, then free! If you need to know what API is wholly available to use, check out the [API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference).
+
+As you can see, all you do is instantiate, execute, then free! If you need to know what API is wholly available to use, check out the [API Reference](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha-API-Reference).
 
 ## Running
 After you've compiled the example code above, your app will run whatever script you have loaded onto Tagha's system.
@@ -37,15 +35,15 @@ After you've compiled the example code above, your app will run whatever script 
 # Exporting Host Functionality to Scripts
 What good is embedding a scripting system if your scripts cannot use your host application's code? A staple feature of any scripting language is "hooking/binding" a function from the host to scripts. In Tagha, similar to Java and Pawn, hook functions are called **Natives**. Natives must follow a specific function prototype to properly use. Here is that prototype:
 ```c
-void Native_FuncName(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args]);
+void native_func_name(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args]);
 ```
-A little hard to work with at first but here's some explanation: `vm` is a pointer to the VM environment that's calling the native function, `params` is an `args`-sized array that contains each argument, the first argument starts at 0, `retval` is a pointer for returning data back to the script, and `args` is the amount of arguments given to the native function when it's called.
+A little hard to work with at first but here's some explanation: `ctxt` is a pointer to the module that's calling the native function, `params` is an `args`-sized array that contains each argument, the first argument starts at 0, `retval` is a pointer for returning data back to the script, and `args` is the amount of arguments given to the native function when it's called.
 
 If you're wondering how would `retval` return data, returning only requires you to pick the data type you want to return, here's an example:
 ```c
 /* float give_hundred(void); */
 static void
-Native_give_hundred(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+native_give_hundred(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	retval->Float = 100.f;
 }
@@ -55,40 +53,38 @@ As you can see in the example above, the script-side prototype of the function t
 ## How to Register Natives
 Of course, how could any script use your natives if Tagha's runtime system doesn't know they exist? Another staple of scripting languages is the process of registering your hook functions. Here's how to register natives for Tagha using both the minimal embedding example AND the native example!
 ```c
-// file: 'myapp.c'
+/* file: 'myapp.c' */
 #include <stdio.h>
 #include <stdlib.h>
 #include "tagha.h"
 
 /* float give_hundred(void); */
 static void
-Native_give_hundred(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[static args])
+native_give_hundred(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[static args])
 {
 	retval->Float = 100.f;
 }
 
 int main(int argc, char **argv)
 {
-	// we first create our virtual machine instance
-	struct Tagha vm;
+	/* make our script instance. */
+	struct TaghaModule *script = tagha_module_new_from_file("script.tbc");
 
-	// initialize Tagha system with a pointer to a script.
-	// assume "GetScript" is a real function.
-	void *script = GetScript();
-	Tagha_Init(&vm, script);
-
-	// before execution, register our natives!
-	const struct NativeInfo myapp_natives[] = {
-		{"give_hundred", Native_give_hundred},
+	/* before execution, register our natives! */
+	const struct TaghaNative myapp_natives[] = {
+		{"give_hundred", native_give_hundred},
 		{NULL, NULL}
 	};
-	Tagha_RegisterNatives(&vm, myapp_natives);
+	tagha_module_register_natives(script, myapp_natives);
 
-	// Execute our script!
-	Tagha_RunScript(&vm, 0, NULL);
+	/* call 'main' with no command-line arguments. */
+	tagha_module_run(script, 0, NULL);
+	
+	/* clean up script, pointer will be set to NULL. */
+	tagha_module_free(&script);
 }
 ```
-As you can see in the example, to properly register your host application's natives, you bind them to a string literal which will be used as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name that scripts must use to invoke "`Native_give_hundred`" itself. the end of the registration array must **always** be `NULL` so the registrar function can know when to stop iterating through the array.
+As you can see in the example, to properly register your host application's natives, you bind them to a string literal which will be used as its script-side name and wrap it to an array, so "`give_hundred`" will be the function name that scripts must use to invoke "`native_give_hundred`" itself. the end of the registration array must **always** be `NULL` so the registrar function can know when to stop iterating through the array.
 
 ## Script <==> Native Communication
 In the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return different values or pointers, some will even take arguments whether copy by value or by reference.
@@ -102,19 +98,19 @@ struct Player {
 	uint32_t ammo;
 };
 /* void f(struct player *p); */
-static void native_f
-(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+static void native_print_player_info(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
-	// get first arg which is the address to our data.
-	// cast the void* to a struct Player*, done implicitly in C.
+	/* get first arg which is the address to our data.
+	 * cast the void * to a struct Player *, done implicitly in C.
+	 */
 	struct Player *player = params[0].Ptr;
 	if( !player )
 		return;
 	
-	printf("native_f :: ammo: %" PRIu32 " | health: %" PRIu32 " | speed: %f\n", player->ammo, player->health, player->speed);
+	printf("native_print_player_info :: ammo: %" PRIu32 " | health: %" PRIu32 " | speed: %f\n", player->ammo, player->health, player->speed);
 }
 ```
-In the example above, we use a kind of video game-like data as an example and print out its data. It should be noted that the VM relies on the ordering of the members when executing as the VM is little endian and only works on little endian systems.
+In the example above, we use a kind of video game-like data as an example and print out its data. It should be noted that the module relies on the ordering of the members when executing as the module's VM is little endian and only works on little endian systems.
 
 
 ### Returning Pointers.
@@ -127,13 +123,13 @@ struct Player {
 };
 /* int *ip(struct player *p); */
 static void native_ip
-(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	struct Player *player = params[0].Ptr;
 	if( !player )
 		return;
 
-	// return the address of the 4-byte int member "health" value.
+	/* return the address of the 4-byte int member "health" value. */
 	retval->Ptr = &player->health;
 }
 ```
@@ -145,9 +141,9 @@ By using `malloc` and making a native around it, I can demonstrate to you how to
 ```c
 /* void *malloc(size_t size); */
 static void native_malloc
-(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
-	// size_t is 8 bytes on 64-bit systems
+	/* size_t is 8 bytes on 64-bit systems */
 	retval->Ptr = malloc(params[0].UInt64);
 }
 ```
@@ -158,8 +154,8 @@ Unfortunately, script's cannot use it directly in a clean way because the pointe
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c
 /* void free(void *ptr); */
-static void native_free
-(struct Tagha *vm, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+static void native_print_player_inforee
+(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	void *ptr = params[0].Ptr;
 	free(ptr), ptr=NULL;
@@ -175,22 +171,24 @@ Sometimes, there are cases when your host application needs to call a script def
 
 Calling a function by name uses a simple API method, here's the example:
 ```c
-void CallScriptEvent(struct Tagha *vm)
+void CallScriptEvent(struct TaghaModule *ctxt)
 {
-	Tagha_CallFunc(vm, "MyFunction", 0, NULL);
+	tagha_module_call(ctxt, "MyFunction", 0, NULL, NULL);
 }
 ```
 In the example above, "MyFunction" is assumed to take no arguments.
 
 Here's an example showing WITH passing arguments AND retrieving a return value. First thing required is that we push the values we want to pass to the function. Always push the last argument first and the first argument last:
 ```c
-uint32_t factorialOfTen(struct Tagha *vm)
+uint32_t factorialOfTen(struct TaghaModule *ctxt)
 {
-	// factorial takes a single, unsigned 4-byte int.
-	// push a single argument (hence first arg is 1).
-	// union TaghaVal argument must be an array but a pointer can be used as array.
-	Tagha_CallFunc(vm, "factorial", 1, &(union TaghaVal){.UInt32=10});
-	return Tagha_GetReturnValue(vm).UInt32;
+	/* factorial takes a single, unsigned 4-byte int.
+	 * push a single argument (hence first arg is 1).
+	 * union TaghaVal argument must be an array but a pointer can be used as array.
+	 */
+	union TaghaVal retval = {0};
+	tagha_module_call(vm, "factorial", 1, &(union TaghaVal){.UInt32=10}, &retval);
+	return retval.UInt32;
 }
 ```
 From the example above, we call a recursive function called "factorial" and pass a single argument to it. In order to be able to push ANY type of data, we have to pass our data as an array of `union TaghaVal`.
@@ -202,18 +200,18 @@ Calling a script function is a relatively cheap process **BUT, you (the programm
 ### Retrieving a Script-side Global Variable
 There are certain cases where we have data that needs to be tracked globally, especially data that is tracked globally in our tagha scripts. For retrieving a script-side global variable, we require one more API method:
 ```c
-void ResetScriptGlobals(struct Tagha *vm)
+void reset_script_globals(struct TaghaModule *ctxt)
 {
-	int *restrict iWindowsOpen = Tagha_GetGlobalVarByName(pSys, "g_iWindowsOpen");
-	if( !iWindowsOpen )
+	int *restrict windows_open = tagha_module_get_globalvar_by_name(ctxt, "g_pwindows_open");
+	if( !windows_open )
 		return;
-	*iWindowsOpen = 0;
+	*windows_open = 0;
 
-	int *restrict iWindowColors = Tagha_GetGlobalVarByName(pSys, "g_iWindowColors");
-	iWindowColors[0] = 0; iWindowColors[1] = 0; iWindowColors[2] = 0; iWindowColors[3] = 0;
+	int *restrict windows_colors = tagha_module_get_globalvar_by_name(ctxt, "g_windows_colors");
+	windows_colors[0] = 0; windows_colors[1] = 0; windows_colors[2] = 0; windows_colors[3] = 0;
 }
 ```
-In this example, we get the data of a global variable that is assumed to named `g_iWindowsOpen`. `g_iWindowsOpen` is supposed to be compiled in the global data table as a 4 byte integer. `Tagha_GetGlobalVarByName` always returns a `void*` to the script's area of memory that the global's data resides in, so it's necessary to cast and null-check the returned pointer in the event the script doesn't actually have the global var. Just like any global, you can directly modify `g_iWindowsOpen` from its pointer to whatever value you wish.
+In this example, we get the data of a global variable that is assumed to named `g_pwindows_open`. `g_pwindows_open` is supposed to be compiled in the global data table as a 4 byte integer. `tagha_module_get_globalvar_by_name` always returns a `void*` to the script's area of memory that the global's data resides in, so it's necessary to cast and null-check the returned pointer in the event the script doesn't actually have the global var. Just like any global, you can directly modify `g_pwindows_open` from its pointer to whatever value you wish.
 
 
 ### Sending command arguments to Scripts
@@ -225,31 +223,30 @@ Scripts themselves can directly use `argc` and `argv` but arguments MUST be set 
 ```c
 int main()
 {
-	// we first create our virtual machine instance
-	struct Tagha vm;
+	/* make our script instance. */
+	struct TaghaModule *script = tagha_module_new_from_file("script.tbc");
 
-	// initialize Tagha system with a pointer to a script.
-	// assume "GetScript" is a real function.
-	void *script = GetScript();
-	Tagha_Init(&vm, script);
-
-	// Execute our script!
+	/* Execute our script! */
 	char force[] = "--force";
 	char *args[] = {
-		argv[1], // set string as our script name + dir.
-		force, // pass custom argument.
-		NULL // end the array with a NULL ptr.
+		argv[1], /* set string as our script name + dir. */
+		force, /* pass custom argument. */
+		NULL /* end the array with a NULL ptr. */
 	};
-	Tagha_RunScript(&vm, 2, args);
+	tagha_module_run(script, 2, args);
+	
+	/* clean up script, pointer will be set to NULL. */
+	tagha_module_free(&script);
 }
 ```
-As you see in the example, we create an array of strings which will be passed to `Tagha_RunScript`. `Tagha_RunScript` will copy the contents of the strings and resize the `argv` vector as necessary. Note that you MUST end the array with `NULL` just like with registering natives. This is *required* as part of the C standards.
+As you see in the example, we create an array of strings which will be passed to `tagha_module_run`. `tagha_module_run` will copy the contents of the strings and resize the `argv` vector as necessary. Note that you MUST end the array with `NULL` just like with registering natives. This is *required* as part of the C standards.
 
 After setting up the arguments, your script can now utilize `argv` and `argc`:
 ```c
+/* script-side */
 int main(int argc, char *argv[])
 {
-	// prints '--force'.
+	/* prints '--force'. */
 	puts(argv[1]);
 }
 ```
