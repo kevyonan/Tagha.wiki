@@ -267,7 +267,7 @@ int main(GtkWindow *w, const size_t numbuttons, GtkWidget *buttons[static numbut
 ```
 
 Achieving this is no different than simply calling another function by name. We make an array of `union TaghaVal` and fill it with our arguments.
-**NOTE: If the argument you want presented is an array of pointers, you MUST use another array of `union TaghaVal` to store those pointers but this is only necessary if your system is less than 64-bit.**
+**NOTE: If an argument you want to pass is an array of pointers and the pointer size on your system is less than 64-bit, you MUST use another array of `union TaghaVal` to store those pointers or else the array indexing will be corrupted.**
 
 Here's a full example of how to create our custom main with the arguments above on our host side.
 ```c
@@ -277,6 +277,8 @@ int32_t run_custom_main(struct TaghaModule *ctxt, GtkWindow *w, const size_t num
 	main_args[0].Ptr = w;
 	main_args[1].SizeInt = numbuttons;
 	if( sizeof(intptr_t)<sizeof(int64_t) ) {
+		/* if pointer sizes are less than 64-bit, we pad out the ptr array with 'union TaghaVal'.
+		 */
 		union TaghaVal ptr_padder[numbuttons]; memset(ptr_padder, 0, sizeof(union TaghVal) * numbuttons);
 		for( size_t i=0 ; i<numbuttons ; i++ )
 			ptr_padder[i].Ptr = buttons[i];
