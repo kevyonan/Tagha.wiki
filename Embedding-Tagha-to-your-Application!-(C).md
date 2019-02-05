@@ -4,6 +4,7 @@
  * [Script - Native Communication](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!-(C)#script--native-communication)
  * [Script - Host Sharing](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!-(C)#script--host-sharing)
  * [Custom Main Arguments](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!-(C)#giving-main-custom-arguments)
+ * [Natives that take a 'va_list' argument](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Embedding-Tagha-to-your-Application!-(C)#va_list-arguments)
 
 # Intro
 Thank you for choosing Tagha as your runtime environment/scripting engine! Tagha has a wide range of API functions to help you get as much control as possible to data to and from scripts. Let's get started!
@@ -62,7 +63,7 @@ Of course, how could any script use your natives if Tagha's runtime system doesn
 
 /* float give_hundred(void); */
 static void
-native_give_hundred(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[static args])
+native_give_hundred(struct TaghaModule *const ctxt, union TaghaVal *const restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	retval->Float = 100.f;
 }
@@ -92,15 +93,15 @@ As you can see in the example, to properly register your host application's nati
 In the last segment, we had a single native return a 4-byte float value of '100.f' but realistic natives from a host application wouldn't always be that simple. Many natives would probably return different values or pointers, some will even take arguments whether copy by value or by reference.
 
 ### Passing Structs by Reference
-Let's create a native that returns nothing but takes a specific struct pointer! For example, assume the function prototype `void f(struct Player *);`
+Let's create a native that returns nothing but takes a specific struct pointer! For example, assume the function prototype `void print_player_info(struct Player *);`
 ```c
 struct Player {
 	float	speed;
 	uint32_t health;
 	uint32_t ammo;
 };
-/* void f(struct player *p); */
-static void native_print_player_info(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+/* void native_print_player_info(struct player *p); */
+static void native_print_player_info(struct TaghaModule *const ctxt, union TaghaVal *const restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	/* get first arg which is the address to our data.
 	 * cast the void * to a struct Player *, done implicitly in C.
@@ -125,7 +126,7 @@ struct Player {
 };
 /* int *ip(struct player *p); */
 static void native_ip
-(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+(struct TaghaModule *const ctxt, union TaghaVal *const restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	struct Player *player = params[0].Ptr;
 	if( !player )
@@ -143,7 +144,7 @@ By using `malloc` and making a native around it, I can demonstrate to you how to
 ```c
 /* void *malloc(size_t size); */
 static void native_malloc
-(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+(struct TaghaModule *const ctxt, union TaghaVal *const restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	/* size_t is 8 bytes on 64-bit systems */
 	retval->Ptr = malloc(params[0].UInt64);
@@ -156,8 +157,8 @@ Unfortunately, script's cannot use it directly in a clean way because the pointe
 A good and last example would be `free` implemented as a native which takes a pointer to de-allocate:
 ```c
 /* void free(void *ptr); */
-static void native_print_player_inforee
-(struct TaghaModule *ctxt, union TaghaVal *restrict retval, const size_t args, union TaghaVal params[restrict static args])
+static void native_free
+(struct TaghaModule *const ctxt, union TaghaVal *const restrict retval, const size_t args, union TaghaVal params[restrict static args])
 {
 	void *ptr = params[0].Ptr;
 	free(ptr), ptr=NULL;
@@ -173,7 +174,7 @@ Sometimes, there are cases when your host application needs to call a script def
 
 Calling a function by name uses a simple API method, here's the example:
 ```c
-void CallScriptEvent(struct TaghaModule *ctxt)
+void CallScriptEvent(struct TaghaModule *const ctxt)
 {
 	tagha_module_call(ctxt, "MyFunction", 0, NULL, NULL);
 }
@@ -182,7 +183,7 @@ In the example above, "MyFunction" is assumed to take no arguments.
 
 Here's an example showing WITH passing arguments AND retrieving a return value. First thing required is that we push the values we want to pass to the function. Always push the last argument first and the first argument last:
 ```c
-uint32_t factorialOfTen(struct TaghaModule *ctxt)
+uint32_t factorialOfTen(struct TaghaModule *const ctxt)
 {
 	/* factorial takes a single, unsigned 4-byte int.
 	 * push a single argument (hence first arg is 1).
@@ -202,7 +203,7 @@ Calling a script function is a relatively cheap process **BUT, you (the programm
 ### Retrieving a Script-side Global Variable
 There are certain cases where we have data that needs to be tracked globally, especially data that is tracked globally in our tagha scripts. For retrieving a script-side global variable, we require one more API method:
 ```c
-void reset_script_globals(struct TaghaModule *ctxt)
+void reset_script_globals(struct TaghaModule *const ctxt)
 {
 	int *restrict windows_open = tagha_module_get_globalvar_by_name(ctxt, "g_pwindows_open");
 	if( !windows_open )
@@ -227,7 +228,7 @@ int main()
 {
 	/* make our script instance. */
 	struct TaghaModule *script = tagha_module_new_from_file("script.tbc");
-
+	
 	/* Execute our script! */
 	char force[] = "--force";
 	char *args[] = {
@@ -271,7 +272,7 @@ Achieving this is no different than simply calling another function by name. We 
 
 Here's a full example of how to create our custom main with the arguments above on our host side.
 ```c
-int32_t run_custom_main(struct TaghaModule *ctxt, GtkWindow *w, const size_t numbuttons, GtkWidget *buttons[static numbuttons])
+int32_t run_custom_main(struct TaghaModule *const ctxt, GtkWindow *const w, const size_t numbuttons, GtkWidget *const buttons[static numbuttons])
 {
 	union TaghaVal main_args[3] = { {0},{0},{0} };
 	main_args[0].Ptr = w;
@@ -290,3 +291,31 @@ int32_t run_custom_main(struct TaghaModule *ctxt, GtkWindow *w, const size_t num
 	}
 }
 ```
+
+### va_list Arguments
+
+Bytecode compiled functions do not have the same calling convention as natives, the reasons for this limitation are purely for performance reasons but the Tagha API also has a way of resolving this. Tagha's API has an implementation of `va_list` that natives can directly use when dealing with bytecode calling convention.
+
+For our example function that uses a va_list from bytecode as an argument, we will make a native that calculates the average of a variadic amount of integer numbers given!
+
+```c
+/* int32_t va_int32_averages(va_list args); */
+void native_va_int32_averages
+(struct TaghaModule *const ctxt, union TaghaVal *const restrict retval, const size_t args, union TaghaVal params[restrict static args])
+{
+	const struct Tagha_va_list *const restrict valist = params[0].Ptr;
+	int32_t res = 0;
+	for( size_t i=0 ; i<valist->Args ; i++ )
+		res += valist->Area.PtrSelf[i].Int32;
+	retval->Int32 = res / valist->Args;
+}
+```
+
+Here's the example step by step:
+The first param will contain a pointer to Tagha's implementation of a `va_list` struct.
+the struct has two fields: `Args` & `Area`.
+`Area` is a pointer-array (as type `union TaghaVal`) that stores the arguments of the `va_list`.
+`Args` is an integer (of type `uint64_t`) that stores the size of the pointer-array of `Area`.
+
+With the Area, we dereference and retrieve `int32_t` values from it and add it with our `res` variable.
+Finally we get the average calculation by dividing `res` with the `Args` member of our `va_list` struct implementation.
