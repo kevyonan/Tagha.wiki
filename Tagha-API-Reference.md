@@ -2,139 +2,137 @@
 
 # Datatypes
 
-## Union TaghaVal
-### Bool
+## Union TaghaVal (Typedef'd as "UTaghaVal")
+
+### boolean
 boolean value.
 
-### Int8
+### int8
 signed char value.
 
-### Int16
+### int16
 signed short value.
 
-### Int32
-signed long value.
+### int32
+signed int value.
 
-### Int64
+### int64
 signed long long value.
 
-### UInt8
+### uint8
 unsigned char value.
 
-### UInt16
+### uint16
 unsigned short value.
 
-### UInt32
-unsigned long value.
+### uint32
+unsigned int value.
 
-### UInt64
+### uint64
 unsigned long long value.
 
-### SizeInt
+### size
 size_t value.
 
-### UIntPtr
+### ssize
+ssize_t value.
+
+### uintptr
 uintptr_t value.
 
-### IntPtr
+### intptr
 intptr_t value.
 
-### Float
-32-bit float value. exists only if `__TAGHA_FLOAT32_DEFINED` is defined.
+### float32
+32-bit float value. exists only if `TAGHA_FLOAT32_DEFINED` is defined.
 
-### Double
-64-bit float value. exists only if `__TAGHA_FLOAT64_DEFINED` is defined.
+### float64
+64-bit float value. exists only if `TAGHA_FLOAT64_DEFINED` is defined.
 
-### PtrBool
+### ptrbool
 pointer to bool value.
 
-### PtrInt8
+### ptrint8
 pointer to signed char value.
 
-### PtrInt16
+### ptrint16
 pointer to signed short value.
 
-### PtrInt32
-pointer to signed long value.
+### ptrint32
+pointer to signed int value.
 
-### PtrInt64
+### ptrint64
 pointer to signed long long value.
 
-### PtrUInt8
+### ptruint8
 pointer to unsigned char value.
 
-### PtrUInt16
+### ptruint16
 pointer to unsigned short value.
 
-### PtrUInt32
-pointer to unsigned long value.
+### ptruint32
+pointer to unsigned int value.
 
-### PtrUInt64
+### ptruint64
 pointer to unsigned long long value.
 
-### PtrSizeInt
+### ptrsize
 pointer to size_t value.
 
-### PtrFloat
-pointer to 32-bit float value. exists only if `__TAGHA_FLOAT32_DEFINED` is defined.
+### ptrssize
+pointer to ssize_t value.
 
-### PtrDouble
-pointer to 64-bit float value. exists only if `__TAGHA_FLOAT64_DEFINED` is defined.
+### ptrfloat32
+pointer to 32-bit float value. exists only if `TAGHA_FLOAT32_DEFINED` is defined.
 
-### Ptr
+### ptrfloat64
+pointer to 64-bit float value. exists only if `TAGHA_FLOAT64_DEFINED` is defined.
+
+### ptrvoid
 pointer to void type value.
 
-### PtrCStr
-pointer to a C string (const char *)
+### string
+pointer to a C string (const char *).
 
-### PtrSelf
+### ptrself
 pointer to union TaghaVal value.
 
 
-## struct TaghaNative
+## struct TaghaNative (Typedef'd as "STaghaNative")
 
-### Name
+### name
 constant C string (const char *) of the name of the native function.
 
-### NativeCFunc
-pointer to native C function (C++ interface has it's own implementation).
-The native must have the signature: `void (*)(struct TaghaModule *ctxt, union TaghaVal *ret, size_t args, union TaghaVal params[]);`
+### cfunc
+pointer to native C function.
+The native must have the signature: `union TaghaVal (*)(struct TaghaModule *ctxt, size_t args, const union TaghaVal params[]);`
 
 
 ## enum TaghaErrCode
 
-### ErrInstrBounds
+### tagha_err_instr_oob
 integer code that defines an out of bounds error. Value of `-1`.
 
-### ErrNone
+### tagha_err_none
 integer code that defines execution was successful. Value of `0`.
 
-### ErrBadPtr
+### tagha_err_bad_ptr
 integer code that defines either a `NULL` or invalid pointer dereference attempt. Value of `1`.
 
-### ErrMissingFunc
+### tagha_err_no_func
 integer code that defines a missing/NULL bytecode function. Value of `2`.
 
-### ErrMissingNative
+### tagha_err_no_cfunc
 integer code that defines a missing/unresolved/NULL native function. Value of `3`.
 
-### ErrInvalidScript
+### tagha_err_bad_script
 integer code that defines an invalid script during loading. Value of `4`.
 
-### ErrStackSize
+### tagha_err_stk_size
 integer code that defines an invalid stack size given. Value of `5`.
 
-### ErrStackOver
+### tagha_err_stk_overflow
 integer code that defines a stack overflow. Value of `6`.
-
-
-## struct Tagha_va_list
-
-### Area
-member of `union TaghaVal` that is given a pointer of `union TaghaVal` to an array of arguments.
-
-### Args
-member of `uint64_t`, stores the size of the array that is referenced by `Area`.
 
 
 # Functions/Methods
@@ -175,7 +173,7 @@ bool tagha_module_free(struct TaghaModule **module_ref);
 ```
 
 ### Description
-Deallocates a `struct TaghaModule` pointer's data, deallocates the pointer itself, and then sets the pointer to `NULL`.
+Deallocates a `struct TaghaModule` pointer's data, deallocates the module pointer itself, and sets the pointer to `NULL`.
 
 ### Parameters
 * `module_ref` - reference to a `struct TaghaModule` pointer.
@@ -184,45 +182,43 @@ Deallocates a `struct TaghaModule` pointer's data, deallocates the pointer itsel
 boolean value whether the deallocation was successful or not.
 
 
-## tagha_module_from_file
+## tagha_module_create_from_file
 ```c
-bool tagha_module_from_file(struct TaghaModule *module, const char filename[]);
+struct TaghaModule tagha_module_create_from_file(const char filename[]);
 ```
 
 ### Description
-builds a module, from an existing pointer, from a file.
+builds a module from a file.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
 * `filename` - filename string of the script to load.
 
 ### Return Value
-True if building the module from the file was a success, false otherwise.
+usable module structure if building the module from the file was a success, empty module structure otherwise.
 
 
-## tagha_module_from_buffer
+## tagha_module_create_from_buffer
 ```c
-bool tagha_module_from_buffer(struct TaghaModule *module, uint8_t buffer[]);
+struct TaghaModule tagha_module_create_from_buffer(uint8_t buffer[]);
 ```
 
 ### Description
-builds a module, from an existing pointer, from an existing data buffer.
+builds a module from an existing data buffer.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
 * `buffer` - pointer to raw script data.
 
 ### Return Value
-True if building the module from buffer was a success, false otherwise.
+usable module structure if building the module from buffer was a success, empty module structure otherwise.
 
 
-## tagha_module_del
+## tagha_module_clear
 ```c
-bool tagha_module_del(struct TaghaModule *module);
+bool tagha_module_clear(struct TaghaModule *module);
 ```
 
 ### Description
-Deallocates a `struct TaghaModule` pointer's data and zeroes the data. The module pointer itself is NOT freed.
+Deallocates a `struct TaghaModule`'s stored script data. The module pointer itself is NOT freed. Do NOT use this if you're using a buffer made from scratch.
 
 ### Parameters
 * `module` - pointer to a `struct TaghaModule` instance.
@@ -298,9 +294,9 @@ Will crash the program if the variable name given is not a pointer on the script
 true or false if the operation was successful or not.
 
 
-## tagha_module_get_globalvar_by_name
+## tagha_module_get_var
 ```c
-void *tagha_module_get_globalvar_by_name(struct TaghaModule *module, const char name[]);
+void *tagha_module_get_var(struct TaghaModule *module, const char name[]);
 ```
 
 ### Description
@@ -312,12 +308,12 @@ If the global variable is defined as a pointer in the script, then the returning
 * `name` - string name of the global variable to retrieve.
 
 ### Return Value
-pointer to the global variable, `NULL` if the variable doesn't exist, the module doesn't have script data/memory, or module instance was `NULL`.
+pointer to the global variable, `NULL` if the variable doesn't exist or the module doesn't have script data/memory.
 
 
 ## tagha_module_call
 ```c
-int32_t tagha_module_call(struct TaghaModule *module, const char funcname[], size_t args, union TaghaVal params[], union TaghaVal *return_val);
+int32_t tagha_module_call(struct TaghaModule *module, const char name[], size_t args, union TaghaVal params[], union TaghaVal *ret_val);
 ```
 
 ### Description
@@ -328,15 +324,15 @@ Manually calls a script function from C by name.
 * `name` - name of script function to invoke.
 * `args` - amount of arguments to pass.
 * `params` - function params to be passed, as an array of `union TaghaVal`.
-* `return_val` - pointer to `union TaghaVal` for use as a return value buffer.
+* `ret_val` - pointer to `union TaghaVal` for use as a return value buffer.
 
 ### Return Value
-returns a status `int32_t` value, returns `-1` if an error occurred. Use `return_val` to get a proper return value.
+returns a status `int32_t` value, returns `-1` if an error occurred. Use `ret_val` to get a proper return value.
 
 
 ## tagha_module_invoke
 ```c
-int32_t tagha_module_invoke(struct TaghaModule *module, int64_t func_index, size_t args, union TaghaVal params[], union TaghaVal *return_val);
+int32_t tagha_module_invoke(struct TaghaModule *module, int64_t func_index, size_t args, union TaghaVal params[], union TaghaVal *ret_val);
 ```
 
 ### Description
@@ -347,15 +343,15 @@ Manually calls a script function from C by function index. Designed to be used f
 * `func_index` - index of script function to invoke.
 * `args` - amount of arguments to pass.
 * `params` - function params to be passed, as an array of `union TaghaVal`.
-* `return_val` - pointer to `union TaghaVal` for use as a return value buffer.
+* `ret_val` - pointer to `union TaghaVal` for use as a return value buffer.
 
 ### Return Value
-returns a status `int32_t` value, returns `-1` if an error occurred. Use `return_val` to get a proper return value.
+returns a status `int32_t` value, returns `-1` if an error occurred. Use `ret_val` to get a proper return value.
 
 
 ## tagha_module_run
 ```c
-int32_t tagha_module_run(struct TaghaModule *module, int32_t argc, char *argv[]);
+int32_t tagha_module_run(struct TaghaModule *module, size_t argc, union TaghaVal argv[]);
 ```
 
 ### Description
@@ -363,8 +359,8 @@ Executes a script by calling its main function.
 
 ### Parameters
 * `module` - pointer to a `struct TaghaModule` instance.
-* `argc` - amount of strings given.
-* `argv` - array of C string ptrs to give to the script, the C string MUST be modifiable as per the C language standard.
+* `argc` - length of the `argv` array.
+* `argv` - array of `union TaghaVal`s of length `argc`.
 
 ### Return Value
 returns a status `int32_t` value, returns `-1` if an error occurred.
@@ -376,7 +372,7 @@ void tagha_module_throw_error(struct TaghaModule *module, int32_t err);
 ```
 
 ### Description
-Allows a developer to manually throw a VM runtime exception. Only use within a native C or C++ function call and that the script needs to stop running.
+Allows a developer to manually throw a VM runtime exception. Only use within a native C or C++ function call that the script needs to stop running.
 
 ### Parameters
 * `module` - pointer to a `struct TaghaModule` instance.
@@ -385,18 +381,18 @@ Allows a developer to manually throw a VM runtime exception. Only use within a n
 ### Return Value
 None.
 
-
-## tagha_module_force_safemode
+## tagha_module_is_valid_mem
 ```c
-void tagha_module_force_safemode(struct TaghaModule *module);
+bool tagha_module_is_valid_mem(const struct TaghaModule *module, const void *addr, size_t objsize);
 ```
 
 ### Description
-Forces a module to run in safemode.
+Checks if a given pointer and its object size is within valid range of the VMs memory bank.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - const pointer to a `struct TaghaModule` instance.
+* `addr` - const pointer to validate.
+* `objsize` - size of the data that `addr` points to.
 
 ### Return Value
-None.
-
+`true` if the pointer is within valid memory, false otherwise.
