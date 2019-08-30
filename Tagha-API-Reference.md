@@ -380,19 +380,3 @@ Allows a developer to manually throw a VM runtime exception. Only use within a n
 
 ### Return Value
 None.
-
-## tagha_module_is_valid_mem
-```c
-bool tagha_module_is_valid_mem(const struct TaghaModule *module, const void *addr, size_t objsize);
-```
-
-### Description
-Checks if a given pointer and its object size is within valid range of the VMs memory bank.
-
-### Parameters
-* `module` - const pointer to a `struct TaghaModule` instance.
-* `addr` - const pointer to validate.
-* `objsize` - size of the data that `addr` points to.
-
-### Return Value
-`true` if the pointer is within valid memory, false otherwise.
