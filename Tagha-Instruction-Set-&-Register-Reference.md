@@ -52,13 +52,11 @@ In both bytecode and native functions, contains the 8th param value.
 ## Special Purpose Registers
 
 ### rsp
-Stack Pointer
+Stack Pointer.
 
 ### rbp
-Base Pointer aka stack frame pointer
-
-### ip
-Instruction Pointer, not accessable in tagha assembly.
+Base Pointer aka stack frame pointer.
+Can be repurposed as an extra register but its original value MUST be restored.
 
 
 # VM Opcodes
@@ -92,6 +90,7 @@ pops a value from the stack into a register.
 
 ### Description
 loads the address of a global variable into a register.
+Assembler can use `loadvar` & `loadglobal` naming of opcode.
 
 
 ## LOADADDR
@@ -200,24 +199,28 @@ modulos the integer value of a source register to a destination register.
 
 ### Description
 peforms bitwise AND of the integer value of a source register to a destination register.
+Assembler can use `and` & `bit_and` naming of opcode.
 
 
 ## BIT_OR
 
 ### Description
 peforms bitwise OR of the integer value of a source register to a destination register.
+Assembler can use `or` & `bit_or` naming of opcode.
 
 
 ## BIT_XOR
 
 ### Description
 peforms bitwise XOR of the integer value of a source register to a destination register.
+Assembler can use `xor` & `bit_xor` naming of opcode.
 
 
 ## BIT_NOT
 
 ### Description
 peforms bitwise NOT to a register.
+Assembler can use `not` & `bit_not` naming of opcode.
 
 
 ## SHL
@@ -332,6 +335,7 @@ local instruction jump using a signed 8 byte immediate value.
 
 ### Description
 jumps to a function using an unsigned 8 byte immediate value as an index.
+can also call a native function.
 automatically performs a function prologue.
 
 
@@ -339,18 +343,8 @@ automatically performs a function prologue.
 
 ### Description
 jumps to a function using a register as an index.
-
-
-## SYSCALL
-
-### Description
-Invokes a C (or C++) function using a signed 8 byte immediate value.
-
-
-## SYSCALLR
-
-### Description
-Invokes a C (or C++) function using a register value.
+can also call a native function.
+automatically performs a function prologue.
 
 
 ## RET
@@ -363,31 +357,35 @@ automatically performs function epilogue.
 ## NOP
 
 ### Description
-Does Jack and Shit.
+Does Jack and Sh!%.
 
 
 ## FLT2DBL
 
 ### Description
 converts a register's float32 value to float64 value. Does nothing if floats or doubles values aren't defined for the tagha registers.
+Assembler can use `f2d` & `f4tof8` naming of opcode.
 
 
 ## DBL2FLT
 
 ### Description
 converts a register's float64 value to float32 value. Does nothing if floats or doubles values aren't defined for the tagha registers or floating point support isn't used at all.
+Assembler can use `d2f` & `f8tof4` naming of opcode.
 
 
 ## INT2DBL
 
 ### Description
 converts a register's integer value to a float64, does nothing if doubles values aren't defined for registers or floating point support isn't used at all.
+Assembler can use `i2d` & `itof8` naming of opcode.
 
 
 ## INT2FLT
 
 ### Description
 converts a register's integer value to a float32, does nothing if floats values aren't defined for registers or floating point support isn't used at all.
+Assembler can use `i2f` & `itof4` naming of opcode.
 
 
 ## ADDF
@@ -467,19 +465,20 @@ same as CMP but for floating point values. Math is done for the largest data wid
 ### Description
 same as NEQ but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, NEQF will perform on doubles, regardless whether floats are defined or not).
 
+
 # VM Instruction Encoding
 
 All opcodes take up a single byte and additional bytes depending on whether they operate on registers, immediate values, or doing memory operations.
 
 Here's a crude ASCII art of the instruction encodings for Tagha opcodes:
--------------------------------------------------
-* | byte: opcode                                                         |
-* | byte: opcode | byte: register id                                   |
-* | byte: opcode | byte: dest reg | byte: src reg                     |
-* | byte: opcode | 8 bytes: imm (immediate) value                 |
-* | byte: opcode | byte: register id | 8 bytes: imm value          |
+---------------------------------------------------------------------
+* | byte: opcode                                                    |
+* | byte: opcode | byte: register id                                |
+* | byte: opcode | byte: dest reg | byte: src reg                   |
+* | byte: opcode | 8 bytes: imm (immediate) value                   |
+* | byte: opcode | byte: register id | 8 bytes: imm value           |
 * | byte: opcode | byte: dest reg | byte: src reg | 4 bytes: offset |
--------------------------------------------------
+---------------------------------------------------------------------
 
 # Calling Convention
 
@@ -487,4 +486,4 @@ Tagha's Calling convention is consistent for both bytecode and native C or (C++)
 
 Arguments 1 to 8 are stored in registers `semkath` to `taw`.
 
-For native C or C++ functions, more than 8 parameters will require ALL parameters to be dumped to the stack. Only 8 OR LESS can be passed by registers.
+More than 8 params requires ALL parameters be pushed to the stack. Only 8 OR LESS can be passed by registers.
