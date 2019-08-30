@@ -19,18 +19,41 @@ $stacksize 0x10 ; sets the stack size to 16 * 8 bytes (hexadecimal)
 $stacksize 010 ; sets the stack size to 8 * 8 bytes (octal)
 $stacksize 0b10 ; sets the stack size to 2 * 8 bytes (binary)
 ```
+
+#### heapsize
+TBC scripts utilize a memory allocator which stores the stack and data tables. After allocating the stack and data tables, what's left of the allocator can be used internally as heap data.
+
+The `$heapsize` directive allows a programmer (or generating compiler) to leave extra heap memory for scripts to use.
+The directive only takes one argument which is either a decimal, `0x` hexadecimal, `0b` binary, or `0#` octal argument.
+
+Example tasm code usage:
+```asm
+$heapsize 10 ; sets the heap size to 10 bytes (decimal)
+$heapsize 0x10 ; sets the heap size to 16 bytes (hexadecimal)
+$heapsize 010 ; sets the heap size to 8 bytes (octal)
+$heapsize 0b10 ; sets the heap size to 2 bytes (binary)
+```
+
 #### global
 Since global variables in a tbc script are designed to be accessible by the host application, global variable require to be named and defined through tasm code.
 
 the `$global` directive has different arguments depending on the type of global variable.
 
 For strings (anonymous or named), the arguments are...
- * arg 1 - the name of the string
- * arg 2 - the byte count of the string including the null terminator
- * arg 3 -  the actual string data. Example tasm code usage of defining a string
+ * arg 1 - the name of the string.
+ * arg 2 - the byte count of the string including the null terminator.
+ * arg 3 -  the actual string data. Example tasm code usage of defining a string.
 ```asm
-$global str0001, 13, "hello world\n" ; escape chars are handled.
+$global str1, 13, "hello world\n" ; escape chars are handled.
 ```
+
+It should be noted here that the string length is automatically deduced by the assembler, the byte count argument is only necessary to be consistent. As long as the byte count argument is above 0, the string length will be computed.
+So the above example could also be:
+
+```asm
+$global str1, 1, "hello world\n" ; escape chars are handled.
+```
+
 
 For every other variable, there's 2 kinds of possible arguments:
 Like the string version, you must have a name for the variable as well as the byte size of the variable.
@@ -39,11 +62,11 @@ for the 3rd argument (the actual data). You have two (limited) options.
 * if you're making a large global variable (struct or array or something) and you only want its data to be zero, you simply put a `0` as the 3rd argument without requiring to give a size.
 
 ```asm
-$global i, 12,	0
-$global n, 4, byte 0, byte 0, byte 0, byte 0x40
-$global m, 4, half 0, half 0x4000 ; same as what n does, including data
-$global c, 4, long 0x40000000 ; same as n does, including data
-$global ptr, 8, word 0 ; 'word' is redundant since we're only zeroing.
+$global i, 12,    0
+$global n, 4,     byte 0, byte 0, byte 0, byte 0x40
+$global m, 4,     half 0, half 0x4000 ; same as what n does, including data
+$global c, 4,     long 0x40000000 ; same as n does, including data
+$global ptr, 8,   word 0 ; 'word' is redundant since we're only zeroing.
 ```
 
 #### native
@@ -51,11 +74,6 @@ the `$native` directive exists to expose the the C or C++ native to the script. 
 ```asm
 $native %malloc
 ```
-
-#### safe(mode)
-Given that tagha was made as a VM to run C compiled bytecode, memory safety can sometimes be a necessary feature. For the sake of performance, safety mode is turned OFF for scripts. To enable safety mode, tasm scripts need the "safe" or "safemode" directive (both do the same thing).
-
-Safety mode ONLY does memory bounds checking, which will effectively sandbox scripts from directly using any outside memory!
 
 # Code Syntax
 ### Functions
@@ -104,7 +122,7 @@ Registers are special locations in a CPU that store data. All registers in Tagha
 * **_rbp_** - base pointer aka the call frame pointer. Useful for referencing local function data.
 
 ### Immediate/Constant Values
-One of the most common ways to input data is through constants or immediate values. Immediate values are always encoded as 8 bytes for the sake of convenience. Just like the `$stacksize` directive, an Immediate value can be numbered as a decimal, hexadecimal, binary, or octal value!
+One of the most common ways to input data is through constants or immediate values. Immediate values are always encoded as 8 bytes for the sake of convenience. Just like the `$stacksize` or `$heapsize` directive, an immediate value can be numbered as a decimal, hexadecimal, binary, or octal value!
 
 ### Register Indirection / Register-Memory
 As mentioned in the registers portion, registers data can be used as memory addresses.
@@ -124,7 +142,7 @@ Conveniently, you don't need the zero since it will not change the address given
 ```asm
 st2 [ralaf] ; store 2 bytes
 ```
-but you do need to do arithmetic for any number higher than 0:
+but you do need to do arithmetic for any number larger than 0:
 ```asm
 st2 [ralaf+2]
 ```
@@ -182,7 +200,7 @@ In TASM assembly, jump labels are defined similar to function labels but instead
 Here's an example:
 ```asm
 %main: {
-.exitmain:
+.exit:
     ret
 }
 ```
@@ -219,40 +237,40 @@ def factorial(i:int) -> int:
 So now let's implement that in our TASM assembly language!
 ```asm
 %factorial: {
-	movi	rbeth, 1
-	st4 [rbp-4], rsemkath ; store 1st param to local frame.
-	
+    movi    rbeth, 1
+    st4     [rbp-4], rsemkath ; store 1st param to local frame.
+    
 ; if( i<=1 )
-	cmp	rsemkath, rbeth ; n==1?
-	jz	.cont ; return 1;
-	
+    cmp     rsemkath, rbeth ; n==1?
+    jz      .eval           ; return 1;
+    
 ; return 1;
-	mov ralaf, rbeth ; set return value to 1.
-	ret
-	
-.cont:
+    mov    ralaf, rbeth     ; set return value to 1.
+    ret
+    
+.eval:
 ; return i * factorial(i-1);
-	ld4 ralaf, [rbp-4] ; load 1st param that was previously stored to frame.
-	sub ralaf, rbeth ; subtract by 1
-	mov rsemkath, ralaf ; set semkath to new value in alaf.
-	call %factorial ; recursive call
-	ld4 rgamal, [rbp-4] ; load 1st param again but to gamal.
-	mul ralaf, rgamal ; multiply return value from recursive call with gamal.
-	ret
+    ld4    ralaf, [rbp-4]   ; load 1st param that was previously stored to frame.
+    sub    ralaf, rbeth     ; subtract by 1
+    mov    rsemkath, ralaf  ; set semkath to new value in alaf.
+    call   %factorial       ; recursive call
+    ld4    rgamal, [rbp-4]  ; load 1st param again but to gamal.
+    mul    ralaf, rgamal    ; multiply return value from recursive call with gamal.
+    ret
 }
 ```
 
 Alright, we have a defined and working function in tasm asm, how can we call it within our script's asm code?
 This is where we talk about Calling Convention.
 
-Tagha's calling convention requires the first 8 arguments be put in registers `semkath` to `taw` with `taw` holding the 8th parameter. Any further parameters must be pushed and accessed from the stack! All return values that are 8 bytes or less must be returned in register `alaf`, otherwise the function must be optimized to take a hidden pointer!
+Tagha's calling convention requires that 8 or less arguments be put in registers `semkath` to `taw` with `taw` holding the 8th parameter. More than 8 parameters must be pushed to the stack. All return values that are 8 bytes or less must be returned in register `alaf`, otherwise the function must be optimized to take a hidden pointer parameter.
 
 To actually give `factorial` arguments and call it from tasm asm code, we must set the `semkath` register to a numeric value and then call `factorial`, here's an example.
 ```asm
 %main: {
-    movi rsemkath, 5
-    call %factorial
+    movi    rsemkath, 5
+    call    %factorial
     ret
 }
 ```
-when `factorial` is finished execution and its final stack frame has been popped, the final return value will be in `alaf`. The factorial of 5 is 120, so register `alaf` data should contain 120.
+when `factorial` is finished execution and its final stack frame has been popped, the final return value will be in `alaf`. The factorial of 5 is 120, so register `alaf` data will contain the 32-bit integer value of 120. Now concerning the C standard, `main` should be returning 0, so `alaf` must be set to 0 after the call to `factorial` is finished.
