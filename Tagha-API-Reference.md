@@ -10,11 +10,20 @@ boolean value.
 ### int8
 signed char value.
 
+### int8a
+signed char[8] value.
+
 ### int16
 signed short value.
 
+### int16a
+signed short[4] value.
+
 ### int32
 signed int value.
+
+### int32a
+signed int[2] value.
 
 ### int64
 signed long long value.
@@ -22,11 +31,20 @@ signed long long value.
 ### uint8
 unsigned char value.
 
+### uint8a
+unsigned char[8] value.
+
 ### uint16
 unsigned short value.
 
+### uint16a
+unsigned short[4] value.
+
 ### uint32
 unsigned int value.
+
+### uint32a
+unsigned int[2] value.
 
 ### uint64
 unsigned long long value.
@@ -37,14 +55,11 @@ size_t value.
 ### ssize
 ssize_t value.
 
-### uintptr
-uintptr_t value.
-
-### intptr
-intptr_t value.
-
 ### float32
 32-bit float value. exists only if `TAGHA_FLOAT32_DEFINED` is defined.
+
+### float32a
+32-bit float[2] value. exists only if `TAGHA_FLOAT32_DEFINED` is defined.
 
 ### float64
 64-bit float value. exists only if `TAGHA_FLOAT64_DEFINED` is defined.
@@ -221,7 +236,7 @@ bool tagha_module_clear(struct TaghaModule *module);
 Deallocates a `struct TaghaModule`'s stored script data. The module pointer itself is NOT freed. Do NOT use this if you're using a buffer made from scratch.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 
 ### Return Value
 boolean value whether the deallocation was successful or not.
@@ -233,10 +248,10 @@ void tagha_module_print_vm_state(const struct TaghaModule *module);
 ```
 
 ### Description
-Prints the registers and condition flag of a Tagha module instance.
+Prints the registers and condition flag of a Tagha module object.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 
 ### Return Value
 None.
@@ -251,10 +266,10 @@ const char *tagha_module_get_error(const struct TaghaModule *module);
 Returns a constant string of an error message to check what error had occurred. When an error or exception occurs in the VM portion of a module, a return value of `-1` is returned and the module's error field is set.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 
 ### Return Value
-constant C string (const char *) error message. Returns `NULL` if the module instance was `NULL`.
+constant C string (const char *) error message. Returns `NULL` if the module object was `NULL`.
 
 
 ## tagha_module_register_natives
@@ -266,7 +281,7 @@ bool tagha_module_register_natives(struct TaghaModule *module, const struct Tagh
 Registers the native C functions to a module for data communication between C code and the script's bytecode.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 * `natives` - array of `struct TaghaNative`'s to register.
 
 ### Return Value
@@ -286,7 +301,7 @@ tagha_module_register_ptr(module, "stdin", stdin);
 Will crash the program if the variable name given is not a pointer on the script's side.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 * `varname` - string name of the global ptr variable to register.
 * `ptr` - ptr value to register.
 
@@ -304,11 +319,26 @@ Returns a pointer to a script-defined global variable.
 If the global variable is defined as a pointer in the script, then the returning pointer will be a pointer to that pointer.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 * `name` - string name of the global variable to retrieve.
 
 ### Return Value
 pointer to the global variable, `NULL` if the variable doesn't exist or the module doesn't have script data/memory.
+
+
+## tagha_module_get_flags
+```c
+uint8_t tagha_module_get_flags(const struct TaghaModule *module);
+```
+
+### Description
+gets a script's flags.
+
+### Parameters
+* `module` - pointer to a `struct TaghaModule` object.
+
+### Return Value
+a `uint8_t` of the script's flags
 
 
 ## tagha_module_call
@@ -320,7 +350,7 @@ int32_t tagha_module_call(struct TaghaModule *module, const char name[], size_t 
 Manually calls a script function from C by name.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 * `name` - name of script function to invoke.
 * `args` - amount of arguments to pass.
 * `params` - function params to be passed, as an array of `union TaghaVal`.
@@ -339,7 +369,7 @@ int32_t tagha_module_invoke(struct TaghaModule *module, int64_t func_index, size
 Manually calls a script function from C by function index. Designed to be used for natives that take a function pointer from bytecode.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 * `func_index` - index of script function to invoke.
 * `args` - amount of arguments to pass.
 * `params` - function params to be passed, as an array of `union TaghaVal`.
@@ -358,7 +388,7 @@ int32_t tagha_module_run(struct TaghaModule *module, size_t argc, union TaghaVal
 Executes a script by calling its main function.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 * `argc` - length of the `argv` array.
 * `argv` - array of `union TaghaVal`s of length `argc`.
 
@@ -375,7 +405,7 @@ void tagha_module_throw_error(struct TaghaModule *module, int32_t err);
 Allows a developer to manually throw a VM runtime exception. Only use within a native C or C++ function call that the script needs to stop running.
 
 ### Parameters
-* `module` - pointer to a `struct TaghaModule` instance.
+* `module` - pointer to a `struct TaghaModule` object.
 * `err` - value that's higher or lower than 0, can be either a user defined error or an `enum TaghaErrCode` value.
 
 ### Return Value
