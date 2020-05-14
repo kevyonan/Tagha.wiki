@@ -4,8 +4,8 @@
 
 ## Union TaghaVal (Typedef'd as "UTaghaVal")
 
-### boolean
-boolean value.
+### b00l
+bool value.
 
 ### int8
 signed char value.
@@ -55,6 +55,12 @@ size_t value.
 ### ssize
 ssize_t value.
 
+### uintptr
+uintptr_t value.
+
+### inptr
+inptr_t value.
+
 ### float32
 32-bit float value. exists only if `TAGHA_FLOAT32_DEFINED` is defined.
 
@@ -63,54 +69,6 @@ ssize_t value.
 
 ### float64
 64-bit float value. exists only if `TAGHA_FLOAT64_DEFINED` is defined.
-
-### ptrbool
-pointer to bool value.
-
-### ptrint8
-pointer to signed char value.
-
-### ptrint16
-pointer to signed short value.
-
-### ptrint32
-pointer to signed int value.
-
-### ptrint64
-pointer to signed long long value.
-
-### ptruint8
-pointer to unsigned char value.
-
-### ptruint16
-pointer to unsigned short value.
-
-### ptruint32
-pointer to unsigned int value.
-
-### ptruint64
-pointer to unsigned long long value.
-
-### ptrsize
-pointer to size_t value.
-
-### ptrssize
-pointer to ssize_t value.
-
-### ptrfloat32
-pointer to 32-bit float value. exists only if `TAGHA_FLOAT32_DEFINED` is defined.
-
-### ptrfloat64
-pointer to 64-bit float value. exists only if `TAGHA_FLOAT64_DEFINED` is defined.
-
-### ptrvoid
-pointer to void type value.
-
-### string
-pointer to a C string (const char *).
-
-### ptrself
-pointer to union TaghaVal value.
 
 
 ## struct TaghaNative (Typedef'd as "STaghaNative")
@@ -148,6 +106,9 @@ integer code that defines an invalid stack size given. Value of `5`.
 
 ### tagha_err_stk_overflow
 integer code that defines a stack overflow. Value of `6`.
+
+### tagha_err_bad_extern
+int code that defines a bad external call, whether the function owner is nil, the function wasn't linked, or the data was nil. Value of `7`.
 
 
 # Functions/Methods
@@ -194,7 +155,7 @@ Deallocates a `struct TaghaModule` pointer's data, deallocates the module pointe
 * `module_ref` - reference to a `struct TaghaModule` pointer.
 
 ### Return Value
-boolean value whether the deallocation was successful or not.
+bool value whether the deallocation was successful or not.
 
 
 ## tagha_module_create_from_file
@@ -239,12 +200,12 @@ Deallocates a `struct TaghaModule`'s stored script data. The module pointer itse
 * `module` - pointer to a `struct TaghaModule` object.
 
 ### Return Value
-boolean value whether the deallocation was successful or not.
+bool value whether the deallocation was successful or not.
 
 
 ## tagha_module_print_vm_state
 ```c
-void tagha_module_print_vm_state(const struct TaghaModule *module);
+void tagha_module_print_vm_state(const struct TaghaModule *module, bool hex);
 ```
 
 ### Description
@@ -252,6 +213,7 @@ Prints the registers and condition flag of a Tagha module object.
 
 ### Parameters
 * `module` - pointer to a `struct TaghaModule` object.
+* `hex` - option bool to print general-purpose register data as hexadecimal instead of decimal.
 
 ### Return Value
 None.
@@ -326,9 +288,25 @@ If the global variable is defined as a pointer in the script, then the returning
 pointer to the global variable, `NULL` if the variable doesn't exist or the module doesn't have script data/memory.
 
 
+## tagha_module_get_func
+```c
+void *tagha_module_get_func(struct TaghaModule *module, const char name[]);
+```
+
+### Description
+Returns a pointer to a script-defined function.
+
+### Parameters
+* `module` - pointer to a `struct TaghaModule` object.
+* `name` - string name of the function to retrieve.
+
+### Return Value
+pointer to bytecode function, `NULL` if the function doesn't exist or the module doesn't have script data/memory.
+
+
 ## tagha_module_get_flags
 ```c
-uint8_t tagha_module_get_flags(const struct TaghaModule *module);
+uint32_t tagha_module_get_flags(const struct TaghaModule *module);
 ```
 
 ### Description
@@ -338,7 +316,7 @@ gets a script's flags.
 * `module` - pointer to a `struct TaghaModule` object.
 
 ### Return Value
-a `uint8_t` of the script's flags
+a `uint32_t` of the script's flags
 
 
 ## tagha_module_call
@@ -362,15 +340,16 @@ returns a status `int32_t` value, returns `-1` if an error occurred. Use `ret_va
 
 ## tagha_module_invoke
 ```c
-int32_t tagha_module_invoke(struct TaghaModule *module, int64_t func_index, size_t args, union TaghaVal params[], union TaghaVal *ret_val);
+int32_t tagha_module_invoke(struct TaghaModule *module, const void *func, size_t args, union TaghaVal params[], union TaghaVal *ret_val);
 ```
 
 ### Description
-Manually calls a script function from C by function index. Designed to be used for natives that take a function pointer from bytecode.
+Manually calls a script function from C by function pointer.
+Designed to be used for natives that use a function pointer from bytecode as a parameter.
 
 ### Parameters
 * `module` - pointer to a `struct TaghaModule` object.
-* `func_index` - index of script function to invoke.
+* `func` - const pointer to script function.
 * `args` - amount of arguments to pass.
 * `params` - function params to be passed, as an array of `union TaghaVal`.
 * `ret_val` - pointer to `union TaghaVal` for use as a return value buffer.
@@ -407,6 +386,40 @@ Allows a developer to manually throw a VM runtime exception. Only use within a n
 ### Parameters
 * `module` - pointer to a `struct TaghaModule` object.
 * `err` - value that's higher or lower than 0, can be either a user defined error or an `enum TaghaErrCode` value.
+
+### Return Value
+None.
+
+
+## tagha_module_jit_compile
+```c
+void tagha_module_jit_compile(struct TaghaModule *module, TaghaCFunc *jitfunc(uintptr_t, size_t, void*), void *userdata)
+```
+
+### Description
+JIT compiles an entire module to native code.
+
+### Parameters
+* `module` - pointer to a `struct TaghaModule` object.
+* `jitfunc` - function pointer that is given a `uint8_t*` casted as a `uintptr_t`, the instruction len, and a `void*` to userdata necessary to carry out the JIT compilation process.
+* `userdata` - pointer to user data to pass the jit function pointer.
+
+### Return Value
+None.
+
+
+## tagha_module_resolve_links
+```c
+void tagha_module_resolve_links(struct TaghaModule *module, const struct TaghaModule *lib);
+```
+
+### Description
+Resolves unlinked functions in `module` from `lib`. (NOTE: `lib` could possibly have its own unresolved linkage.)
+Two modules _can_ link to functions from one another and a "lib" module can have its own unresolved links. This API function is a helper to resolve unlinked functions that are in `module`.
+
+### Parameters
+* `module` - pointer to a `struct TaghaModule` object.
+* `lib` - const pointer to a `struct TaghaModule` object.
 
 ### Return Value
 None.
