@@ -119,7 +119,7 @@ loads an address from the local call frame.
 ## LDFUNC
 
 ### Description
-loads a function index to a register.
+loads a function pointer to a register.
 
 
 ## MOVI
@@ -270,18 +270,6 @@ signed LESS-THAN comparison between two registers.
 signed LESS-EQUAL comparison between two registers.
 
 
-## IGT
-
-### Description
-signed GREATER-THAN comparison between two registers.
-
-
-## IGE
-
-### Description
-signed GREATER-EQUAL comparison between two registers.
-
-
 ## ULT
 
 ### Description
@@ -292,18 +280,6 @@ unsigned LESS-THAN comparison between two registers.
 
 ### Description
 unsigned LESS-EQUAL comparison between two registers.
-
-
-## UGT
-
-### Description
-unsigned GREATER-THAN comparison between two registers.
-
-
-## UGE
-
-### Description
-unsigned GREATER-EQUAL comparison between two registers.
 
 
 ## CMP
@@ -341,7 +317,7 @@ automatically performs a function prologue.
 ## CALLR
 
 ### Description
-jumps to a function using a register as an index.
+jumps to a function using an item pointer.
 can also call a native function.
 automatically performs a function prologue.
 
@@ -435,18 +411,6 @@ same as ILT but for floating point values. Math is done for the largest data wid
 
 ### Description
 same as ILE but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, LEF will perform on doubles, regardless whether floats are defined or not).
-
-
-## GTF
-
-### Description
-same as IGT but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, GTF will perform on doubles, regardless whether floats are defined or not).
-
-
-## GEF
-
-### Description
-same as IGE but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, GEF will perform on doubles, regardless whether floats are defined or not).
 
 
 # VM Instruction Encoding
