@@ -1,5 +1,5 @@
 # Introduction
-The Tagha Runtime Environment, though I wish to have an official compiler for it, is not meant to be tied down to a single compiler. Similar to how C and C++ have many compilers for them. Tagha is only meant to be a minimal runtime that has the bare bones environment necessary to run bytecode compiled from C code.
+The Tagha Runtime Environment is not meant to be tied down to a single compiler. Similar to how C and C++ have many compilers for them. Tagha is only meant to be a minimal runtime that has the bare bones environment necessary to run bytecode compiled from C code.
 
 To be a worthy C runtime environment, giving Tagha runtime speed is a hard requirement and has the following specifications needed to accommodate it.
 
@@ -12,8 +12,6 @@ To be a worthy C runtime environment, giving Tagha runtime speed is a hard requi
 * `long`, `size_t`, and `long long` should be 8 bytes in size.
 
 * all binary math operations assume both operands are the same size.
-
-* Return values always go in the `r0` register. This includes return values for natives. If the return data is larger than 64-bits, then optimize the function/native to use a hidden pointer parameter or use multiple registers as the return value.
 
 * `argc` and `argv` are implementation-defined for Tagha, so `main` could have any type of parameters as necessary to script devs.
 
