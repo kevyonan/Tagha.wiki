@@ -1,436 +1,407 @@
 # Introduction
 
-TaghaVM is a little-endian, 64-bit register-based VM. Tagha has 32, 64-bit general purpose registers, named after the Syriac alphabet, with 3 additional special purpose registers.
+Tagha is a little-endian, 64-bit stack & register based VM. Tagha employs both an operand stack and a callstack. Tagha utilizes 3 registers: `sp`, `cp`, and `lr`.
 
-Tagha also uses a stack for establishing call frames, creating local variables, and for holding additional function arguments. Stack operations moves the stack pointer by 8 bytes.
+`sp` - is the Operand Stack Pointer.
+`cp` - is the Call Stack Pointer.
+`lr` - is the Link Register.
 
-# VM Registers
-
-## General Purpose Registers
-
-### alaf | 0
-Accumulator register (return values go here).
-
-### beth | 1
-### gamal | 2
-### dalath | 3
-### heh | 4
-### waw | 5
-### zain | 6
-### heth | 7
-### teth | 8
-### yodh | 9
-### kaf | 10
-### lamadh | 11
-### meem | 12
-### noon | 13
-
-### semkath | 14 | arg0
-In bytecode & native functions, contains the 1st param value.
-
-### _eh | 15 | arg1
-In bytecode & native functions, contains the 2nd param value.
-
-### peh | 16 | arg2
-In bytecode & native functions, contains the 3rd param value.
-
-### sadhe | 17 | arg3
-In bytecode & native functions, contains the 4th param value.
-
-### qof | 18 | arg4
-In bytecode & native functions, contains the 5th param value.
-
-### reesh | 19 | arg5
-In bytecode & native functions, contains the 6th param value.
-
-### sheen | 20 | arg6
-In bytecode & native functions, contains the 7th param value.
-
-### taw | 21 | arg7
-In bytecode & native functions, contains the 8th param value.
-
-### veth | 22 | arg8
-In bytecode & native functions, contains the 9th param value.
-
-### ghamal | 23 | arg9
-In bytecode & native functions, contains the 10th param value.
-
-### dhalath | 24 | arg10
-In bytecode & native functions, contains the 11th param value.
-
-### khaf | 25 | arg11
-In bytecode & native functions, contains the 12th param value.
-
-### feh | 26 | arg12
-In bytecode & native functions, contains the 13th param value.
-
-### thaw | 27 | arg13
-In bytecode & native functions, contains the 14th param value.
-
-### zeth | 28 | arg14
-In bytecode & native functions, contains the 15th param value.
-
-### dadeh | 29 | arg15
-In bytecode & native functions, contains the 16th param value.
-
-## Special Purpose Registers
-
-### sp | 30
-Stack Pointer.
-
-### bp | 31
-Base Pointer aka stack frame pointer.
-Can be repurposed as an extra register but its original value MUST be restored.
-
+through the opcodes and the operand stack, the stack pointer can access 256 registers at any one time.
 
 # VM Opcodes
-The listed opcodes are in numerical order (HALT is 0x0, PUSH is 0x01, ...)
 
-## HALT
+## halt
 
 ### Description
 Stops execution of a script/function and returns register `alaf`'s value as `int32_t`.
 
 
-## PUSH
+## nop
 
 ### Description
-pushes a register's contents to the stack.
+does jack and snap.
 
 
-## POP
-
-### Description
-pops a value from the stack into a register.
-
-
-## LDVAR
+## alloc
 
 ### Description
-loads the address of a global variable into a register.
+reduces the op-stack pointer by n * 8 bytes to create room for data.
 
 
-## LDADDR
-
-### Description
-loads an address from the local call frame.
-
-
-## LDFUNC
+## redux
 
 ### Description
-loads a function pointer to a register.
+increases the op-stack pointer by n * 8 bytes to destroy data. Inverse of `alloc`.
 
 
-## MOVI
+## movi
 
 ### Description
 copies an 8 byte immediate value to a register.
 
 
-## MOV
+## mov
 
 ### Description
 copies a source register's contents to a destination register.
 
 
-## LD1
+## lra
 
 ### Description
-loads a byte value from a memory address (added with a signed 4-byte offset) into a register.
+"Load Register Address", gets the address of the op-stack pointer, adds an unsigned offset multiplied by 8 (word size of Tagha) to it, and puts the resulting address in a register.
 
 
-## LD2
-
-### Description
-loads a short (2 byte) value from a memory address (added with a signed 4-byte offset) into a register.
-
-
-## LD4
+## lea
 
 ### Description
-loads a long (4 byte) value from a memory address (added with a signed 4-byte offset) into a register.
+"Load Effective Address", performs address calculation of a source register and signed offset to a destination register.
 
 
-## LD8
-
-### Description
-loads a long long (8 byte) value from a memory address (added with a signed 4-byte offset) into a register.
-
-
-## ST1
+## ldvar
 
 ### Description
-stores a byte value from a register into a memory address (added with a signed 4-byte offset).
+loads the address of a global variable into a register.
 
 
-## ST2
-
-### Description
-stores a short (2 byte) value from a register into a memory address (added with a signed 4-byte offset).
-
-
-## ST4
+## ldfn
 
 ### Description
-stores a long (4 byte) value from a register into a memory address (added with a signed 4-byte offset).
+loads a function pointer to a register.
 
 
-## ST8
+## ld1
 
 ### Description
-stores a long long (8 byte) value from a register into a memory address (added with a signed 4-byte offset).
+loads a byte value from a memory address (added with a signed 2-byte offset) into a register.
 
 
-## ADD
+## ld2
+
+### Description
+loads a short (2 byte) value from a memory address (added with a signed 2-byte offset) into a register.
+
+
+## ld4
+
+### Description
+loads a long (4 byte) value from a memory address (added with a signed 2-byte offset) into a register.
+
+
+## ld8
+
+### Description
+loads a long long (8 byte) value from a memory address (added with a signed 2-byte offset) into a register.
+
+
+## ldu1
+
+### Description
+loads an unsigned byte value from a memory address (added with a signed 2-byte offset) into a register.
+
+
+## ldu2
+
+### Description
+loads an unsigned short (2 byte) value from a memory address (added with a signed 2-byte offset) into a register.
+
+
+## ldu4
+
+### Description
+loads an unsigned long (4 byte) value from a memory address (added with a signed 2-byte offset) into a register.
+
+
+## st1
+
+### Description
+stores a byte value from a register into a memory address (added with a signed 2-byte offset).
+
+
+## st2
+
+### Description
+stores a short (2 byte) value from a register into a memory address (added with a signed 2-byte offset).
+
+
+## st4
+
+### Description
+stores a long (4 byte) value from a register into a memory address (added with a signed 2-byte offset).
+
+
+## st8
+
+### Description
+stores a long long (8 byte) value from a register into a memory address (added with a signed 2-byte offset).
+
+
+## add
 
 ### Description
 Adds the integer value of a source register to a destination register.
 
 
-## SUB
+## sub
 
 ### Description
 Subtracts the integer value of a source register to a destination register.
 
 
-## MUL
+## mul
 
 ### Description
 multiplies the integer value of a source register to a destination register.
 
 
-## DIVI
+## idiv
 
 ### Description
 divides the integer value of a source register to a destination register.
 
 
-## MOD
+## mod
 
 ### Description
 modulos the integer value of a source register to a destination register.
 
 
-## BIT_AND
+## neg
+
+### Description
+negates the integer value of a register.
+
+
+## fadd
+
+### Description
+same as `add` but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, `fadd` will perform on doubles, regardless whether floats are defined or not).
+
+
+## fsub
+
+### Description
+same as `sub` but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, `fsub` will perform on doubles, regardless whether floats are defined or not).
+
+
+## fmul
+
+### Description
+same as `mul` but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, `fmul` will perform on doubles, regardless whether floats are defined or not).
+
+
+## fdiv
+
+### Description
+same as `idiv` but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, `fdiv` will perform on doubles, regardless whether floats are defined or not).
+
+
+## fneg
+
+### Description
+same as `neg` but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, `fneg` will perform on doubles, regardless whether floats are defined or not).
+
+
+## bit_and
 
 ### Description
 peforms bitwise AND of the integer value of a source register to a destination register.
 Assembler can use `and` & `bit_and` naming of opcode.
 
 
-## BIT_OR
+## bit_or
 
 ### Description
 peforms bitwise OR of the integer value of a source register to a destination register.
 Assembler can use `or` & `bit_or` naming of opcode.
 
 
-## BIT_XOR
+## bit_xor
 
 ### Description
 peforms bitwise XOR of the integer value of a source register to a destination register.
 Assembler can use `xor` & `bit_xor` naming of opcode.
 
 
-## BIT_NOT
+## shl
+
+### Description
+peforms logical leftward bit shift of the integer value of a source register to a destination register.
+
+
+## shr
+
+### Description
+peforms logical rightward bit shift of the integer value of a source register to a destination register.
+
+
+## shar
+
+### Description
+peforms arithmetic rightward bit shift of the integer value of a source register to a destination register.
+
+
+## bit_not
 
 ### Description
 peforms bitwise NOT to a register.
 Assembler can use `not` & `bit_not` naming of opcode.
 
 
-## SHL
-
-### Description
-peforms leftward bit shift of the integer value of a source register to a destination register.
-
-
-## SHR
-
-### Description
-peforms rightward bit shift of the integer value of a source register to a destination register.
-
-
-## NEG
-
-### Description
-negates the integer value of a register.
-
-
-## ILT
+## ilt
 
 ### Description
 signed LESS-THAN comparison between two registers.
 
 
-## ILE
+## ile
 
 ### Description
 signed LESS-EQUAL comparison between two registers.
 
 
-## ULT
+## ult
 
 ### Description
 unsigned LESS-THAN comparison between two registers.
 
 
-## ULE
+## ule
 
 ### Description
 unsigned LESS-EQUAL comparison between two registers.
 
 
-## CMP
+## cmp
 
 ### Description
 EQUALITY comparison between two registers.
 
 
-## JMP
+## flt
 
 ### Description
-local instruction jump using a signed 8 byte immediate value.
+same as `ilt` but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, `flt` will perform on doubles, regardless whether floats are defined or not).
 
 
-## JZ
-
-### Description
-**J**ump if **Z**ero by a comparison result using a signed 8 byte immediate value.
-
-
-## JNZ
+## fle
 
 ### Description
-**J**ump if **N**ot **Z**ero by a comparison result using a signed 8 byte immediate value.
+same as `ile` but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, `fle` will perform on doubles, regardless whether floats are defined or not).
 
 
-## CALL
-
-### Description
-jumps to a function using an unsigned 8 byte immediate value as an index.
-can also call a native function.
-automatically performs a function prologue.
-
-
-## CALLR
+## setc
 
 ### Description
-jumps to a function using an item pointer.
-can also call a native function.
-automatically performs a function prologue.
+stores the conditional flag to a register.
 
 
-## RET
+## f32tof64
 
 ### Description
-returns to a previous stack frame and instruction address.
-automatically performs function epilogue.
+converts a register's float32 value to float64 value. Does nothing if floats or doubles values aren't defined for tagha registers or floating point support isn't used at all.
 
 
-## NOP
-
-### Description
-Does Jack and Sh!%.
-
-
-## F32TOF64
+## f64tof32
 
 ### Description
-converts a register's float32 value to float64 value. Does nothing if floats or doubles values aren't defined for the tagha registers.
+converts a register's float64 value to float32 value. Does nothing if floats or doubles values aren't defined for tagha registers or floating point support isn't used at all.
 
 
-## F64TOF32
-
-### Description
-converts a register's float64 value to float32 value. Does nothing if floats or doubles values aren't defined for the tagha registers or floating point support isn't used at all.
-
-
-## ITOF64
+## itof64
 
 ### Description
 converts a register's integer value to a float64, does nothing if doubles values aren't defined for registers or floating point support isn't used at all.
 
 
-## ITOF32
+## itof32
 
 ### Description
 converts a register's integer value to a float32, does nothing if floats values aren't defined for registers or floating point support isn't used at all.
 
 
-## F64TOI
+## f64toi
 
 ### Description
 converts a register's float64 value to an int, does nothing if floats values aren't defined for registers or floating point support isn't used at all.
 
 
-## F32TOI
+## f32toi
 
 ### Description
 converts a register's float32 value to a int, does nothing if floats values aren't defined for registers or floating point support isn't used at all.
 
 
-## ADDF
+## jmp
 
 ### Description
-same as ADD but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, ADDF will perform on doubles, regardless whether floats are defined or not).
+local instruction jump using a signed 8 byte immediate value.
 
 
-## SUBF
-
-### Description
-same as SUB but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, SUBF will perform on doubles, regardless whether floats are defined or not).
-
-
-## MULF
+## jz
 
 ### Description
-same as MUL but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, MULF will perform on doubles, regardless whether floats are defined or not).
+**J**ump if **Z**ero by a comparison result using a signed 8 byte immediate value.
 
 
-## DIVF
-
-### Description
-same as DIVI but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, DIVF will perform on doubles, regardless whether floats are defined or not).
-
-
-## NEGF
+## jnz
 
 ### Description
-same as NEG but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, NEGF will perform on doubles, regardless whether floats are defined or not).
+**J**ump if **N**ot **Z**ero by a comparison result using a signed 8 byte immediate value.
 
 
-## LTF
-
-### Description
-same as ILT but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, LTF will perform on doubles, regardless whether floats are defined or not).
-
-
-## LEF
+## pushlr
 
 ### Description
-same as ILE but for floating point values. Math is done for the largest data width that's enabled (meaning if both doubles and floats are used, LEF will perform on doubles, regardless whether floats are defined or not).
+pushes the link register to the call stack. Necessary if a function calls another.
+
+
+## poplr
+
+### Description
+pops a return address from the call stack to the link register.
+
+
+## call
+
+### Description
+jumps to a function using an unsigned 2 byte value as an index.
+can also call a native function.
+
+
+## callr
+
+### Description
+jumps to a function using a function pointer.
+can also call a native function.
+
+
+## ret
+
+### Description
+returns to a previous stack frame and instruction address.
 
 
 # VM Instruction Encoding
 
 All opcodes take up a single byte and additional bytes depending on whether they operate on registers, immediate values, or doing memory operations.
 
-Here's a crude ASCII art of the instruction encodings for Tagha opcodes:
+Here's a crude ASCII art of the instruction encodings for Tagha opcodes by byte size:
 ---------------------------------------------------------------------
-* | byte: opcode                                                    |
-* | byte: opcode | byte: register id                                |
-* | byte: opcode | byte: dest reg | byte: src reg                   |
-* | byte: opcode | 8 bytes: imm (immediate) value                   |
-* | byte: opcode | byte: register id | 8 bytes: imm value           |
-* | byte: opcode | byte: dest reg | byte: src reg | 4 bytes: offset |
+* | byte: opcode                                                    | 1  byte
+* | byte: opcode | byte: register id / argument                     | 2  bytes
+* | byte: opcode | byte: dest reg | byte: src reg                   | 3  bytes
+* | byte: opcode | byte: dest reg | 2 bytes: imm                    | 4  bytes
+* | byte: opcode | byte: dest reg | byte: src reg | 2 bytes: offset | 5  bytes
+* | byte: opcode | 4 bytes: imm (immediate) value                   | 5  bytes
+* | byte: opcode | byte: register id | 8 bytes: imm value           | 10 bytes
 ---------------------------------------------------------------------
 
 # Calling Convention
 
-Tagha's Calling convention is consistent for both bytecode and native C or (C++) functions.
+Calling Convention is that return values should go or end up into `r0` which is the top of stack.
+If the function returns nothing (`void`), `r0` may be used as pleased by the compiler.
 
-Arguments 1 to 16 are stored in registers `semkath` to `dadeh`.
-
-More than 16 params requires passing a va_list. Only 16 OR LESS can be passed by registers.
+If the function calls another (bytecode) function, it's REQUIRED to push the link register and pop it back at the end of the function's context.
+Please be aware if the function requires additional registers so that the old top of stack for use as return data is kept track of.
+If you give an argument that lives in r0 and the subsequent function requests 5 additional registers, then the 1st argument will be `r5` at least until the amount of registers in use has been reduced.
