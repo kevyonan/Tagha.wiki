@@ -2,7 +2,8 @@
 This article teaches about the Tagha Assembly language that's compiled by the Tagha Assembler into a working .tbc script
 
 # Comments
-In Tagha Assembly, only single line comments exist. the `;` or `#` both work as comments.
+In Tagha Assembly, there are single and multi-line comments.
+`;` is for single line comments and C style `/*  */` multi-line comments.
 
 # Directives
 In Tagha Assembly, the assembly directives start with a dollar sign `$`. Here's a break down of all the Tagha Assembly directives.
