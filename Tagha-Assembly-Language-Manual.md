@@ -103,7 +103,7 @@ main: {   ;; : colon is optional here!
 }
 ```
 
-It's necessary at this point to bring up that the rest of this article assumes that you've read the [Tagha Instruction Set article](https://github.com/assyrianic/Tagha-Virtual-Machine/wiki/Tagha's-Instruction-Set-Opcodes)!
+It's necessary at this point to bring up that the rest of this article assumes that you've read the [Tagha Instruction Set article](https://github.com/Nirari-Technologies/Tagha/wiki/Tagha-Instruction-Set-Architecture)!
 
 Alright, we've created our `main` function but it doesn't do jack. Now let's make it do jack.
 Before we start writing code, let me introduce you to registers in Tagha.
